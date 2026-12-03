@@ -10,6 +10,7 @@ dependencies = [
     "rtree",       # trimesh proximity queries
     "networkx",    # trimesh.split needs it
     "matplotlib",
+    "Pillow",      # flame/ texture bake
 ]
 
 [project.optional-dependencies]
