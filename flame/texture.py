@@ -57,6 +57,15 @@ def rgb_camera(view, V_fit, F, emb, width, height):
     return Camera(K=K, R=R, t=t, width=int(width), height=int(height))
 
 
+def face_region_px(view, cam):
+    """The view's MediaPipe face oval in its photo's pixels (k,2), for bake(regions=)."""
+    from pipeline import canonical as mp
+    oval = np.asarray(view.landmarks, dtype=np.float64)[mp.FACE_OVAL]
+    keep = np.asarray(view.valid)[mp.FACE_OVAL] & np.isfinite(oval).all(axis=1)
+    own = Camera(K=cam.K, R=np.eye(3), t=np.zeros(3), width=cam.width, height=cam.height)
+    return own.project(oval[keep])[0]
+
+
 def uv_faces_raster(uv, uv_faces, size):
     """(size,size) face id per texel, -1 outside the layout. Row 0 is v = 1."""
     return _uv_raster(uv, uv_faces, size)[0]

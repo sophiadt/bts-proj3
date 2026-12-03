@@ -131,10 +131,7 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
             img = texture.load_rgb(view)
             cam = texture.rgb_camera(view, fit.verts, model.faces, emb, width=img.shape[1], height=img.shape[0])
             views[name], photos[name] = (cam, img), img
-            oval = np.asarray(view.landmarks, dtype=np.float64)[mp.FACE_OVAL]
-            keep = np.asarray(view.valid)[mp.FACE_OVAL] & np.isfinite(oval).all(axis=1)
-            own = Camera(K=cam.K, R=np.eye(3), t=np.zeros(3), width=cam.width, height=cam.height)
-            regions[name] = own.project(oval[keep])[0]
+            regions[name] = texture.face_region_px(view, cam)
             texture.overlay_landmarks(view, img, cam, emb, fit.verts, model.faces).rotate(
                 -90, expand=True).save(views_dir / "landmarks_{0}.png".format(name))
         tex, rep = texture.bake(V, F, UV, UVF, views, size=tex_size, regions=regions)
