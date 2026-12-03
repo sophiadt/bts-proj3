@@ -11,7 +11,6 @@ Writes runs/<subject>/flame/<timestamp>_<id>/:
 """
 import argparse
 import os
-import pickle
 import sys
 from pathlib import Path
 
@@ -23,7 +22,6 @@ from PIL import Image                                            # noqa: E402
 
 from core.io import RunDir, save_obj                             # noqa: E402
 from flame import assets, detail, texture                        # noqa: E402
-from flame import model as flame_model                           # noqa: E402
 from flame.fit import fit_flame                                  # noqa: E402
 from flame.model import find_flame_files, load_flame             # noqa: E402
 from flame.raster import Camera, render_textured                 # noqa: E402
@@ -52,20 +50,6 @@ def write_textured_obj(path, V, F, uv, uv_faces, texture_name):
     lines.append("usemtl skin")
     lines += ["f {0}/{3} {1}/{4} {2}/{5}".format(*(np.r_[f, g] + 1)) for f, g in zip(F, uv_faces)]
     path.write_text("\n".join(lines) + "\n")
-
-
-def _eye_faces(flame_dir, F):
-    """Faces entirely on the eyeballs (FLAME_masks.pkl, if downloaded)."""
-    hits = sorted(Path(flame_dir).rglob("FLAME_masks.pkl")) if flame_dir else []
-    if not hits:
-        return None
-    with open(hits[0], "rb") as fh:
-        masks = pickle.load(fh, encoding="latin1")
-    eye = np.zeros(F.max() + 1, dtype=bool)
-    for key in ("left_eyeball", "right_eyeball"):
-        if key in masks:
-            eye[np.asarray(masks[key], dtype=np.int64)] = True
-    return eye[F].all(axis=1)
 
 
 def _face_normals(V, F):
@@ -109,7 +93,9 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
         model = load_flame(files["model"])
         emb = assets.load_mp_embedding(files["mp_embedding"])
         uv, uvf, uv_mesh_faces = assets.load_uv(files["uv_mesh"])
-        if not np.array_equal(uv_mesh_faces, model.faces):
+        if len(uvf) != len(model.faces):
+            raise ValueError("{0}: {1} UV faces, model has {2}".format(files["uv_mesh"], len(uvf), len(model.faces)))
+        if uv_mesh_faces is not None and not np.array_equal(uv_mesh_faces, model.faces):
             raise ValueError("{0}: faces differ from the FLAME model's".format(files["uv_mesh"]))
         scan = load_scan(folder)
         M["n_cloud"], M["n_valid_landmarks"] = len(scan.cloud), int(scan.valid.sum())
@@ -120,17 +106,13 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
         M["fit_info"], M["scale"] = fit.info, fit.scale
 
         V, F, UV, UVF = fit.verts, model.faces, uv, uvf
-        eye = _eye_faces(flame_dir or flame_model.FLAME_DIR, model.faces)
-        M["eye_mask"] = eye is not None
-        if eye is None:
-            print("warning: FLAME_masks.pkl not found; eyeballs take photo colour", file=sys.stderr)
+        # Eyeballs take photo colour too: filled with skin they read as shut eyes
+        # (first s01 run, 3 Dec), while the photo gives the open eye where it shows.
         if detail_on:
             V, F, UV, UVF = detail.subdivide(V, F, uv, uvf)
             before = _face_normals(V, F)
             V, M["detail_info"] = detail.add_detail(V, F, scan)
             M["folded_triangles"] = int(((_face_normals(V, F) * before).sum(axis=1) < 0).sum())
-            if eye is not None:
-                eye = np.repeat(eye, 4)
         else:
             M["folded_triangles"] = 0
 
@@ -155,8 +137,8 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
             regions[name] = own.project(oval[keep])[0]
             texture.overlay_landmarks(view, img, cam, emb, fit.verts, model.faces).rotate(
                 -90, expand=True).save(views_dir / "landmarks_{0}.png".format(name))
-        tex, rep = texture.bake(V, F, UV, UVF, views, size=tex_size, exclude_faces=eye, regions=regions)
-        M["texture"] = {k: v for k, v in rep.items() if k != "seen_mask"}
+        tex, rep = texture.bake(V, F, UV, UVF, views, size=tex_size, regions=regions)
+        M["texture"] = {k: v for k, v in rep.items() if not k.endswith("_mask")}
         Image.fromarray(tex).save(out / "head_texture.png")
         write_textured_obj(out / "head.obj", V, F, UV, UVF, "head_texture.png")
 

@@ -56,4 +56,15 @@ def test_real_embedding():
     assert e.mp_index.min() >= 0 and e.mp_index.max() <= 477
     m = fm.load_flame(files["model"])
     uv, uvf, faces = assets.load_uv(files["uv_mesh"])
-    assert np.array_equal(faces, m.faces)
+    assert len(uvf) == len(m.faces)
+    assert faces is None or np.array_equal(faces, m.faces)
+
+
+def test_uv_from_texture_space_npz(tmp_path):
+    """FLAME's TextureSpace download ships the UV layout as vt/ft in FLAME_texture.npz."""
+    p = tmp_path / "FLAME_texture.npz"
+    np.savez(p, vt=np.array([[0.1, 0.1], [0.9, 0.1], [0.1, 0.9]]), ft=np.array([[0, 1, 2]], np.uint32),
+             mean=np.zeros((4, 4, 3)))
+    uv, uvf, faces = assets.load_uv(p)
+    assert uv.shape == (3, 2) and uvf.tolist() == [[0, 1, 2]] and uvf.dtype == np.int64
+    assert faces is None                       # vertex faces come from the model

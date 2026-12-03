@@ -23,13 +23,13 @@ N_JOINTS = 5                      # global, neck, jaw, eye_l, eye_r
 # file name candidates, first found wins (searched recursively under FLAME_DIR)
 FILES = {
     "model": ("flame2023.pkl", "flame2023_no_jaw.pkl", "generic_model.pkl", "FLAME_NEUTRAL.pkl"),
-    "uv_mesh": ("head_template_mesh.obj", "head_template.obj"),
+    "uv_mesh": ("head_template_mesh.obj", "head_template.obj", "FLAME_texture.npz"),
     "mp_embedding": ("mediapipe_landmark_embedding.npz",),
 }
 WHERE = {
     "model": "FLAME 2023 model, " + DOWNLOAD,
-    "uv_mesh": "FLAME texture space (head_template_mesh.obj with UVs), " + DOWNLOAD,
-    "mp_embedding": "MICA's MediaPipe embedding (github.com/Zielon/MICA, data/FLAME2020/)",
+    "uv_mesh": "FLAME texture space (FLAME_texture.npz, or head_template_mesh.obj with UVs), " + DOWNLOAD,
+    "mp_embedding": "FLAME Mediapipe Landmark Embedding, " + DOWNLOAD,
 }
 
 

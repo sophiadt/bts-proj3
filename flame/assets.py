@@ -26,8 +26,14 @@ def load_mp_embedding(path):
 
 
 def load_uv(path):
-    """-> (uv (T,2), uv_faces (F,3), faces (F,3)) from an OBJ with `f v/vt` faces.
-    Faces are kept in file order and never re-indexed."""
+    """-> (uv (T,2), uv_faces (F,3), faces (F,3) or None).
+
+    From an OBJ with `f v/vt` faces (kept in file order, never re-indexed), or
+    from FLAME's TextureSpace FLAME_texture.npz (vt, ft; its faces follow the
+    model's, so None is returned for them)."""
+    if str(path).endswith(".npz"):
+        with np.load(path) as d:
+            return (np.asarray(d["vt"], dtype=np.float64), np.asarray(d["ft"], dtype=np.int64), None)
     uv, faces, uvf = [], [], []
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:

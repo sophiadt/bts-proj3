@@ -168,3 +168,21 @@ def test_edge_distance_sees_depth_jumps():
     d = tx.edge_distance(depth, fid)
     assert d[25, 24] <= 1.5 and d[25, 26] <= 1.5
     assert d[25, 10] > 9
+
+
+def test_fill_is_smooth():
+    """Unseen areas fill as a gradient, not as blocks."""
+    img = np.zeros((64, 64, 3))
+    seen = np.zeros((64, 64), bool)
+    img[0, 0], seen[0, 0] = 0.0, True
+    img[63, 63], seen[63, 63] = 255.0, True
+    out = tx.push_pull(img, seen)
+    assert np.abs(np.diff(out[..., 0], axis=1)).max() < 40
+    assert np.abs(np.diff(out[..., 0], axis=0)).max() < 40
+
+
+def test_steep_smooth_slope_is_not_an_edge():
+    """The side of a nose seen at an angle: depth climbs steadily, no jump."""
+    depth = 400.0 + 8.0 * np.arange(50)[None, :].repeat(50, axis=0)
+    d = tx.edge_distance(depth, np.zeros((50, 50), int))
+    assert d[25, 25] > 9

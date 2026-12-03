@@ -25,10 +25,11 @@ from flame.raster import Camera, raster2d, sample_px, zbuffer
 DEPTH_TOL_MM = 2.0
 MIN_COS = 0.2
 FEATHER_PX = 40.0
-VIS_MAX_PX = 1000          # visibility z-buffer at most this wide
+VIS_MAX_PX = 2000          # visibility z-buffer at most this wide
 SEAM_MIN_W = 0.2
 MIN_WSUM = 0.15           # summed view weight for full photo colour
-JUMP_MM = 5.0             # depth step between neighbouring pixels that counts as an edge
+JUMP_MM = 15.0            # depth step between neighbouring pixels that counts as an edge
+                          # (steep but smooth surfaces, like the nose's sides, stay below it)
 
 
 def load_rgb(view):
@@ -106,8 +107,20 @@ def push_pull(img, seen):
     si = pad_i.reshape(h2, 2, w2, 2, -1).sum(axis=(1, 3))
     coarse = np.where(sw[..., None] > 0, si / np.maximum(sw, 1e-12)[..., None], 0.0)
     coarse = push_pull(coarse, sw > 0)
-    up = np.repeat(np.repeat(coarse, 2, axis=0), 2, axis=1)[:H, :W]
-    return np.where(w[..., None] > 0, img, up)
+    return np.where(w[..., None] > 0, img, _upsample2(coarse, H, W))
+
+
+def _upsample2(c, H, W):
+    """Bilinear 2x upsample of c (h,w,C) to (H,W,C), texel centres aligned."""
+    h, w = c.shape[:2]
+    y = np.clip((np.arange(H) + 0.5) / 2.0 - 0.5, 0, h - 1)
+    x = np.clip((np.arange(W) + 0.5) / 2.0 - 0.5, 0, w - 1)
+    y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int)
+    y1, x1 = np.minimum(y0 + 1, h - 1), np.minimum(x0 + 1, w - 1)
+    fy, fx = (y - y0)[:, None, None], (x - x0)[None, :, None]
+    top = c[y0][:, x0] * (1 - fx) + c[y0][:, x1] * fx
+    bot = c[y1][:, x0] * (1 - fx) + c[y1][:, x1] * fx
+    return top * (1 - fy) + bot * fy
 
 
 def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None):

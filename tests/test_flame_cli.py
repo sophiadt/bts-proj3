@@ -129,7 +129,7 @@ def test_end_to_end_toy_assets(tmp_path, monkeypatch):
     assert rec["status"] == "ok", rec["error"]
     met = rec["metrics"]
     assert set(met["texture"]["n_views_used"]) == {"front", "left", "right"}
-    assert "seen_mask" not in met["texture"]
-    assert met["eye_mask"] is True
+    assert not any(k.endswith("_mask") for k in met["texture"])   # per-texel arrays stay out of metrics.json
+    assert (out / "metrics.json").stat().st_size < 200_000
     m = trimesh.load(out / "outputs" / "head.obj", process=False, force="mesh")
     assert len(m.faces) == 4 * 1280
