@@ -147,14 +147,39 @@ def load_flame(path, n_shape=300):
     sd = np.asarray(_array(d["shapedirs"]), dtype=np.float64) * M_TO_MM
     N = sd.shape[0]
     pd = np.asarray(_array(d["posedirs"]), dtype=np.float64) * M_TO_MM
-    pd = pd.reshape(N, 3, -1)
+    if pd.size != N * 3 * 36:
+        raise ValueError("posedirs has {0} values, expected {1} x 3 x 36".format(pd.size, N))
+    pd = pd.reshape(N, 3, 36)
     parents = np.asarray(d["kintree_table"])[0].astype(np.int64)
     parents[0] = -1
     J = _array(d["J_regressor"])
+    _check_shapes(d, sd, J, n_shape)
     return FlameModel(v_template=np.asarray(_array(d["v_template"])) * M_TO_MM,
                       shapedirs=sd[:, :, :n_shape], exprdirs=sd[:, :, n_shape:], posedirs=pd,
                       J_regressor=J, weights=np.asarray(_array(d["weights"])),
                       parents=parents, faces=np.asarray(_array(d["f"]), dtype=np.int64))
+
+
+def _check_shapes(d, sd, J, n_shape):
+    """Fail at load on a wrong layout (e.g. a chumpy node that isn't a plain array)."""
+    vt = np.asarray(_array(d["v_template"]))
+    N = len(vt)
+    w = np.asarray(_array(d["weights"]))
+    f = np.asarray(_array(d["f"]))
+    J = J.toarray() if hasattr(J, "toarray") else np.asarray(J)
+    probs = []
+    if vt.shape != (N, 3):
+        probs.append("v_template {0}".format(vt.shape))
+    if sd.ndim != 3 or sd.shape[:2] != (N, 3) or sd.shape[2] <= n_shape:
+        probs.append("shapedirs {0}, expected ({1}, 3, > {2})".format(sd.shape, N, n_shape))
+    if J.shape != (N_JOINTS, N) or not np.allclose(J.sum(axis=1), 1.0, atol=1e-3):
+        probs.append("J_regressor {0}, rows should sum to 1".format(J.shape))
+    if w.shape != (N, N_JOINTS) or not np.allclose(w.sum(axis=1), 1.0, atol=1e-3):
+        probs.append("weights {0}, rows should sum to 1".format(w.shape))
+    if f.ndim != 2 or f.shape[1] != 3 or f.max() >= N:
+        probs.append("f {0}".format(f.shape))
+    if probs:
+        raise ValueError("FLAME file has an unexpected layout: " + "; ".join(probs))
 
 
 def find_flame_files(flame_dir=None):

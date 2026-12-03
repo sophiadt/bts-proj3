@@ -36,6 +36,17 @@ def test_refuses_swapped_capture(monkeypatch):
         fit_head.run(BURST)
 
 
+def test_front_only_capture_passes_gate(monkeypatch):
+    """Review fix 2: a capture with no turned views (INCONCLUSIVE_OK) is fitted, with a warning."""
+    if not (config.CAPTURES_DIR / "s01" / BURST).exists():
+        pytest.skip("burst capture not in this checkout")
+    monkeypatch.setattr(fit_head, "find_flame_files", lambda *a: {"model": None})
+    monkeypatch.setattr(fit_head.mirror_check, "check", lambda views: {"verdict": "INCONCLUSIVE_OK", "views": {}})
+    monkeypatch.setattr(fit_head, "RunDir", _no_run_dir)
+    with pytest.raises(AssertionError, match="run folder"):          # got past the gate
+        fit_head.run(BURST)
+
+
 def test_textured_obj_roundtrip(tmp_path):
     V = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], float)
     F = np.array([[0, 1, 2]])
@@ -73,8 +84,11 @@ def _toy_flame_dir(root):
     from tests.flame_toy import toy_model
     from tests.test_flame_texture import atlas
     m = toy_model()
-    root.mkdir(parents=True, exist_ok=True)
-    with open(root / "flame2023.pkl", "wb") as fh:
+    (root / "FLAME2023").mkdir(parents=True, exist_ok=True)
+    (root / "FLAME_masks").mkdir(parents=True, exist_ok=True)
+    with open(root / "FLAME_masks" / "FLAME_masks.pkl", "wb") as fh:
+        pickle.dump({"left_eyeball": np.arange(0, 12), "right_eyeball": np.arange(12, 24)}, fh)
+    with open(root / "FLAME2023" / "flame2023.pkl", "wb") as fh:
         pickle.dump({"v_template": m.v_template / 1000, "posedirs": m.posedirs / 1000,
                      "shapedirs": np.concatenate([m.shapedirs, m.exprdirs], axis=2) / 1000,
                      "J_regressor": m.J_regressor, "weights": m.weights, "f": m.faces,
@@ -101,7 +115,8 @@ def test_end_to_end_toy_assets(tmp_path, monkeypatch):
     if not (config.CAPTURES_DIR / "s01" / BURST).exists():
         pytest.skip("burst capture not in this checkout")
     flame_dir = _toy_flame_dir(tmp_path / "flame")
-    monkeypatch.setenv("FLAME_DIR", str(flame_dir))
+    monkeypatch.delenv("FLAME_DIR", raising=False)
+    monkeypatch.setattr(fm, "FLAME_DIR", flame_dir)          # the default folder, as most users will have it
     monkeypatch.setattr(config, "RUNS_DIR", tmp_path / "runs")
     monkeypatch.setattr(fit_head, "load_flame", lambda p: fm.load_flame(p, n_shape=10))
     out = fit_head.run(BURST, detail_on=True, tex_size=256, n_shape=10, n_expr=5)
@@ -115,5 +130,6 @@ def test_end_to_end_toy_assets(tmp_path, monkeypatch):
     met = rec["metrics"]
     assert set(met["texture"]["n_views_used"]) == {"front", "left", "right"}
     assert "seen_mask" not in met["texture"]
+    assert met["eye_mask"] is True
     m = trimesh.load(out / "outputs" / "head.obj", process=False, force="mesh")
     assert len(m.faces) == 4 * 1280

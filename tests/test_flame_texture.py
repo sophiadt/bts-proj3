@@ -82,7 +82,8 @@ def test_bake_recovers_texture(scene):
     V, F, uv, uvf, tex, views = scene
     baked, rep = tx.bake(V, F, uv, uvf, views, size=TEX)
     assert baked.shape == (TEX, TEX, 3)
-    assert _seen_error(baked, tex, rep["seen_mask"]) < 8.0
+    assert _seen_error(baked, tex, rep["photo_mask"]) < 8.0      # texels taken from the photos
+    assert rep["photo_mask"].sum() > 0.4 * rep["seen_mask"].sum()
     assert rep["coverage_face"] > 0.4
     assert set(rep["n_views_used"]) == {"left", "front", "right"}
 
@@ -128,3 +129,42 @@ def test_camera_from_landmarks_ignores_invalid():
     centre = -cam.R.T @ cam.t
     assert np.linalg.norm(centre - (-true.R.T @ true.t)) < 2.0
     assert np.allclose(cam.K, K)
+
+
+def test_outside_face_region_gives_no_colour(scene):
+    """Review fix 1: the photo below the face is a dark hoodie. Only texels inside
+    each view's face region take photo colour; the rest are filled from the face,
+    so the lower head must not come out dark."""
+    V, F, uv, uvf, tex, views = scene
+    dark = {}
+    regions = {}
+    for name, (cam, img) in views.items():
+        im = img.copy()
+        im[200:] = (10, 10, 10)                                  # hoodie band in every photo
+        dark[name] = (cam, im)
+        regions[name] = np.array([[0, 0], [400, 0], [400, 190], [0, 190]], float)   # face above it
+    baked, rep = tx.bake(V, F, uv, uvf, dark, size=TEX, regions=regions)
+    fid, b = tx._uv_raster(uv, uvf, TEX)
+    P = np.einsum("hwk,hwkj->hwj", b, V[F[np.maximum(fid, 0)]])
+    low = (fid >= 0) & (P[..., 1] > 40)                          # image rows > ~200 = world y > 40 (y down)
+    assert low.any()
+    assert baked[low].mean() > 60
+
+
+def test_low_weight_texels_blend_into_fill(scene):
+    """Review fix 1: a texel seen only at a grazing angle must not take 100% of a photo."""
+    V, F, uv, uvf, tex, views = scene
+    cam, img = views["front"]
+    white = np.full_like(img, 250)
+    baked, rep = tx.bake(V, F, uv, uvf, {"front": (cam, white)}, size=TEX)
+    assert "weak_texels" in rep and rep["weak_texels"] > 0
+
+
+def test_edge_distance_sees_depth_jumps():
+    """Review fix 5: a pixel next to a depth jump inside the silhouette is near an edge."""
+    depth = np.full((50, 50), 400.0)
+    depth[:, 25:] = 300.0                                        # nose in front of cheek
+    fid = np.zeros((50, 50), int)
+    d = tx.edge_distance(depth, fid)
+    assert d[25, 24] <= 1.5 and d[25, 26] <= 1.5
+    assert d[25, 10] > 9

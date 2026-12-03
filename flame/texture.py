@@ -6,13 +6,17 @@ the capture's intrinsics scaled to the photo. The raw sensor-landscape
 <view>_rgb.jpg is used (it matches the intrinsics), not the upright copy.
 Lens distortion is ignored.
 
-Per texel and view: visible if not behind the view's z-buffer (+2 mm); weight
-cos^2 of the angle to the camera (zero below 0.2), feathered over FEATHER_PX
-near the edge of what the view sees. Unseen texels are filled push-pull from
-seen ones, so nothing is left black.
+Per texel and view: visible if not behind the view's z-buffer (+2 mm) and, when
+given, inside that view's face region (the MediaPipe face oval, so hair, hoodie
+and background never paint the head); weight cos^2 of the angle to the camera
+(zero below 0.2), feathered over FEATHER_PX near silhouette edges and depth
+jumps (nose over cheek, jaw over neck). Texels whose summed weight reaches
+MIN_WSUM take the photo; weaker ones blend toward the fill; the rest are filled
+push-pull from the confident ones, so nothing is left black.
 """
 import numpy as np
 from PIL import Image, ImageDraw
+from matplotlib.path import Path as Polygon
 from scipy.ndimage import distance_transform_edt
 
 from flame.assets import embed
@@ -23,6 +27,8 @@ MIN_COS = 0.2
 FEATHER_PX = 40.0
 VIS_MAX_PX = 1000          # visibility z-buffer at most this wide
 SEAM_MIN_W = 0.2
+MIN_WSUM = 0.15           # summed view weight for full photo colour
+JUMP_MM = 5.0             # depth step between neighbouring pixels that counts as an edge
 
 
 def load_rgb(view):
@@ -69,6 +75,20 @@ def _vertex_normals(V, F):
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
 
+def edge_distance(depth, fid):
+    """Pixels to the nearest silhouette edge or depth jump (> JUMP_MM between neighbours)."""
+    barrier = fid < 0
+    d = np.where(np.isfinite(depth), depth, np.nan)
+    with np.errstate(invalid="ignore"):
+        jx = np.abs(np.diff(d, axis=1)) > JUMP_MM
+        jy = np.abs(np.diff(d, axis=0)) > JUMP_MM
+    barrier[:, 1:] |= jx
+    barrier[:, :-1] |= jx
+    barrier[1:] |= jy
+    barrier[:-1] |= jy
+    return distance_transform_edt(np.pad(~barrier, 1))[1:-1, 1:-1]
+
+
 def push_pull(img, seen):
     """Fill texels where seen is False from seen neighbours, coarse to fine."""
     img = img.astype(np.float64)
@@ -90,8 +110,10 @@ def push_pull(img, seen):
     return np.where(w[..., None] > 0, img, up)
 
 
-def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None):
-    """views: {name: (Camera, image (H,W,3) uint8)} -> (texture (size,size,3) uint8, report)."""
+def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None):
+    """views: {name: (Camera, image (H,W,3) uint8)}; regions: optional {name: polygon
+    (k,2) in that photo's pixels} outside which the view gives no colour.
+    -> (texture (size,size,3) uint8, report)."""
     V, F = np.asarray(V, dtype=np.float64), np.asarray(F)
     fid, b = _uv_raster(uv, uv_faces, size)
     inside = fid >= 0
@@ -114,8 +136,7 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None):
         s = min(1.0, VIS_MAX_PX / max(cam.width, cam.height))
         small = cam.scaled(s)
         depth, sfid, _ = zbuffer(V, F, small)
-        seen_px = sfid >= 0
-        edge = distance_transform_edt(np.pad(seen_px, 1))[1:-1, 1:-1]
+        edge = edge_distance(depth, sfid)
         xy_s, z = small.project(P)
         px = np.rint(xy_s).astype(np.int64)
         on = (px[:, 0] >= 0) & (px[:, 0] < small.width) & (px[:, 1] >= 0) & (px[:, 1] < small.height) & (z > 0)
@@ -129,8 +150,11 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None):
         cos = np.abs((N[j] * to_cam).sum(axis=1)) / (np.linalg.norm(to_cam, axis=1) + 1e-12)
         feather = np.clip(edge[px[j, 1], px[j, 0]] / (FEATHER_PX * s), 0.0, 1.0)
         w[j] = np.where(cos > MIN_COS, cos ** 2, 0.0) * feather
-        col = np.zeros((len(idx), 3), dtype=np.float32)
         xy, _ = cam.project(P[j])
+        if regions is not None and name in regions:
+            out = ~Polygon(np.asarray(regions[name], dtype=np.float64)).contains_points(xy)
+            w[j[out]] = 0.0
+        col = np.zeros((len(idx), 3), dtype=np.float32)
         col[j] = sample_px(img, xy)[:, :3]
         acc += w[:, None] * col
         wsum += w
@@ -139,12 +163,21 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None):
         used[name] = int((w > 0).sum())
 
     seen_t = wsum > 0
+    sure = wsum >= MIN_WSUM
+    weak = seen_t & ~sure
+    photo = np.zeros((len(idx), 3))
+    photo[seen_t] = acc[seen_t] / wsum[seen_t, None]
     tex = np.zeros((size * size, 3))
-    tex[idx[seen_t]] = acc[seen_t] / wsum[seen_t, None]
+    tex[idx[sure]] = photo[sure]
+    sure_mask = np.zeros(size * size, dtype=bool)
+    sure_mask[idx[sure]] = True
+    filled = push_pull(tex.reshape(size, size, 3), sure_mask.reshape(size, size)).reshape(-1, 3)
+    a = (wsum[weak] / MIN_WSUM)[:, None]                  # weak texels: blend photo into the fill
+    filled[idx[weak]] = a * photo[weak] + (1 - a) * filled[idx[weak]]
+    filled = filled.reshape(size, size, 3)
     seen_mask = np.zeros(size * size, dtype=bool)
     seen_mask[idx[seen_t]] = True
     seen_mask = seen_mask.reshape(size, size)
-    filled = push_pull(tex.reshape(size, size, 3), seen_mask)
 
     seam = float("nan")
     if len(per_w) >= 2:
@@ -157,8 +190,15 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None):
             Cm = np.stack(per_c, axis=1)
             seam = float(np.linalg.norm(Cm[rows[both], a[both]] - Cm[rows[both], c2[both]], axis=1).mean())
     report = {"coverage_face": float(seen_t.mean()) if len(idx) else 0.0,
-              "seam_rgb_diff": seam, "n_views_used": used, "seen_mask": seen_mask}
+              "seam_rgb_diff": seam, "n_views_used": used, "weak_texels": int(weak.sum()),
+              "seen_mask": seen_mask, "photo_mask": _mask(idx[sure], size)}
     return np.clip(np.rint(filled), 0, 255).astype(np.uint8), report
+
+
+def _mask(flat_idx, size):
+    m = np.zeros(size * size, dtype=bool)
+    m[flat_idx] = True
+    return m.reshape(size, size)
 
 
 def overlay_landmarks(view, img, cam, emb, V_fit, F, scale=0.25):

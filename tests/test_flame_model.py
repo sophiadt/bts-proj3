@@ -95,3 +95,24 @@ def test_real_flame_loads():
     assert m.faces.shape == (9976, 3)
     V = m.vertices()
     assert 180 < V[:, 1].max() - V[:, 1].min() < 280
+
+
+def test_loader_rejects_wrong_shapes(tmp_path):
+    """Review fix 4: a wrongly laid-out array must fail at load, not give a garbage head."""
+    m = toy_model()
+    payload = {"v_template": m.v_template / 1000.0,
+               "shapedirs": np.concatenate([m.shapedirs, m.exprdirs], axis=2) / 1000.0,
+               "posedirs": np.zeros((len(m.v_template), 3, 35)),               # 35, not 36
+               "J_regressor": m.J_regressor, "weights": m.weights, "f": m.faces,
+               "kintree_table": np.array([[2 ** 32 - 1, 0, 1, 1, 1], [0, 1, 2, 3, 4]])}
+    p = tmp_path / "bad.pkl"
+    with open(p, "wb") as fh:
+        pickle.dump(payload, fh)
+    with pytest.raises(ValueError, match="posedirs"):
+        fm.load_flame(p, n_shape=10)
+    payload["posedirs"] = m.posedirs / 1000.0
+    payload["weights"] = m.weights * 2.0                                       # rows sum to 2
+    with open(p, "wb") as fh:
+        pickle.dump(payload, fh)
+    with pytest.raises(ValueError, match="weights"):
+        fm.load_flame(p, n_shape=10)

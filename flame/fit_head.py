@@ -23,6 +23,7 @@ from PIL import Image                                            # noqa: E402
 
 from core.io import RunDir, save_obj                             # noqa: E402
 from flame import assets, detail, texture                        # noqa: E402
+from flame import model as flame_model                           # noqa: E402
 from flame.fit import fit_flame                                  # noqa: E402
 from flame.model import find_flame_files, load_flame             # noqa: E402
 from flame.raster import Camera, render_textured                 # noqa: E402
@@ -32,6 +33,7 @@ from pipeline import capture as cap                              # noqa: E402
 from pipeline import mirror_check                                # noqa: E402
 
 PREVIEW_SCALE = 0.25
+ACCEPTED = ("OK", "INCONCLUSIVE_OK")     # INCONCLUSIVE_OK: no turned views to check against
 REGIONS = {
     "eyes": mp.RIGHT_EYE_UPPER + mp.RIGHT_EYE_LOWER + mp.LEFT_EYE_UPPER + mp.LEFT_EYE_LOWER,
     "nose": [1, 4, 5, 6, 19, 94, 168, 195, 197],
@@ -91,9 +93,12 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
     files = find_flame_files(flame_dir)
     folder = cap.resolve_capture(capture)
     gate = mirror_check.check(cap.load_capture(folder))
-    if gate["verdict"] != "OK":
+    if gate["verdict"] not in ACCEPTED:
         raise RuntimeError("mirror check: {0} (only OK captures are fitted). {1}".format(
             gate["verdict"], mirror_check.ADVICE.get(gate["verdict"], "")))
+    if gate["verdict"] != "OK":
+        print("warning: mirror check {0}: no turned views, so a mirrored capture can't be ruled out".format(
+            gate["verdict"]), file=sys.stderr)
     cid = cap.capture_id(folder)
     subject = cid.split("_")[0]
     with RunDir(subject, "flame", "flame/fit_head.py") as run_dir:
@@ -115,7 +120,10 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
         M["fit_info"], M["scale"] = fit.info, fit.scale
 
         V, F, UV, UVF = fit.verts, model.faces, uv, uvf
-        eye = _eye_faces(flame_dir or files["model"].parent, model.faces)
+        eye = _eye_faces(flame_dir or flame_model.FLAME_DIR, model.faces)
+        M["eye_mask"] = eye is not None
+        if eye is None:
+            print("warning: FLAME_masks.pkl not found; eyeballs take photo colour", file=sys.stderr)
         if detail_on:
             V, F, UV, UVF = detail.subdivide(V, F, uv, uvf)
             before = _face_normals(V, F)
@@ -136,14 +144,18 @@ def run(capture, detail_on=False, tex_size=2048, n_shape=100, n_expr=50):
         M["landmark_mm"] = {k: (float(np.nanmedian(err[idx])) if np.isfinite(err[idx]).any() else None)
                             for k, idx in list(REGIONS.items()) + [("all", list(range(478)))]}
 
-        views, photos = {}, {}
+        views, photos, regions = {}, {}, {}
         for name, view in scan.views.items():
             img = texture.load_rgb(view)
             cam = texture.rgb_camera(view, fit.verts, model.faces, emb, width=img.shape[1], height=img.shape[0])
             views[name], photos[name] = (cam, img), img
+            oval = np.asarray(view.landmarks, dtype=np.float64)[mp.FACE_OVAL]
+            keep = np.asarray(view.valid)[mp.FACE_OVAL] & np.isfinite(oval).all(axis=1)
+            own = Camera(K=cam.K, R=np.eye(3), t=np.zeros(3), width=cam.width, height=cam.height)
+            regions[name] = own.project(oval[keep])[0]
             texture.overlay_landmarks(view, img, cam, emb, fit.verts, model.faces).rotate(
                 -90, expand=True).save(views_dir / "landmarks_{0}.png".format(name))
-        tex, rep = texture.bake(V, F, UV, UVF, views, size=tex_size, exclude_faces=eye)
+        tex, rep = texture.bake(V, F, UV, UVF, views, size=tex_size, exclude_faces=eye, regions=regions)
         M["texture"] = {k: v for k, v in rep.items() if k != "seen_mask"}
         Image.fromarray(tex).save(out / "head_texture.png")
         write_textured_obj(out / "head.obj", V, F, UV, UVF, "head_texture.png")
