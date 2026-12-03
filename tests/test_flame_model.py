@@ -94,7 +94,7 @@ def test_real_flame_loads():
     assert m.v_template.shape == (5023, 3)
     assert m.faces.shape == (9976, 3)
     V = m.vertices()
-    assert 180 < V[:, 1].max() - V[:, 1].min() < 280
+    assert 250 < V[:, 1].max() - V[:, 1].min() < 380            # head and neck (FLAME 2023: 319 mm)
 
 
 def test_loader_rejects_wrong_shapes(tmp_path):
