@@ -86,3 +86,12 @@ def test_hybrid_end_to_end_toy_assets(tmp_path, monkeypatch):
     m = trimesh.load(out / "outputs" / "skin.obj", process=False, force="mesh")
     assert len(m.vertices) == 15905                               # lab topology unchanged
     assert (out / "metrics.json").stat().st_size < 200_000
+
+
+def test_no_detail_flag_reaches_run(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(hybrid, "run", lambda capture, **kw: seen.update(kw, capture=capture))
+    hybrid.main(["cap", "--no-detail"])
+    assert seen["detail"] is False and seen["capture"] == "cap"
+    hybrid.main(["cap"])
+    assert seen["detail"] is True

@@ -1,7 +1,7 @@
 """FLAME hybrid: the lab head's skin fitted to the person with FLAME's surface as
 the target, then the capture photos baked onto it.
 
-    python flame/hybrid.py <capture id> [--no-compare] [--tex-size 2048]
+    python flame/hybrid.py <capture id> [--no-compare] [--no-detail] [--tex-size 2048]
 
 The lab skin is fitted exactly as tools/mouth_check.py --preview does (lab start
 head, mouth "gap", detail pass), except that the dense target is ~60k points on
@@ -119,7 +119,7 @@ def _upright(img):
     return Image.fromarray(img).rotate(-90, expand=True)          # sensor landscape -> upright
 
 
-def run(capture, tex_size=2048, n_shape=100, n_expr=50, compare=True):
+def run(capture, tex_size=2048, n_shape=100, n_expr=50, compare=True, detail=True):
     flame_dir = os.environ.get("FLAME_DIR") or None
     files = find_flame_files(flame_dir)
     folder = cap.resolve_capture(capture)
@@ -132,7 +132,8 @@ def run(capture, tex_size=2048, n_shape=100, n_expr=50, compare=True):
     with RunDir(cid.split("_")[0], "hybrid", "flame/hybrid.py") as run_dir:
         M = run_dir.metrics
         M.update({"capture": cid, "mirror_verdict": gate["verdict"], "tex_size": tex_size,
-                  "uv": "cylindrical (lab UVs not exported)", "lens_distortion": "ignored"})
+                  "uv": "cylindrical (lab UVs not exported)", "lens_distortion": "ignored",
+                  "hybrid_detail_pass": detail})
         out, vdir = run_dir.path / "outputs", run_dir.path / "views"
 
         lab_skin, F = mouth.load_lab_mesh(fx.SKIN)
@@ -153,7 +154,7 @@ def run(capture, tex_size=2048, n_shape=100, n_expr=50, compare=True):
 
         mv_h = dict(mv, cloud=pts, cloud_normals=nrm)
         X, X0, ctx = fs.fit_skin(lab_skin, F, mv_h, fixture, s, gap_ref=s * lab_skin, mouth=fs.MOUTH_GAP,
-                                 verbose=False)
+                                 detail=detail, verbose=False)
         M["hybrid"] = _measure(X, X0, F, ctx, scan)
         if compare:
             Xr, X0r, ctx_r = fs.fit_skin(lab_skin, F, mv, fixture, s, gap_ref=s * lab_skin, mouth=fs.MOUTH_GAP,
@@ -199,12 +200,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("capture", help="capture id or folder")
     ap.add_argument("--no-compare", action="store_true", help="skip the old raw-scan fit")
+    ap.add_argument("--no-detail", action="store_true",
+                    help="skip fit_skin's detail pass on the hybrid (it pulls toward the FLAME target)")
     ap.add_argument("--tex-size", type=int, default=2048)
     ap.add_argument("--n-shape", type=int, default=100)
     ap.add_argument("--n-expr", type=int, default=50)
     a = ap.parse_args(argv)
     try:
-        run(a.capture, tex_size=a.tex_size, n_shape=a.n_shape, n_expr=a.n_expr, compare=not a.no_compare)
+        run(a.capture, tex_size=a.tex_size, n_shape=a.n_shape, n_expr=a.n_expr, compare=not a.no_compare,
+            detail=not a.no_detail)
     except FileNotFoundError as e:
         print(str(e), file=sys.stderr)
         sys.exit(2)
