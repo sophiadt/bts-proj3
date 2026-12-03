@@ -1,0 +1,130 @@
+"""flame.texture: per-view cameras from landmarks, and the texture bake."""
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+trimesh = pytest.importorskip("trimesh")
+
+from scipy.spatial.transform import Rotation                     # noqa: E402
+
+from flame import texture as tx                                  # noqa: E402
+from flame.assets import embed                                   # noqa: E402
+from flame.raster import Camera, render_textured                 # noqa: E402
+from tests.flame_toy import toy_embedding, toy_model             # noqa: E402
+
+TEX = 512
+K = np.array([[600.0, 0, 200], [0, 600.0, 150], [0, 0, 1]])
+
+
+def colour(P):
+    """Smooth, never dark: 28..228 per channel."""
+    return 128 + 100 * np.sin(np.asarray(P) / np.array([30.0, 37.0, 43.0]))
+
+
+def atlas(F, size=TEX):
+    """Every face its own triangle in a grid cell (a UV layout with seams everywhere)."""
+    n = int(np.ceil(np.sqrt(len(F))))
+    cell = 1.0 / n
+    pad = 0.12 * cell
+    uv = np.zeros((3 * len(F), 2))
+    for k in range(len(F)):
+        i, j = divmod(k, n)
+        x0, y0 = j * cell + pad, i * cell + pad
+        s = cell - 2 * pad
+        uv[3 * k:3 * k + 3] = [[x0, y0], [x0 + s, y0], [x0, y0 + s]]
+    return uv, np.arange(3 * len(F)).reshape(-1, 3), n
+
+
+def truth_texture(V, F, uv, uvf, n, size=TEX):
+    """colour() of the 3D point under each texel (barycentrics extrapolated across
+    the cell, so bilinear sampling near triangle edges stays smooth)."""
+    ys, xs = np.mgrid[0:size, 0:size]
+    u = (xs + 0.5) / size
+    v = 1.0 - (ys + 0.5) / size
+    k = np.minimum((v * n).astype(int), n - 1) * n + np.minimum((u * n).astype(int), n - 1)
+    k = np.minimum(k, len(F) - 1)
+    tri_uv = uv[uvf[k.ravel()]]                                  # (n,3,2)
+    b = trimesh.triangles.points_to_barycentric(_pad3(tri_uv), np.c_[u.ravel(), v.ravel(), np.zeros(u.size)])
+    P = np.einsum("nk,nkj->nj", b, V[F[k.ravel()]])
+    tex = colour(P).reshape(size, size, 3)
+    return np.clip(tex, 0, 255).astype(np.uint8)
+
+
+def _pad3(t2):
+    return np.concatenate([t2, np.zeros(t2.shape[:2] + (1,))], axis=2)
+
+
+def cam_at(yaw_deg):
+    R = Rotation.from_euler("y", yaw_deg, degrees=True).as_matrix()
+    return Camera(K=K, R=R, t=np.array([0.0, 0.0, 500.0]), width=400, height=300)
+
+
+@pytest.fixture(scope="module")
+def scene():
+    ico = trimesh.creation.icosphere(subdivisions=3, radius=90.0)
+    V, F = np.asarray(ico.vertices), np.asarray(ico.faces)
+    uv, uvf, n = atlas(F)
+    tex = truth_texture(V, F, uv, uvf, n)
+    views = {}
+    for name, yaw in (("left", -35), ("front", 0), ("right", 35)):
+        cam = cam_at(yaw)
+        views[name] = (cam, render_textured(V, F, uv, uvf, tex, cam))
+    return V, F, uv, uvf, tex, views
+
+
+def _seen_error(baked, tex, report_mask):
+    d = np.abs(baked.astype(float) - tex.astype(float)).mean(axis=2)
+    return d[report_mask].mean()
+
+
+def test_bake_recovers_texture(scene):
+    V, F, uv, uvf, tex, views = scene
+    baked, rep = tx.bake(V, F, uv, uvf, views, size=TEX)
+    assert baked.shape == (TEX, TEX, 3)
+    assert _seen_error(baked, tex, rep["seen_mask"]) < 8.0
+    assert rep["coverage_face"] > 0.4
+    assert set(rep["n_views_used"]) == {"left", "front", "right"}
+
+
+def test_single_view_still_bakes(scene):
+    V, F, uv, uvf, tex, views = scene
+    baked, rep = tx.bake(V, F, uv, uvf, {"front": views["front"]}, size=TEX)
+    assert rep["coverage_face"] > 0.3
+    assert not (baked.max(axis=2) < 5).any()
+
+
+def test_fill_has_no_black(scene):
+    V, F, uv, uvf, tex, views = scene
+    baked, _ = tx.bake(V, F, uv, uvf, views, size=TEX)
+    assert not (baked.max(axis=2) < 5).any()
+
+
+def test_excluded_faces_get_no_photo(scene):
+    V, F, uv, uvf, tex, views = scene
+    ex = np.zeros(len(F), bool)
+    ex[:100] = True
+    _, rep = tx.bake(V, F, uv, uvf, views, size=TEX, exclude_faces=ex)
+    fid = tx.uv_faces_raster(uv, uvf, TEX)
+    assert not rep["seen_mask"][ex[np.maximum(fid, 0)] & (fid >= 0)].any()
+
+
+def test_camera_from_landmarks_ignores_invalid():
+    m = toy_model()
+    emb = toy_embedding(m)
+    V = m.vertices()
+    true = cam_at(20)
+    lm = np.full((478, 3), np.nan)
+    lm[emb.mp_index] = true.to_cam(embed(V, m.faces, emb))
+    valid = np.zeros(478, bool)
+    valid[emb.mp_index] = True
+    half = emb.mp_index[::2]
+    lm[half[:10]] = np.nan
+    valid[half] = False
+    lm[half[10:]] += 40.0                                   # wrong but flagged invalid
+    view = SimpleNamespace(landmarks=lm, valid=valid,
+                           meta={"fx": 600.0, "fy": 600.0, "cx": 200.0, "cy": 150.0, "intrinsics_ref_width": 400})
+    cam = tx.rgb_camera(view, V, m.faces, emb, width=400, height=300)
+    centre = -cam.R.T @ cam.t
+    assert np.linalg.norm(centre - (-true.R.T @ true.t)) < 2.0
+    assert np.allclose(cam.K, K)

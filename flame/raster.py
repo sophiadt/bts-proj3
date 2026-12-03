@@ -109,3 +109,39 @@ def render_textured(V, F, uv, uv_faces, tex, cam, light_dir=None, background=(25
         col = col * (0.35 + 0.65 * np.abs(n @ L))[:, None]
     img[hit] = col
     return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def raster2d(tri_xy, W, H):
+    """Flat 2D rasteriser (no depth): tri_xy (F,3,2) in pixel coords, pixel centres
+    at integers. -> (face_id (H,W) -1 where empty, bary (H,W,3)). Later faces win ties."""
+    fid = np.full((H, W), -1, dtype=np.int64)
+    bary = np.zeros((H, W, 3))
+    lo = np.maximum(np.floor(tri_xy.min(axis=1)).astype(np.int64), 0)
+    hi = np.minimum(np.ceil(tri_xy.max(axis=1)).astype(np.int64), [W - 1, H - 1])
+    for f in np.nonzero((hi >= lo).all(axis=1))[0]:
+        (x0, y0), (x1, y1) = lo[f], hi[f]
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        a, b, c = tri_xy[f]
+        den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(den) < 1e-12:
+            continue
+        w0 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / den
+        w1 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / den
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
+        fid[ys[inside], xs[inside]] = f
+        bary[ys[inside], xs[inside]] = np.stack([w0[inside], w1[inside], w2[inside]], axis=1)
+    return fid, bary
+
+
+def sample_px(img, xy):
+    """Bilinear sample of img (H,W,C) at pixel coords xy (n,2) -> (n,C) float."""
+    H, W = img.shape[:2]
+    x = np.clip(xy[:, 0], 0, W - 1)
+    y = np.clip(xy[:, 1], 0, H - 1)
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    x1, y1 = np.minimum(x0 + 1, W - 1), np.minimum(y0 + 1, H - 1)
+    fx, fy = (x - x0)[:, None], (y - y0)[:, None]
+    t = img.astype(np.float64)
+    return (t[y0, x0] * (1 - fx) * (1 - fy) + t[y0, x1] * fx * (1 - fy)
+            + t[y1, x0] * (1 - fx) * fy + t[y1, x1] * fx * fy)
