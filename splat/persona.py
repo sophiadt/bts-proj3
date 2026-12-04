@@ -23,7 +23,13 @@ SMOOTH_PX = 1.4
 SMOOTH_MIX = 0.35
 MAX_DIST_M = 0.045           # splats further than this from FLAME are floaters (hair stays within ~35 mm)
 MIN_OPACITY = 0.04
-FADE = (0.58, 0.80)          # neck fades into the backdrop between these fractions of the height
+FADE = (0.58, 0.80)
+BODY_AIM_DOWN_M = 0.07       # with the body: frame head and shoulders
+BODY_F_FRAC = 0.85
+BODY_FADE = (0.74, 0.93)
+ROOM_EXPOSURE = 0.9
+GLOW = 0.12                  # faint light around the subject, as Persona's edges have
+GLOW_PX = 10.0          # neck fades into the backdrop between these fractions of the height
 
 
 def portrait_camera(centre, Rh, yaw_deg, width, height, dist=CAM_DIST_M, pitch_deg=PITCH_DEG, f_frac=1.05):
@@ -71,17 +77,47 @@ def clean(s, V, F, max_dist=MAX_DIST_M, min_opacity=MIN_OPACITY):
     return {k: v[keep] for k, v in s.items()}
 
 
-def grade(img, alpha, background):
+def grade(img, alpha, background, smooth_mix=SMOOTH_MIX):
     """Composite a black-background render (rgb, alpha) over `background` with Persona's softness:
     fine noise smoothed on the subject, a gentle tone curve, warm cast."""
     a = np.clip(alpha, 0, 1)[..., None]
     col = np.where(a > 1e-3, img / np.maximum(a, 1e-3), 0.0)                # un-premultiply
     blur = np.stack([gaussian_filter(col[..., c] * a[..., 0], SMOOTH_PX) for c in range(3)], -1)
     blur /= np.maximum(gaussian_filter(a[..., 0], SMOOTH_PX), 1e-3)[..., None]
-    col = (1 - SMOOTH_MIX) * col + SMOOTH_MIX * blur
+    col = (1 - smooth_mix) * col + smooth_mix * blur
     col = col + 0.06 * col * (1 - col)                                    # soft lift in the mids
     col = col * np.array([1.02, 1.0, 0.97])
     return np.clip(a * col + (1 - a) * np.asarray(background, float), 0, 1)
+
+
+def room_fill(img, person, blur_px=6.0):
+    """The room behind a person: their pixels filled from the room around them (blurred
+    normalised averaging, widening until every hole is covered), then the whole frame
+    defocused by blur_px like a shallow depth of field. img (h,w,3) 0..1, person (h,w) bool."""
+    room = np.asarray(img, float).copy()
+    w = (~np.asarray(person, bool)).astype(float)
+    hole = ~w.astype(bool)
+    sigma = max(img.shape[:2]) / 40.0
+    while hole.any() and sigma < max(img.shape[:2]):
+        den = gaussian_filter(w, sigma)
+        fill = np.stack([gaussian_filter(room[..., c] * w, sigma) for c in range(3)], -1) / np.maximum(den, 1e-9)[..., None]
+        ok = hole & (den > 1e-3)
+        room[ok] = fill[ok]
+        w[ok], hole = 1.0, hole & ~ok
+        sigma *= 2
+    return np.stack([gaussian_filter(room[..., c], blur_px) for c in range(3)], -1)
+
+
+def dissolve(alpha, fade=(0.62, 0.95), edge_px=4.0):
+    """Persona's edge: the subject's alpha softened at its outline and fading to nothing towards
+    the bottom of the frame (between the fractions `fade` of the height)."""
+    from scipy.ndimage import minimum_filter
+    a = minimum_filter(np.asarray(alpha, float), size=int(2 * edge_px) | 1, mode="nearest")
+    a = gaussian_filter(a, edge_px, mode="nearest")
+    h = a.shape[0]
+    y = np.clip((np.linspace(0, 1, h) - fade[0]) / (fade[1] - fade[0]), 0, 1)
+    ramp = 1 - y * y * (3 - 2 * y)                                        # smoothstep down to 0
+    return a * ramp[:, None]
 
 
 def backdrop(h, w):
@@ -100,6 +136,51 @@ def skin_tone(s, V, centre, Rh, reach=0.035):
     sel = front & up & (s["opacity"] > 0.5)
     rgb = np.clip(0.5 + C0 * s["dc"][sel], 0, 1)
     return np.median(rgb, axis=0) if len(rgb) else np.array([0.8, 0.65, 0.55])
+
+
+def portrait_with_body(s, body_mesh, Rh, centre, yaw, width=720, height=900, smooth_mix=None):
+    """Head splat over the still body (splat/body.py mesh: V mm, F, uv, photo) over the backdrop,
+    framed to the shoulders."""
+    from flame.raster import Camera
+    from splat import body, render
+    K, R, t = portrait_camera(centre - Rh @ [0, BODY_AIM_DOWN_M, 0], Rh, yaw, width, height, f_frac=BODY_F_FRAC)
+    bg = backdrop(height, width)
+    V, Fb, uv, photo = body_mesh
+    b_rgb, b_alpha = body.render_body(V, Fb, uv, photo, Camera(K=K, R=R, t=t / M_PER_MM, width=width, height=height))
+    under = b_alpha[..., None] * b_rgb + (1 - b_alpha[..., None]) * bg
+    rgb, alpha = render.render(s, K, R, t, width, height, background=(0, 0, 0))
+    out = grade(rgb, alpha, under, SMOOTH_MIX if smooth_mix is None else smooth_mix)
+    ys = np.linspace(0, 1, height)[:, None, None]
+    fade = np.clip((ys - BODY_FADE[0]) / (BODY_FADE[1] - BODY_FADE[0]), 0, 1) ** 1.5
+    return np.clip((1 - fade) * out + fade * bg, 0, 1)
+
+
+def cover(img, width, height):
+    """Resize img (h,w,3) 0..1 to cover width x height, centre-cropped."""
+    from PIL import Image
+    h, w = img.shape[:2]
+    k = max(width / w, height / h)
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).resize((round(w * k), round(h * k)), Image.LANCZOS)
+    x0, y0 = (im.width - width) // 2, (im.height - height) // 2
+    return np.asarray(im.crop((x0, y0, x0 + width, y0 + height))) / 255.0
+
+
+def portrait_in_room(s, body_mesh, Rh, centre, yaw, room, width=720, height=900, smooth_mix=0.2):
+    """Persona in a room: head splat over the still body, edges softened and the body dissolving
+    toward the bottom, with a faint glow, over the (defocused) room."""
+    from flame.raster import Camera
+    from splat import body, render
+    K, R, t = portrait_camera(centre - Rh @ [0, BODY_AIM_DOWN_M, 0], Rh, yaw, width, height, f_frac=BODY_F_FRAC)
+    V, Fb, uv, photo = body_mesh
+    b_rgb, b_a = body.render_body(V, Fb, uv, photo, Camera(K=K, R=R, t=t / M_PER_MM, width=width, height=height))
+    s_rgb, s_a = render.render(s, K, R, t, width, height, background=(0, 0, 0))
+    C = s_rgb + (1 - s_a)[..., None] * b_a[..., None] * b_rgb
+    A = s_a + (1 - s_a) * b_a
+    col = grade(C, A, np.zeros(3), smooth_mix) / np.maximum(A, 1e-3)[..., None]
+    A = dissolve(A)
+    bg = cover(room, width, height) * ROOM_EXPOSURE
+    glow = gaussian_filter(A, GLOW_PX)[..., None] * np.array([1.0, 0.97, 0.92])
+    return np.clip(A[..., None] * col + (1 - A[..., None]) * (bg + GLOW * glow), 0, 1)
 
 
 def portrait(s, V_mm, F, Rh, centre, yaw, width=720, height=900):
@@ -132,6 +213,12 @@ def main(argv=None):
     ap.add_argument("out")
     ap.add_argument("--yaws", type=float, nargs="*", default=[-20.0, 0.0, 20.0])
     ap.add_argument("--width", type=int, default=720)
+    ap.add_argument("--capture", help="record capture id: draw its still body (neck, shirt, shoulders) "
+                                      "under the head instead of FLAME's neck; needs --dataset")
+    ap.add_argument("--dataset", help="the splat dataset folder made from that capture")
+    ap.add_argument("--room", action="store_true", help="put the person in their own (defocused) room "
+                                                         "from the capture, body dissolving (needs --capture)")
+    ap.add_argument("--smooth", type=float, default=None, help="skin softening 0..1 (default %.2f)" % SMOOTH_MIX)
     a = ap.parse_args(argv)
     fit = FlameFit.from_npz(a.fit)
     model = load_flame(find_flame_files()["model"])
@@ -144,9 +231,23 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     h = round(a.width * 1.25)
+    body_mesh = room = None
+    if a.capture:
+        from splat import body
+        body_mesh = body.from_capture(a.capture, a.dataset)
+        if a.room:
+            photo, person = body.reference_photo(a.capture, a.dataset)
+            upright = np.rot90(photo / 255.0, k=-1)                      # frames are stored sideways
+            room = room_fill(upright, np.rot90(person, k=-1), blur_px=max(photo.shape) / 300.0)
     tiles = []
     for yaw in a.yaws:
-        img = portrait(s, V_mm, F, Rh, centre, yaw, a.width, h)
+        if room is not None:
+            img = portrait_in_room(s, body_mesh, Rh, centre, yaw, room, a.width, h,
+                                   0.2 if a.smooth is None else a.smooth)
+        elif body_mesh is not None:
+            img = portrait_with_body(s, body_mesh, Rh, centre, yaw, a.width, h, smooth_mix=a.smooth)
+        else:
+            img = portrait(s, V_mm, F, Rh, centre, yaw, a.width, h)
         im = (img * 255).round().astype(np.uint8)
         Image.fromarray(im).save(out / "persona_yaw{0:+.0f}.png".format(yaw))
         tiles.append(im)

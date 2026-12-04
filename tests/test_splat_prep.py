@@ -92,3 +92,25 @@ def test_head_region_cut_follows_the_heads_down_direction():
     P = np.array([[0, 0, 0], [90, 0, 0], [-120, 0, 0], [0, 90, 0]], float)
     keep = prep.head_region(P, centre=np.zeros(3), radius=150.0, cut_y=60.0, down=(1.0, 0.0, 0.0))
     assert keep.tolist() == [True, False, True, True]
+
+
+def test_refine_poses_pulls_a_slipped_stretch_back_onto_the_whole_head():
+    """The chain slipped on one stretch of the turn (a side the tracker lost): re-fitted against
+    the head fused from all the other frames, that stretch comes back."""
+    head = _blob(n=9000)
+    truth, clouds, drifted = [], [], []
+    for k, yaw in enumerate(range(0, 91, 10)):
+        R = _rot("y", yaw)
+        t = np.array([0.0, 0.0, 450.0])
+        truth.append((R, t))
+        P = head @ R.T + t
+        clouds.append(P[P[:, 2] < t[2] + 20])
+        slip = k >= 7
+        drifted.append((R @ _rot("x", 5.0 * slip), t + np.array([3.0 * slip, 0, 0])))
+    fixed, _ = prep.refine_poses(clouds, drifted, centre=np.zeros(3), radius=200.0, passes=2, use=range(7))
+
+    def err(poses):
+        return max(np.degrees(np.arccos(np.clip((np.trace(R.T @ Rt) - 1) / 2, -1, 1)))
+                   for (R, _), (Rt, _) in zip(poses, truth))
+    assert err(drifted) > 4.0
+    assert err(fixed) < 0.5 * err(drifted)

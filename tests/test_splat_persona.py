@@ -42,3 +42,21 @@ def test_grade_keeps_the_background_and_softens_noise_on_the_subject():
     out = persona.grade(img, alpha, bg)
     assert np.allclose(out[0, 0], 0.2, atol=0.02)
     assert out[24:40, 24:40].std() < 0.7 * img[24:40, 24:40].std()
+
+
+def test_room_fill_hides_the_person_and_keeps_the_room():
+    img = np.zeros((60, 80, 3))
+    img[:, :40] = [0.8, 0.5, 0.2]                               # warm wall left
+    img[:, 40:] = [0.2, 0.3, 0.6]                               # blue window right
+    person = np.zeros((60, 80), bool)
+    person[20:, 30:50] = True
+    img[person] = [1, 1, 1]                                      # white shirt
+    room = persona.room_fill(img, person, blur_px=2)
+    assert room[40, 32].max() < 0.9                              # no shirt left where the person was
+    assert abs(room[5, 5, 0] - 0.8) < 0.05 and abs(room[5, 75, 2] - 0.6) < 0.05
+
+
+def test_dissolve_fades_the_body_to_nothing_at_the_bottom():
+    alpha = np.ones((100, 50))
+    a = persona.dissolve(alpha, fade=(0.5, 0.9), edge_px=2)
+    assert a[20, 25] > 0.95 and a[95, 25] < 0.02 and a[70, 25] < a[55, 25]

@@ -8,6 +8,8 @@ moves around it: each frame's pose is the head's pose in that frame.
    brow, eye corners, cheekbones) where the tracker found the face, then refined by ICP
    of the frame's depth points onto a head model built up frame by frame; frames past
    the tracker's reach (ears, side of the head) start from the previous frame's pose.
+   Then every frame is re-fitted against the head fused from the trusted frames (posed
+   from landmarks, fitting tightly), so a stretch the chain slipped on comes back.
 2. Mask per frame: depth pixels whose points lie in the head region (a ball around the
    head, cut below the chin), so the background, neck and shoulders (which don't turn
    with the head) are dropped. Dark hair returns little depth, so the head model's
@@ -44,6 +46,8 @@ MODEL_REACH_PX = 3             # how far past a frame's own depth outline the fu
 JOIN_RMS_MM = 2.5              # a frame joins the head model only if it fits this well
 MASK_ERODE_PX = 2              # trim the mask's edge (depth resolution) so no background rim stays
 MAX_DEPTH_M = 1.0
+TRUST_RMS_MM = 1.3             # frames posed from landmarks and fitting this well anchor the refine pass
+TRUST_OVERLAP = 0.97
 
 
 def unproject(depth, K):
@@ -142,6 +146,35 @@ def chain_icp(clouds, init, centre, radius=HEAD_RADIUS_MM, cut_y=None, down=(0.0
     return poses, stats
 
 
+def refine_poses(clouds, poses, centre, radius=HEAD_RADIUS_MM, cut_y=None, down=(0.0, 1.0, 0.0), passes=2,
+                 ref=0, use=None):
+    """Re-fit every frame (except `ref`, which defines the head frame) against the head fused from
+    the frames in `use` (default all), `passes` times. The chain only checks each frame against the
+    frames before it, so a stretch it slipped on stays off; this checks it against the trusted head.
+    -> (poses, stats)."""
+    poses = list(poses)
+    use = range(len(clouds)) if use is None else use
+    stats = [{"rms_mm": 0.0, "overlap": 1.0}] * len(clouds)
+    for _ in range(passes):
+        parts = []
+        for k in use:
+            P = _voxel(_to_head(clouds[k], *poses[k]))
+            parts.append(P[head_region(P, centre, radius, cut_y, down)])
+        model = _voxel(np.vstack(parts))
+        tree, normals = cKDTree(model), _normals(model)
+        new, stats = list(poses), [{"rms_mm": 0.0, "overlap": 1.0}] * len(clouds)
+        for k in range(len(clouds)):
+            if k == ref:
+                continue
+            R, t = poses[k]
+            src = clouds[k][head_region(_to_head(clouds[k], R, t), centre, radius * 1.15, cut_y, down)]
+            R, t, rms, frac = _icp(src, tree, model, R, t, dst_n=normals)
+            new[k] = (R, t)
+            stats[k] = {"rms_mm": rms, "overlap": frac}
+        poses = new
+    return poses, stats
+
+
 def depth_mask(depth, K, R, t, centre, radius=HEAD_RADIUS_MM, cut_y=None, down=(0.0, 1.0, 0.0)):
     """(h,w) bool: depth pixels whose point lies in the head region."""
     from scipy import ndimage
@@ -237,7 +270,7 @@ def _mouth(lm):
     return float(np.linalg.norm(lm[MOUTH_R] - lm[MOUTH_L])), float(np.linalg.norm(lm[LIP_UP] - lm[LIP_LO]))
 
 
-def prepare(capture, out=None, scale=0.5, mouth_width_min=0.9, lip_gap_max_mm=4.0):
+def prepare(capture, out=None, scale=0.5, mouth_width_min=0.9, lip_gap_max_mm=4.0, refine=True):
     from PIL import Image
     from scipy import ndimage
     from pipeline import capture as cap
@@ -278,6 +311,17 @@ def prepare(capture, out=None, scale=0.5, mouth_width_min=0.9, lip_gap_max_mm=4.
             pose = pose or (np.eye(3), np.zeros(3))
         init.append(pose)
     poses_o, stats_o = chain_icp(clouds, init, centre, HEAD_RADIUS_MM, cut_y, down)
+    if refine:
+        # frames the chain could slip on (no face found, or a loose fit) are re-fitted against the
+        # head fused from the trusted ones: posed from landmarks, fitting tightly, mouth at rest
+        trusted = [n for n, i in enumerate(order) if n == 0 or (
+            init[n] is not None and i not in keep_reason
+            and stats_o[n]["rms_mm"] < TRUST_RMS_MM and stats_o[n]["overlap"] > TRUST_OVERLAP)]
+        poses_o, fine = refine_poses(clouds, poses_o, centre, HEAD_RADIUS_MM, cut_y, down, use=trusted)
+        for n, s in enumerate(stats_o):
+            if n:
+                s.update(rms_mm=fine[n]["rms_mm"], overlap=fine[n]["overlap"], refined=True,
+                         joined_model=fine[n]["rms_mm"] < JOIN_RMS_MM and fine[n]["overlap"] > 0.4)
     poses = {i: p for i, p in zip(order, poses_o)}
     stats = {i: s for i, s in zip(order, stats_o)}
 
@@ -355,8 +399,9 @@ def main(argv=None):
     ap.add_argument("capture")
     ap.add_argument("--out")
     ap.add_argument("--scale", type=float, default=0.5)
+    ap.add_argument("--no-refine", action="store_true", help="keep the chained poses (no re-fit against the trusted frames)")
     a = ap.parse_args(argv)
-    out, s = prepare(a.capture, a.out, a.scale)
+    out, s = prepare(a.capture, a.out, a.scale, refine=not a.no_refine)
     drops = [r for r in s["frames_report"] if r["dropped"]]
     print("kept {0}/{1} frames, {2} initial points -> {3}".format(s["kept"], s["frames"], s["points"], out))
     for r in drops:
