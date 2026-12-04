@@ -91,8 +91,31 @@ def sample(tex, uv):
             + t[y1, x0] * (1 - fx) * fy + t[y1, x1] * fx * fy)
 
 
-def render_textured(V, F, uv, uv_faces, tex, cam, light_dir=None, background=(255, 255, 255)):
-    """(H,W,3) uint8. With light_dir (fit frame), a simple Lambert shade; else unlit."""
+def vertex_normals(V, F):
+    """(N,3) unit area-weighted vertex normals (winding sets the side)."""
+    V, F = np.asarray(V, dtype=np.float64), np.asarray(F)
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    n = np.zeros_like(V)
+    for k in range(3):
+        np.add.at(n, F[:, k], fn)
+    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+
+
+def render_textured(V, F, uv, uv_faces, tex, cam, light_dir=None, background=(255, 255, 255),
+                    smooth=False, ssaa=1, ambient=0.35):
+    """(H,W,3) uint8. With light_dir (fit frame), a Lambert shade, ambient + (1 - ambient) |n.L|,
+    from per-face normals, or interpolated per-vertex normals with smooth; else unlit.
+    ssaa > 1 renders at ssaa x the size and box-filters down (anti-aliased edges).
+    background: an RGB triple or an (H,W,3) image at the camera's size."""
+    if ssaa > 1:
+        big = cam.scaled(ssaa)
+        bg = background
+        if np.ndim(background) == 3:
+            bg = np.repeat(np.repeat(np.asarray(background), ssaa, axis=0), ssaa, axis=1)
+        img = render_textured(V, F, uv, uv_faces, tex, big, light_dir, bg, smooth, 1, ambient).astype(np.float64)
+        H, W = cam.height, cam.width
+        img = img[:H * ssaa, :W * ssaa].reshape(H, ssaa, W, ssaa, 3).mean(axis=(1, 3))
+        return np.clip(np.round(img), 0, 255).astype(np.uint8)
     depth, fid, bary = zbuffer(V, F, cam)
     img = np.empty((cam.height, cam.width, 3))
     img[:] = background
@@ -102,11 +125,15 @@ def render_textured(V, F, uv, uv_faces, tex, cam, light_dir=None, background=(25
     tuv = np.einsum("nk,nkj->nj", b, np.asarray(uv)[np.asarray(uv_faces)[f]])
     col = sample(tex, tuv)[:, :3]
     if light_dir is not None:
-        tri = np.asarray(V)[np.asarray(F)[f]]
-        n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        if smooth:
+            vn = vertex_normals(V, F)
+            n = np.einsum("nk,nkj->nj", b, vn[np.asarray(F)[f]])
+        else:
+            tri = np.asarray(V)[np.asarray(F)[f]]
+            n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
         L = np.asarray(light_dir, float) / np.linalg.norm(light_dir)
-        col = col * (0.35 + 0.65 * np.abs(n @ L))[:, None]
+        col = col * (ambient + (1.0 - ambient) * np.abs(n @ L))[:, None]
     img[hit] = col
     return np.clip(img, 0, 255).astype(np.uint8)
 

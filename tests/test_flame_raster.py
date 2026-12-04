@@ -46,3 +46,35 @@ def test_render_samples_texture():
     img = render_textured(V, F, uv, F, tex, _cam())
     assert img[120, 40, 0] > 200 and img[120, 40, 2] < 50     # image left = u < 0.5
     assert img[120, 280, 2] > 200 and img[120, 280, 0] < 50
+
+
+def _ball():
+    import trimesh
+    ico = trimesh.creation.icosphere(subdivisions=2, radius=60.0)
+    V = np.asarray(ico.vertices) + [0, 0, 400.0]
+    F = np.asarray(ico.faces)
+    uv = np.full((len(V), 2), 0.5)
+    return V, F, uv
+
+
+def test_smooth_shading_has_no_facet_steps():
+    """Per-vertex normals: the shade changes gradually across a coarse sphere;
+    flat per-face normals jump at every edge."""
+    V, F, uv = _ball()
+    grey = np.full((2, 2, 3), 200, np.uint8)
+    light = (0.3, 0.4, -1.0)
+    flat = render_textured(V, F, uv, F, grey, _cam(), light_dir=light, smooth=False)[..., 0].astype(float)
+    soft = render_textured(V, F, uv, F, grey, _cam(), light_dir=light, smooth=True)[..., 0].astype(float)
+    row = slice(100, 140)
+    cols = slice(110, 210)
+    jump = lambda img: np.percentile(np.abs(np.diff(img[row, cols], axis=1)), 99)
+    assert jump(soft) < 0.5 * jump(flat)
+
+
+def test_supersampling_keeps_size_and_softens_the_edge():
+    V, F, uv = _ball()
+    grey = np.full((2, 2, 3), 0, np.uint8)
+    img = render_textured(V, F, uv, F, grey, _cam(), ssaa=3)
+    assert img.shape == (240, 320, 3)
+    edge = img[120, :, 0]
+    assert ((edge > 10) & (edge < 245)).any()          # partial-coverage pixels on the silhouette
