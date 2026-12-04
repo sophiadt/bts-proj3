@@ -3,6 +3,7 @@ import Combine
 import CoreImage
 import MediaPipeTasksVision
 import UIKit
+import os
 import simd
 
 final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchronizerDelegate {
@@ -10,7 +11,7 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     private let videoOutput = AVCaptureVideoDataOutput()
     private let depthOutput = AVCaptureDepthDataOutput()
     private var synchronizer: AVCaptureDataOutputSynchronizer?
-    private let queue = DispatchQueue(label: "capture.queue")
+    private let queue = DispatchQueue(label: "capture.queue", autoreleaseFrequency: .workItem)
     private var latestDepth: AVDepthData?
     private var latestPixelBuffer: CVPixelBuffer?
     private var frameCount = 0
@@ -18,7 +19,7 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     private var pending = 0
     private var videoLandmarker: FaceLandmarker?
     private var recording = false            // only touched on visionQueue
-    private let visionQueue = DispatchQueue(label: "vision.queue", qos: .userInitiated)
+    private let visionQueue = DispatchQueue(label: "vision.queue", qos: .userInitiated, autoreleaseFrequency: .workItem)
     private var visionBusy = false            // only touched on `queue`
     private var wantRGB = false
     private var recStart: Double = 0
@@ -37,7 +38,7 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     private var rawDropped = 0
     private var rawPending = 0
     private let rawEvery = 2                 // save every 2nd processed frame
-    private let rawQueue = DispatchQueue(label: "raw.queue", qos: .utility)
+    private let rawQueue = DispatchQueue(label: "raw.queue", qos: .utility, autoreleaseFrequency: .workItem)
     private let rawCI = CIContext()
     private var wantRaw = false
     // burst depth: several depth frames per pose, merged into one steadier depth map (all on `queue`)
@@ -854,10 +855,16 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         rawSaved += 1
         rawQueue.async {
             let name = String(format: "frame_%05d", index)
-            let ci = CIImage(cvPixelBuffer: pb)
-            if let cg = self.rawCI.createCGImage(ci, from: ci.extent),
-               let jpg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.9) {
-                try? jpg.write(to: dir.appendingPathComponent("\(name)_rgb.jpg"))
+            autoreleasepool {
+                let ci = CIImage(cvPixelBuffer: pb)
+                if let cg = self.rawCI.createCGImage(ci, from: ci.extent),
+                   let jpg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.9) {
+                    try? jpg.write(to: dir.appendingPathComponent("\(name)_rgb.jpg"))
+                }
+            }
+            if index % 30 == 0 {
+                print(String(format: "[rec] raw frame %d, app memory left %.0f MB", index,
+                             Double(os_proc_available_memory()) / 1e6))
             }
             let data = depth.withUnsafeBufferPointer { Data(buffer: $0) }
             try? data.write(to: dir.appendingPathComponent("\(name)_depth_\(w)x\(h)_float32_m.bin"))
