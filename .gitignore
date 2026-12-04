@@ -250,3 +250,4 @@ captures/_inbox/
 
 # FLAME model files (licensed, never committed; see flame/model.py)
 flame_data/
+splat_data/
