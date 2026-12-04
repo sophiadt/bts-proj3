@@ -33,7 +33,7 @@ from PIL import Image                                            # noqa: E402
 
 from core import geometry as geo                                 # noqa: E402
 from core.io import RunDir, save_obj                             # noqa: E402
-from flame import assets, texture                                # noqa: E402
+from flame import assets, beauty, shade, texture                # noqa: E402
 from flame import model as flame_model                           # noqa: E402
 from flame.fit import fit_flame                                  # noqa: E402
 from flame.fit_head import ACCEPTED, _orbit_camera, write_textured_obj   # noqa: E402
@@ -49,7 +49,8 @@ DROP_MASKS = ("left_eyeball", "right_eyeball")
 N_TARGET = 60000
 PREVIEW_SCALE = 0.5
 SSAA = 2
-BEAUTY_AMBIENT = 0.8           # the photo already carries the room's light; add only a little shape
+VIEW_PRIORITY = {"front": 1.5}  # texture: the front photo wins where views tie (sharpest, least distorted)
+DELIGHT = 0.8                  # how much of the room's light is taken out of the texture before shading
 GREY = np.full((2, 2, 3), 205, np.uint8)
 LIGHT = (0.3, 0.4, -1.0)
 
@@ -230,11 +231,6 @@ def _backdrop(h, w, landscape=False):
     return np.ascontiguousarray(img).astype(np.uint8)
 
 
-def _beauty(V, F, uv, tex, cam, bg):
-    return render_textured(V, F, uv, F, tex, cam, light_dir=LIGHT, background=bg, smooth=True, ssaa=SSAA,
-                           ambient=BEAUTY_AMBIENT)
-
-
 def _upright(img):
     return Image.fromarray(img).rotate(-90, expand=True)          # sensor landscape -> upright
 
@@ -295,16 +291,20 @@ def run(capture, tex_size=2048, n_shape=100, n_expr=50, compare=True, detail=Fal
             cam = texture.rgb_camera(view, fit.verts, model.faces, emb, width=img.shape[1], height=img.shape[0])
             cams[name] = (cam, img)
             regions[name] = texture.face_region_px(view, cam)
-        tex, rep = texture.bake(Xc, Fc, uv, Fc, cams, size=tex_size, regions=regions)
+        tex, rep = texture.bake(Xc, Fc, uv, Fc, cams, size=tex_size, regions=regions, select="best",
+                                priority=VIEW_PRIORITY, match_colour=True)
         M["texture"] = {k: v for k, v in rep.items() if not k.endswith("_mask")}
         Image.fromarray(tex).save(out / "skin_texture.png")
         write_textured_obj(out / "skin.obj", X, F, uv[:len(X)], F, "skin_texture.png")
         write_textured_obj(out / "skin_display.obj", Xc, Fc, uv, Fc, "skin_texture.png")
 
+        look = dict(gloss=beauty.eye_gloss(Xc, Fc, n_lab=len(X)), ao=shade.cavity(Xc, Fc),
+                    alpha=shade.edge_alpha(Xc, Fc))
+        tex_lit = shade.delight(tex, strength=DELIGHT)
         for name, (cam, img) in cams.items():
             sm = cam.scaled(PREVIEW_SCALE)
             bg = _backdrop(sm.height, sm.width, landscape=True)
-            panels = [_beauty(Xc, Fc, uv, tex, sm, bg),
+            panels = [shade.render_skin(Xc, Fc, uv, tex_lit, sm, bg, **look),
                       render_textured(X, F, uv, F, GREY, sm, light_dir=LIGHT, background=bg, smooth=True, ssaa=SSAA)]
             if compare:
                 panels.append(render_textured(Xr, F, uv, F, GREY, sm, light_dir=LIGHT, background=bg, smooth=True,
@@ -321,7 +321,7 @@ def run(capture, tex_size=2048, n_shape=100, n_expr=50, compare=True, detail=Fal
         frames = []
         for y in range(-60, 61, 30):
             oc = _orbit_camera(centre, y)
-            frames.append(_beauty(Xc, Fc, uv, tex, oc, _backdrop(oc.height, oc.width)))
+            frames.append(shade.render_skin(Xc, Fc, uv, tex_lit, oc, beauty.backdrop(oc.height, oc.width), **look))
         Image.fromarray(np.concatenate(frames, axis=1)).save(vdir / "turntable.png")
         Image.fromarray(frames[2]).save(vdir / "beauty_front.png")
         print("hybrid skin written to", out)

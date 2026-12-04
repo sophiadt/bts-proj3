@@ -28,6 +28,7 @@ FEATHER_PX = 40.0
 VIS_MAX_PX = 2000          # visibility z-buffer at most this wide
 SEAM_MIN_W = 0.2
 MIN_WSUM = 0.15           # summed view weight for full photo colour
+SEAM_PX = 4.0             # "best" view selection: blend width where the chosen view changes
 JUMP_MM = 15.0            # depth step between neighbouring pixels that counts as an edge
                           # (steep but smooth surfaces, like the nose's sides, stay below it)
 
@@ -132,9 +133,16 @@ def _upsample2(c, H, W):
     return top * (1 - fy) + bot * fy
 
 
-def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None):
+def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None, select="blend",
+         priority=None, match_colour=False, seam_px=SEAM_PX):
     """views: {name: (Camera, image (H,W,3) uint8)}; regions: optional {name: polygon
     (k,2) in that photo's pixels} outside which the view gives no colour.
+
+    select "blend": every view averaged by its weight. "best": each texel takes the view
+    with the highest weight x priority[name] (default 1), blended only across a
+    seam_px-wide band where the choice changes: no ghosting where photos disagree.
+    match_colour: each view's colour is scaled per channel to the reference view's
+    (the one with the most priority-weighted coverage) over the area both see well.
     -> (texture (size,size,3) uint8, report)."""
     V, F = np.asarray(V, dtype=np.float64), np.asarray(F)
     fid, b = _uv_raster(uv, uv_faces, size)
@@ -184,6 +192,45 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None)
         per_c.append(col)
         used[name] = int((w > 0).sum())
 
+    names = list(views)
+    gains = {}
+    if match_colour and len(per_w) >= 2:
+        pr = np.array([(priority or {}).get(nm, 1.0) for nm in names])
+        Wm = np.stack(per_w, axis=1)
+        ref = int(np.argmax((Wm * pr).sum(axis=0)))
+        for k in range(len(per_w)):
+            if k == ref:
+                continue
+            ov = (per_w[ref] > SEAM_MIN_W) & (per_w[k] > SEAM_MIN_W)
+            if ov.sum() < 50:
+                continue
+            g = np.median(per_c[ref][ov], axis=0) / np.maximum(np.median(per_c[k][ov], axis=0), 1.0)
+            g = np.clip(g, 0.5, 2.0)
+            per_c[k] = np.clip(per_c[k] * g, 0, 255).astype(np.float32)
+            gains[names[k]] = [float(x) for x in g]
+    if select == "best" and len(per_w) >= 2:
+        from scipy.ndimage import gaussian_filter
+        pr = np.array([(priority or {}).get(nm, 1.0) for nm in names])
+        Wm = np.stack(per_w, axis=1)
+        win = np.argmax(Wm * pr, axis=1)
+        inside_img = np.zeros(size * size)
+        inside_img[idx] = 1.0
+        den = gaussian_filter(inside_img.reshape(size, size), seam_px).ravel()[idx]
+        acc = np.zeros((len(idx), 3))
+        weff = np.zeros(len(idx))
+        for k in range(len(per_w)):
+            one = np.zeros(size * size)
+            one[idx] = (win == k) & (per_w[k] > 0)
+            sm = gaussian_filter(one.reshape(size, size), seam_px).ravel()[idx] / np.maximum(den, 1e-9)
+            sm = sm * (per_w[k] > 0)
+            acc += sm[:, None] * per_c[k]
+            weff += sm
+        ok = weff > 1e-6
+        acc[ok] = acc[ok] / weff[ok, None] * wsum[ok, None]       # keep wsum's meaning below
+        acc[~ok] = 0.0
+    elif gains:
+        acc = sum(w[:, None] * c for w, c in zip(per_w, per_c))
+
     seen_t = wsum > 0
     sure = wsum >= MIN_WSUM
     weak = seen_t & ~sure
@@ -213,6 +260,7 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None)
             seam = float(np.linalg.norm(Cm[rows[both], a[both]] - Cm[rows[both], c2[both]], axis=1).mean())
     report = {"coverage_face": float(seen_t.mean()) if len(idx) else 0.0,
               "seam_rgb_diff": seam, "n_views_used": used, "weak_texels": int(weak.sum()),
+              "select": select, "colour_gains": gains,
               "seen_mask": seen_mask, "photo_mask": _mask(idx[sure], size)}
     return np.clip(np.rint(filled), 0, 255).astype(np.uint8), report
 

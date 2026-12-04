@@ -186,3 +186,29 @@ def test_steep_smooth_slope_is_not_an_edge():
     depth = 400.0 + 8.0 * np.arange(50)[None, :].repeat(50, axis=0)
     d = tx.edge_distance(depth, np.zeros((50, 50), int))
     assert d[25, 25] > 9
+
+
+def test_best_view_avoids_ghosting_from_a_misaligned_photo(scene):
+    """The right photo is rendered from 3 degrees off its stated camera (a registration
+    error). Blending smears it over the front; taking each area from its best photo,
+    the front first, keeps the front's area sharp."""
+    V, F, uv, uvf, tex, views = scene
+    bad = dict(views)
+    cam = views["right"][0]
+    bad["right"] = (cam, render_textured(V, F, uv, uvf, tex, cam_at(38)))
+    blend, rep = tx.bake(V, F, uv, uvf, bad, size=TEX)
+    best, _ = tx.bake(V, F, uv, uvf, bad, size=TEX, select="best", priority={"front": 1.5})
+    _, front_rep = tx.bake(V, F, uv, uvf, {"front": views["front"]}, size=TEX)
+    m = rep["photo_mask"] & front_rep["photo_mask"]               # where the front photo is a good source
+    assert _seen_error(best, tex, m) < 0.8 * _seen_error(blend, tex, m)
+
+
+def test_colour_match_brings_a_darker_photo_to_the_reference(scene):
+    V, F, uv, uvf, tex, views = scene
+    dim = dict(views)
+    cam, img = views["left"]
+    dim["left"] = (cam, (img.astype(float) * 0.6).astype(np.uint8))
+    plain, rep = tx.bake(V, F, uv, uvf, dim, size=TEX, select="best", priority={"front": 1.5})
+    fixed, _ = tx.bake(V, F, uv, uvf, dim, size=TEX, select="best", priority={"front": 1.5}, match_colour=True)
+    m = rep["photo_mask"]
+    assert _seen_error(fixed, tex, m) < 0.7 * _seen_error(plain, tex, m)
