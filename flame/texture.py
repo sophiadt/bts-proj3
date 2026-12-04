@@ -29,6 +29,7 @@ VIS_MAX_PX = 2000          # visibility z-buffer at most this wide
 SEAM_MIN_W = 0.2
 MIN_WSUM = 0.15           # summed view weight for full photo colour
 SEAM_PX = 4.0             # "best" view selection: blend width where the chosen view changes
+BAND_PX = 16.0            # "best": below this scale brightness is averaged over the views
 JUMP_MM = 15.0            # depth step between neighbouring pixels that counts as an edge
                           # (steep but smooth surfaces, like the nose's sides, stay below it)
 
@@ -134,15 +135,19 @@ def _upsample2(c, H, W):
 
 
 def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None, select="blend",
-         priority=None, match_colour=False, seam_px=SEAM_PX):
+         priority=None, match_colour=False, seam_px=SEAM_PX, band_px=BAND_PX):
     """views: {name: (Camera, image (H,W,3) uint8)}; regions: optional {name: polygon
     (k,2) in that photo's pixels} outside which the view gives no colour.
 
     select "blend": every view averaged by its weight. "best": each texel takes the view
     with the highest weight x priority[name] (default 1), blended only across a
     seam_px-wide band where the choice changes: no ghosting where photos disagree.
+    With band_px > 0 only the detail comes from the chosen view; the brightness below
+    band_px (a Gaussian low band) is the weighted average of all views, so exposure and
+    lighting steps at the seams are spread wide instead of showing as edges.
     match_colour: each view's colour is scaled per channel to the reference view's
-    (the one with the most priority-weighted coverage) over the area both see well.
+    (the highest priority view; with no priorities, the one seeing most) over the area
+    both see well.
     -> (texture (size,size,3) uint8, report)."""
     V, F = np.asarray(V, dtype=np.float64), np.asarray(F)
     fid, b = _uv_raster(uv, uv_faces, size)
@@ -197,7 +202,7 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None,
     if match_colour and len(per_w) >= 2:
         pr = np.array([(priority or {}).get(nm, 1.0) for nm in names])
         Wm = np.stack(per_w, axis=1)
-        ref = int(np.argmax((Wm * pr).sum(axis=0)))
+        ref = int(np.argmax(pr)) if pr.max() > pr.min() else int(np.argmax(Wm.sum(axis=0)))
         for k in range(len(per_w)):
             if k == ref:
                 continue
@@ -226,7 +231,17 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None,
             acc += sm[:, None] * per_c[k]
             weff += sm
         ok = weff > 1e-6
-        acc[ok] = acc[ok] / weff[ok, None] * wsum[ok, None]       # keep wsum's meaning below
+        acc[ok] = acc[ok] / weff[ok, None]
+        if band_px > 0:
+            seen_any = wsum > 0
+            blended = np.zeros_like(acc)
+            blended[seen_any] = sum(w[seen_any, None] * c[seen_any] for w, c in zip(per_w, per_c)) / \
+                wsum[seen_any, None]
+            good = ok & seen_any
+            low_best = _lowpass(acc, good, idx, size, band_px)
+            low_blend = _lowpass(blended, good, idx, size, band_px)
+            acc[good] = low_blend[good] + (acc[good] - low_best[good])
+        acc[ok] = acc[ok] * wsum[ok, None]                        # keep wsum's meaning below
         acc[~ok] = 0.0
     elif gains:
         acc = sum(w[:, None] * c for w, c in zip(per_w, per_c))
@@ -263,6 +278,22 @@ def bake(V, F, uv, uv_faces, views, size=2048, exclude_faces=None, regions=None,
               "select": select, "colour_gains": gains,
               "seen_mask": seen_mask, "photo_mask": _mask(idx[sure], size)}
     return np.clip(np.rint(filled), 0, 255).astype(np.uint8), report
+
+
+def _lowpass(col, valid, idx, size, sigma):
+    """Gaussian low band of per-texel colours (n,3) over the texture image, averaging
+    only valid texels (normalised convolution)."""
+    from scipy.ndimage import gaussian_filter
+    img = np.zeros((size * size, 3))
+    wt = np.zeros(size * size)
+    img[idx[valid]] = col[valid]
+    wt[idx[valid]] = 1.0
+    den = gaussian_filter(wt.reshape(size, size), sigma).ravel()
+    out = np.zeros((size * size, 3))
+    for k in range(3):
+        out[:, k] = gaussian_filter(img[:, k].reshape(size, size), sigma).ravel()
+    out = out / np.maximum(den, 1e-9)[:, None]
+    return out[idx]
 
 
 def _mask(flat_idx, size):

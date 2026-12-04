@@ -73,15 +73,50 @@ def render(V, F, uv, tex, delight=0.8, pores=True, yaws=YAWS, size=(600, 800)):
     return frames
 
 
+def rebake(run, tex_size=2048, **bake_kw):
+    """Bake the run's display mesh again from its capture's photos (cameras from its saved
+    FLAME fit), with flame/hybrid.py's bake settings unless bake_kw overrides them.
+    -> (texture uint8, report)."""
+    import json
+    from flame import hybrid, texture
+    from flame.fit import FlameFit
+    from flame.model import find_flame_files, load_flame
+    from pipeline import capture as cap
+    run = Path(run)
+    cid = json.loads((run / "metrics.json").read_text())["metrics"]["capture"]
+    views = cap.load_capture(cap.resolve_capture(cid))
+    V, F, uv = load_display(run / "outputs" / "skin_display.obj")
+    files = find_flame_files()
+    model = load_flame(files["model"])
+    emb = assets.load_mp_embedding(files["mp_embedding"])
+    fit = FlameFit.from_npz(run / "outputs" / "flame_fit.npz")
+    cams, regions = {}, {}
+    for name, view in views.items():
+        img = texture.load_rgb(view)
+        cams[name] = (texture.rgb_camera(view, fit.verts, model.faces, emb, width=img.shape[1],
+                                         height=img.shape[0]), img)
+        regions[name] = texture.face_region_px(view, cams[name][0])
+    kw = dict(select="best", priority=hybrid.VIEW_PRIORITY, match_colour=True)
+    kw.update(bake_kw)
+    return texture.bake(V, F, uv, F, cams, size=tex_size, regions=regions, **kw)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("run", help="a runs/<subject>/hybrid/<stamp> folder")
     ap.add_argument("--delight", type=float, default=0.8)
     ap.add_argument("--no-pores", action="store_true")
+    ap.add_argument("--rebake", action="store_true",
+                    help="bake the texture again with the current settings first (outputs/skin_texture_rebake.png)")
     a = ap.parse_args(argv)
     run = Path(a.run)
     V, F, uv = load_display(run / "outputs" / "skin_display.obj")
-    tex = np.asarray(Image.open(run / "outputs" / "skin_texture.png").convert("RGB"))
+    if a.rebake:
+        tex, rep = rebake(run)
+        Image.fromarray(tex).save(run / "outputs" / "skin_texture_rebake.png")
+        print("rebaked; colour gains", rep.get("colour_gains"))
+    else:
+        tex = np.asarray(Image.open(run / "outputs" / "skin_texture.png").convert("RGB"))
     frames = render(V, F, uv, tex, delight=a.delight, pores=not a.no_pores)
     (run / "views").mkdir(exist_ok=True)
     Image.fromarray(np.concatenate(frames, axis=1)).save(run / "views" / "beauty_turntable.png")

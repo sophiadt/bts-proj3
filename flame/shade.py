@@ -21,14 +21,15 @@ STUDIO = (((0.55, 0.55, -0.65), (1.00, 0.95, 0.88), 2.6),
           ((-0.70, 0.05, -0.55), (0.75, 0.85, 1.00), 0.25),
           ((-0.35, 0.45, 0.85), (1.00, 1.00, 1.00), 1.0))
 AMBIENT = 0.12
-WRAP = 0.35
-SSS_TINT = np.array([1.0, 0.32, 0.22])
+WRAP = 0.25
+SSS_TINT = np.array([1.0, 0.6, 0.5])
 SKIN_SPEC = (24.0, 0.55)       # Blinn-Phong exponent, strength
 EYE_SPEC = (900.0, 6.0)
 F0 = 0.028                     # skin and cornea reflectance at normal incidence
 PORE_MM = (0.45, 1.6)          # pore and fine-bump scales
 PORE_AMP = (0.10, 0.05)
 EXPOSURE = 0.45
+CHROMA_DELIGHT = 0.7       # how much of a slow colour cast (warm lamp) the texture loses
 
 
 def srgb_to_linear(c):
@@ -52,16 +53,24 @@ def _blur(img, sigma):
     return gaussian_filter(img, sigma=(sigma, sigma) + (0,) * (img.ndim - 2), mode="nearest")
 
 
-def delight(tex, strength=0.8, sigma_px=None):
+def delight(tex, strength=0.8, sigma_px=None, chroma=CHROMA_DELIGHT):
     """Divide out the texture's low-frequency brightness (the room's light) and put back
-    its average, keeping colour and fine detail. strength 0 = unchanged, 1 = flat."""
+    its median, keeping fine detail. strength 0 = unchanged, 1 = flat. chroma does the
+    same for slow colour casts (a warm lamp on one side): each channel's low band is
+    pulled toward the texture's median skin colour."""
     t = srgb_to_linear(tex)
     lum = t @ np.array([0.2126, 0.7152, 0.0722])
     sigma = sigma_px or max(tex.shape[:2]) / 40.0
     low = _blur(lum[..., None], sigma)[..., 0]
     mean = float(np.median(lum))
     gain = (mean / np.maximum(low, 1e-4)) ** strength
-    return np.clip(np.round(linear_to_srgb(t * gain[..., None])), 0, 255).astype(np.uint8)
+    t = t * gain[..., None]
+    if chroma > 0:
+        lum2 = np.maximum(t @ np.array([0.2126, 0.7152, 0.0722]), 1e-4)
+        ratio = _blur(t / lum2[..., None], sigma)                   # slow colour, brightness removed
+        target = np.median(ratio.reshape(-1, 3), axis=0)
+        t = t * (target / np.maximum(ratio, 1e-4)) ** chroma
+    return np.clip(np.round(linear_to_srgb(t)), 0, 255).astype(np.uint8)
 
 
 def _neighbour_mean(V, F):

@@ -87,3 +87,22 @@ def test_pores_break_up_the_highlight():
     pored = shade.render_skin(V, F, uv, tex, _cam(), bg, pores=True, **kw).astype(float)
     win = (slice(100, 140), slice(140, 180))
     assert np.abs(np.diff(pored[win][..., 1], axis=1)).mean() > 1.5 * np.abs(np.diff(plain[win][..., 1], axis=1)).mean()
+
+
+def test_delight_removes_a_colour_cast_that_varies_across_the_face():
+    """A warm lamp on one side: blue falls off toward the left. With chroma on, the
+    blue/red ratio is close to even across the image; brightness-only delight leaves it."""
+    x = np.linspace(0.0, 1.0, 256)[None, :]
+    tex = np.zeros((256, 256, 3))
+    tex[..., 0] = 190
+    tex[..., 1] = 140
+    tex[..., 2] = 150 * (0.6 + 0.4 * x)
+    tex = tex.astype(np.uint8)
+
+    def spread(img):
+        r = img[..., 2].astype(float) / img[..., 0].astype(float)
+        return r[:, 20].mean() - r[:, 235].mean()
+
+    lum_only = shade.delight(tex, strength=1.0, chroma=0.0)
+    both = shade.delight(tex, strength=1.0, chroma=1.0)
+    assert abs(spread(both)) < 0.3 * abs(spread(lum_only))

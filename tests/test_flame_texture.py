@@ -212,3 +212,54 @@ def test_colour_match_brings_a_darker_photo_to_the_reference(scene):
     fixed, _ = tx.bake(V, F, uv, uvf, dim, size=TEX, select="best", priority={"front": 1.5}, match_colour=True)
     m = rep["photo_mask"]
     assert _seen_error(fixed, tex, m) < 0.7 * _seen_error(plain, tex, m)
+
+
+def test_colour_reference_is_the_priority_view(scene):
+    V, F, uv, uvf, tex, views = scene
+    dim = dict(views)
+    cam, img = views["left"]
+    dim["left"] = (cam, (img.astype(float) * 0.6).astype(np.uint8))
+    small = {"front": np.array([[150, 100], [250, 100], [250, 200], [150, 200]], float)}   # front covers least
+    _, rep = tx.bake(V, F, uv, uvf, dim, size=TEX, select="best", priority={"front": 1.5}, match_colour=True,
+                     regions=small)
+    assert "front" not in rep["colour_gains"] and "left" in rep["colour_gains"]
+    assert min(rep["colour_gains"]["left"]) > 1.4                 # brought up toward the front's level
+
+
+def _step(baked, tex, mask):
+    """The sharpest steps in the bake's error, away from the baked area's own edge."""
+    from scipy.ndimage import binary_erosion
+    d = baked.astype(float).mean(axis=2) - tex.astype(float).mean(axis=2)
+    gy, gx = np.gradient(d)
+    return np.percentile(np.hypot(gx, gy)[binary_erosion(mask, iterations=6)], 99.5)
+
+
+def _hemisphere(size=TEX):
+    """The front half of a sphere (toward the cameras, -Z) with a continuous planar UV
+    layout, its true texture and three photos of it."""
+    ico = trimesh.creation.icosphere(subdivisions=4, radius=90.0)
+    V, F = np.asarray(ico.vertices), np.asarray(ico.faces)
+    F = F[(V[F][:, :, 2] < -5).all(axis=1)]
+    uv = np.c_[V[:, 0] / 190 + 0.5, V[:, 1] / 190 + 0.5]
+    ys, xs = np.mgrid[0:size, 0:size]
+    x = ((xs + 0.5) / size - 0.5) * 190
+    y = ((1 - (ys + 0.5) / size) - 0.5) * 190
+    z = -np.sqrt(np.clip(90.0 ** 2 - x ** 2 - y ** 2, 0, None))
+    tex = np.clip(colour(np.stack([x, y, z], axis=-1).reshape(-1, 3)), 0, 255).reshape(size, size, 3).astype(np.uint8)
+    views = {name: (cam_at(yaw), render_textured(V, F, uv, F, tex, cam_at(yaw)))
+             for name, yaw in (("left", -35), ("front", 0), ("right", 35))}
+    return V, F, uv, tex, views
+
+
+def test_wide_low_band_hides_an_exposure_step_at_the_seam():
+    """The left photo is 30% darker and not colour-matched: with one band, the step
+    where the chosen photo changes stays sharp; with the brightness blended over a wide
+    band (detail still from the best photo), the step is spread out."""
+    V, F, uv, tex, views = _hemisphere()
+    cam, img = views["left"]
+    views["left"] = (cam, (img.astype(float) * 0.7).astype(np.uint8))
+    kw = dict(size=TEX, select="best", priority={"front": 1.5})
+    one, rep = tx.bake(V, F, uv, F, views, band_px=0, **kw)
+    two, _ = tx.bake(V, F, uv, F, views, band_px=16, **kw)
+    m = rep["photo_mask"]
+    assert _step(two, tex, m) < 0.85 * _step(one, tex, m)
