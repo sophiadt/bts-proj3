@@ -768,6 +768,17 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         if recording {
             if lms.isEmpty {
                 recMisses += 1
+                // Turned past where the face tracker works (ears, side of the head): with RAW on,
+                // keep the colour + depth frame anyway (no landmarks), for the 3D head build.
+                if recRaw, let dir = recDir, !recFrames.isEmpty {
+                    rawSeen += 1
+                    if rawSeen % rawEvery == 0 {
+                        let (arr, w, h) = depthArray(depth.depthDataMap)
+                        let rawIndex = queueRawFrame(dir: dir.appendingPathComponent("raw"),
+                                                     depth: arr, w: w, h: h, pb: pb)
+                        recFrames.append((time - recStart, [], [], rawIndex))
+                    }
+                }
             } else {
                 if recFrames.isEmpty {
                     recStart = time
