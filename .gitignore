@@ -247,3 +247,7 @@ cache/
 # Phone captures are committed under captures/<subject>/<capture_id>/; the
 # drop folder for AirDropped zips is not (see captures/README.md).
 captures/_inbox/
+
+# FLAME model files (licensed, never committed; see flame/model.py)
+flame_data/
+splat_data/
