@@ -1,8 +1,11 @@
 """splat/bind.py: splats ride on a mesh's triangles (position, rotation, size)."""
 import numpy as np
+import pytest
 from scipy.spatial.transform import Rotation
 
-from splat import bind
+pytest.importorskip("trimesh")                                   # splat.bind needs it; mayapy has none
+
+from splat import bind                                           # noqa: E402
 
 
 def _grid(n=6):

@@ -1,8 +1,11 @@
 """splat/avatar.py: placing an existing FLAME fit onto a new recording."""
 import numpy as np
+import pytest
 from scipy.spatial.transform import Rotation
 
-from splat import avatar
+pytest.importorskip("trimesh")                                   # splat.bind needs it; mayapy has none
+
+from splat import avatar                                         # noqa: E402
 
 
 def _dome(n=30):

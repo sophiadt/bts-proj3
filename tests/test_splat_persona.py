@@ -1,5 +1,6 @@
 """splat/persona.py: upright portrait cameras, splat clean-up, soft grade."""
 import numpy as np
+import pytest
 from scipy.spatial.transform import Rotation
 
 from splat import persona
@@ -25,6 +26,7 @@ def test_portrait_camera_looks_at_the_head_and_keeps_it_upright():
 
 
 def test_clean_drops_faint_and_far_away_splats():
+    pytest.importorskip("trimesh")                    # persona.clean measures distance to the mesh with it
     s = dict(means=np.array([[0, 0, 0.0], [0, 0, 0.001], [0.5, 0, 0]]), opacity=np.array([0.9, 0.01, 0.9]),
              dc=np.zeros((3, 3)), scales=np.full((3, 3), 0.001), quats=np.tile([1.0, 0, 0, 0], (3, 1)))
     V = np.array([[0, 0, 0], [0.01, 0, 0], [0, 0.01, 0]], float)
