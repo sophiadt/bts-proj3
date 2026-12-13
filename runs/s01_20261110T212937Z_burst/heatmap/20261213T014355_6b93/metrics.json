@@ -1,0 +1,46 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "heatmap",
+  "script": "tools/heatmap.py",
+  "run_id": "20261213T014355_6b93",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T01:43:55",
+  "wall_clock_s": 2.488,
+  "git": {
+    "sha": "c9341421ead89fc35b0cc222ba71fbdcbcae788c",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "vmax_mm": 5.0,
+    "unseen_mm": 8.0,
+    "skins": {
+      "landmarks only": {
+        "median_mm": 1.3704779721805271,
+        "p95_mm": 4.943148900310539,
+        "seen_frac": 0.8408676516818611,
+        "over_3mm_frac": 0.10939135636309257
+      },
+      "+ dense scan": {
+        "median_mm": 1.2326268727591574,
+        "p95_mm": 3.775189374755375,
+        "seen_frac": 0.8472178560201195,
+        "over_3mm_frac": 0.06575139146567718
+      },
+      "+ detail (current)": {
+        "median_mm": 1.171085161469849,
+        "p95_mm": 3.775189374755375,
+        "seen_frac": 0.8472178560201195,
+        "over_3mm_frac": 0.06374768089053803
+      }
+    }
+  }
+}

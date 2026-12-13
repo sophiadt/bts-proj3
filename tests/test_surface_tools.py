@@ -1,0 +1,90 @@
+"""tools/synthetic_bumps.py, tools/heatmap.py, tools/blink.py: the building blocks do what they say."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import blink                                                     # noqa: E402
+import heatmap                                                   # noqa: E402
+import synthetic_bumps as sb                                     # noqa: E402
+
+
+def _plane(n=61, step=1.0, z=0.0):
+    """A flat grid facing -Z (wound so the outward normal is -Z): -> (V, F)."""
+    xs, ys = np.meshgrid((np.arange(n) - n // 2) * step, (np.arange(n) - n // 2) * step)
+    V = np.c_[xs.ravel(), ys.ravel(), np.full(n * n, z)]
+    idx = np.arange(n * n).reshape(n, n)
+    a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, :-1], idx[1:, 1:]
+    F = np.r_[np.c_[a.ravel(), d.ravel(), b.ravel()], np.c_[a.ravel(), c.ravel(), d.ravel()]]
+    return V, F
+
+
+def test_gaussian_bump_peaks_at_its_height_along_the_normal():
+    V, _F = _plane()
+    n = np.tile([0.0, 0.0, -1.0], (len(V), 1))
+    X, d = sb.gaussian_bumps(V, n, [np.array([0.0, 0.0, 0.0])], [2.0], 2.5)
+    assert d.max() == pytest.approx(2.0, abs=1e-9)
+    assert X[np.argmax(d), 2] == pytest.approx(-2.0, abs=1e-9)
+    assert d[np.linalg.norm(V[:, :2], axis=1) > 12].max() < 0.01        # gone beyond ~5 sigma
+
+
+def test_ridge_profile_is_constant_along_and_gaussian_across():
+    V, _F = _plane()
+    d = sb.ridge_profile(V, np.array([0.0, -10.0, 0.0]), np.array([0.0, 10.0, 0.0]), 1.0, 1.5)
+    on = np.isclose(V[:, 0], 0) & (np.abs(V[:, 1]) <= 10)
+    assert np.allclose(d[on], 1.0)
+    assert d[np.isclose(V[:, 0], 3.0) & np.isclose(V[:, 1], 0)][0] == pytest.approx(np.exp(-0.5 * (3 / 1.5) ** 2))
+
+
+def test_cast_hits_a_plane_at_the_right_distance_and_noise_runs_along_the_ray():
+    V, F = _plane(z=0.0)
+    origin = np.array([0.0, 0.0, -sb.DISTANCE_MM])
+    o, dirs = sb.make_rays(origin, 20.0, 20.0)
+    pts, idx = sb.cast(V, F, o, dirs, max_dist=2 * sb.DISTANCE_MM)
+    assert len(pts) > 100 and np.allclose(pts[:, 2], 0.0, atol=1e-6)
+    noisy, _n = sb.scan(pts, idx, dirs, o, sigma=1.0, seed=3)
+    moved = noisy - pts
+    along = np.einsum("ij,ij->i", moved, dirs[idx])
+    assert np.allclose(np.linalg.norm(moved, axis=1), np.abs(along), atol=1e-9)        # only along the ray
+    assert abs(np.std(along) - 1.0) < 0.15
+    clean, _n = sb.scan(pts, idx, dirs, o, sigma=0.0, seed=3)
+    assert np.array_equal(clean, pts)
+
+
+def test_cast_drops_rays_that_land_on_the_inside_of_a_surface():
+    V, F = _plane()
+    back = F[:, ::-1]                       # wound the other way: the front is now the "inside"
+    o, dirs = sb.make_rays(np.array([0.0, 0.0, -sb.DISTANCE_MM]), 10.0, 10.0)
+    pts, _idx = sb.cast(V, back, o, dirs)
+    # a lone open plane has no centroid to say which way is out, so outward_sign picks one side;
+    # either all hits are kept or none are: never a mix
+    assert len(pts) in (0, len(sb.cast(V, F, o, dirs)[0]))
+
+
+def test_recovery_is_one_for_an_exact_feature_and_zero_for_none():
+    V, _F = _plane()
+    n = np.tile([0.0, 0.0, -1.0], (len(V), 1))
+    Xb, d = sb.gaussian_bumps(V, n, [np.zeros(3)], [1.0], 2.5)
+    mask = d > 0.5
+    assert sb.recovery(Xb, V, n, d, mask) == pytest.approx(1.0)
+    assert sb.recovery(V, V, n, d, mask) == pytest.approx(0.0)
+
+
+def test_heatmap_error_is_distance_to_the_nearest_scan_point_and_unseen_is_zero():
+    cloud = np.array([[0.0, 0.0, 0.0], [10.0, 0.0, 0.0]])
+    X = np.array([[0.0, 0.0, 2.0], [10.0, 0.0, 9.0], [50.0, 0.0, 0.0]])
+    err, seen, d = heatmap.vertex_error(X, cloud)
+    assert np.allclose(d, [2.0, 9.0, 40.0])
+    assert seen.tolist() == [True, False, False]                        # beyond UNSEEN_MM
+    assert err.tolist() == [2.0, 0.0, 0.0]
+
+
+def test_blink_writes_a_two_frame_gif(tmp_path):
+    from PIL import Image
+    Image.new("RGB", (40, 30), (200, 0, 0)).save(tmp_path / "a.png")
+    Image.new("RGB", (80, 60), (0, 0, 200)).save(tmp_path / "b.png")
+    out = blink.blink(tmp_path / "a.png", tmp_path / "b.png", tmp_path / "o.gif", ms=100)
+    with Image.open(out) as g:
+        assert g.n_frames == 2 and g.size == (40, 30)

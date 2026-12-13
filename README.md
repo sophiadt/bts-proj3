@@ -50,7 +50,10 @@ bts-proj3/
 │   ├── ingest_capture.py                files AirDropped captures into captures/ (standard library only)
 │   ├── compare_depth_noise.py           depth roughness per pose (single frame vs burst)
 │   ├── mouth_check.py                   does the fitted mouth open like the lab head's? (no Ziva needed)
-│   └── render_fit.py                    pictures, photo comparison and animation GIFs of a fit
+│   ├── render_fit.py                    pictures, photo comparison and animation GIFs of a fit
+│   ├── ablation.py                      which fit step moved which number (residual, regions, lumpiness, folds)
+│   ├── heatmap.py, blink.py             fit-vs-scan error heat map from fixed cameras; before/after blink GIF
+│   └── synthetic_bumps.py               how much of a known 0.5-4 mm feature survives sensor noise in the fit
 ├── experimental/partner_scan_to_maya/   the app author's first Maya prototype (superseded, kept for reference)
 ├── core/, checks/                       shared geometry, IO and template measurements
 ├── config/                              landmark map, MediaPipe canonical face, template registry

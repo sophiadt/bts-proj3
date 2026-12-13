@@ -76,6 +76,10 @@ $MP pipeline/fit_subject.py ID         # ID = capture id; output name defaults t
 $MP rig/write_rest.py template_export/subjects/ID --save ID --ui-ready
 $MP rig/sim_check.py template_export/scenes/ID.mb --subject template_export/subjects/ID
 $MP tools/render_fit.py ID              # pictures + photo comparison + animation GIFs -> template_export/subjects/ID/views
+$MP tools/ablation.py ID               # skin-only ablation (landmarks only, + dense scan, + detail, + Taubin, denoise k, scan pull): residual, per-region, lumpiness, folds -> runs/ID/ablation
+$MP tools/heatmap.py ID [A.npz ...]    # fit-vs-scan error heat map from fixed cameras (front, three-quarter, profile) -> runs/ID/heatmap
+$MP tools/synthetic_bumps.py           # synthetic 0.5-4 mm bumps + a ridge on the lab skin, noise sweep: how much of a feature each setting carries -> runs/synthetic_bumps
+python tools/blink.py A.png B.png out.gif   # alternate two pictures of the same view
 $MP rig/ui_smoke_test.py ID             # keyboard UI plays "not even you" on the fitted head (runs the lab's code); fails a shut mouth
 $MP tools/mouth_check.py ID             # mouth opening vs the lab head from the saved UI frames + pictures (no licence needed)
 $MP pipeline/importance.py              # once, after the first UI test: skin importance map + Poisson-disk anchors

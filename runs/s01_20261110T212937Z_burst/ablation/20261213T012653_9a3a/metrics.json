@@ -1,0 +1,79 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "ablation",
+  "script": "tools/ablation.py",
+  "run_id": "20261213T012653_9a3a",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T01:26:53",
+  "wall_clock_s": 5.661,
+  "git": {
+    "sha": "c9341421ead89fc35b0cc222ba71fbdcbcae788c",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "scale": 0.7385535058634822,
+    "cloud_points": 8485,
+    "burst_frames_merged": 16,
+    "note": "per-pixel std across the burst needs the 16 frames; only their median is stored",
+    "rows": {
+      "lm_only": {
+        "rms_mm": 1.9811021530847643,
+        "scan_to_skin_median_mm": 1.1432088495942565,
+        "scan_to_skin_p95_mm": 3.9809408282122476,
+        "landmark_median_mm": 1.071394243405566,
+        "coverage_frac": 0.9236402929523352,
+        "iterations": 6,
+        "accepted_last": 10062,
+        "region_median_mm": {
+          "nose": 0.6731490722111291,
+          "brow": 1.2755921626353885,
+          "cheeks": 1.3334929072815027,
+          "chin": 1.5036889191591094,
+          "lips": 0.6714057038328971
+        },
+        "nose_protrusion_mm": 32.683264204994856,
+        "folds": 102,
+        "curv_std_per_mm": 0.27965341975328806,
+        "curv_ratio_vs_lab": 3.0918325882576014,
+        "dihedral_std_deg": 5.708686015892477,
+        "dihedral_ratio_vs_lab": 1.8451442967336593,
+        "smooth_skin": null,
+        "wall_s": 2.76
+      },
+      "detail": {
+        "rms_mm": 1.1138341748594691,
+        "scan_to_skin_median_mm": 0.6081759019825004,
+        "scan_to_skin_p95_mm": 2.226280979720628,
+        "landmark_median_mm": 1.147532982796793,
+        "coverage_frac": 0.9580982110697562,
+        "iterations": 6,
+        "accepted_last": 10139,
+        "region_median_mm": {
+          "nose": 0.5620604130097406,
+          "brow": 0.7195577043240189,
+          "cheeks": 0.8309626716106233,
+          "chin": 0.9924445167405354,
+          "lips": 0.5957055090760304
+        },
+        "nose_protrusion_mm": 32.84695212648448,
+        "folds": 212,
+        "curv_std_per_mm": 0.3907970222188622,
+        "curv_ratio_vs_lab": 4.3939833672954105,
+        "dihedral_std_deg": 8.649615618837348,
+        "dihedral_ratio_vs_lab": 2.81996136918086,
+        "smooth_skin": null,
+        "wall_s": 2.82
+      }
+    },
+    "scan_nose_protrusion_mm": 34.202072892881304
+  }
+}
