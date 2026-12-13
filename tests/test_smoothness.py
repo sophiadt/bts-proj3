@@ -54,3 +54,20 @@ def test_noise_raises_both_scores_and_scales_with_it():
 def test_empty_mask_does_not_crash():
     V, F = _grid(5)
     assert smoothness.score(V, F, mask=np.zeros(len(V), dtype=bool))["n"] == 0
+
+
+def test_bilateral_denoise_smooths_a_plane_and_keeps_a_crease():
+    from pipeline import nonrigid
+    rng = np.random.default_rng(3)
+    xs, ys = np.meshgrid(np.arange(-12, 12.01, 0.8), np.arange(-12, 12.01, 0.8))
+    flat = np.c_[xs.ravel(), ys.ravel(), np.zeros(xs.size)]
+    noisy = flat + np.c_[np.zeros((len(flat), 2)), rng.normal(0, 0.3, len(flat))]
+    out = nonrigid.denoise_cloud_bilateral(noisy, k=32, sigma_n=1.0)
+    assert np.std(out[:, 2]) < 0.6 * np.std(noisy[:, 2])                  # a flat patch is smoothed
+    ridge = np.c_[xs.ravel(), ys.ravel(), -0.8 * np.abs(xs.ravel())]      # a crease along y at x = 0
+    apex = np.abs(ridge[:, 0]) < 0.5
+    iso = nonrigid.denoise_cloud(ridge, k=32)
+    bil = nonrigid.denoise_cloud_bilateral(ridge, k=32, sigma_n=0.3)
+    err = lambda P: np.abs(P[apex, 2] - ridge[apex, 2]).mean()            # noqa: E731
+    assert err(bil) < 0.6 * err(iso)                                       # the crease is rounded off less
+    assert np.allclose(nonrigid.denoise_cloud_bilateral(flat[:10], k=32), flat[:10])   # fewer than k points: unchanged

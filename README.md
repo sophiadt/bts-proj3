@@ -288,6 +288,10 @@ The furthest working step of each is kept as `template_export/scenes/<id>_morph.
 
 ---
 
+# What the fit personalizes
+
+The skin fit reshapes the front of the face that the phone saw: from about the hairline to under the jaw, out to roughly the line of the ears. On the s01 captures 81% (burst) and 79% (guided) of the skin mesh is seen by the scan; about 12% is unseen and stays the lab skin, scaled. It does **not** personalize the cranium (crown, back, sides), the ears (the lab skin has none), the neck or the underside of the jaw, and it does not measure bone: skull and jaw are placed from the skin's depth against the template's own skin-to-bone thickness. Muscle anchors sit on seen skin (95-97%); a third of the skull, jaw and fat-piece anchors sit on unseen skin and are template-level (about 5 mm), not personalized. Features are carried by size: the fit keeps about 9% of a 4 mm-wide bump, 41% at 8 mm and half at about 9 mm (the nose keeps 96%). Shape and width were checked against the photo (`tools/reproject.py`, `tools/widths.py`: features within ~1 mm, widths within ~3 mm) and position on the surface out of sample (`tools/heldout.py`: ~2 mm). Details and the error budget: `docs/error_budget.md`.
+
 # ⚠️ Known issues
 
 - **The morph stops working at t ≈ 0.15, on both captures.** Past that step the middle of the upper lip follows the jaw down when the mouth opens (at the widest frame it drops 16.6 mm against the lab head's 5.9, and stays about 5 mm low after the sentence), so the opening falls from 87% to 68% of the lab head's. Tests on the burst capture's t = 0.157 step, each putting one part back at t = 0.125:

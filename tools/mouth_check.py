@@ -190,7 +190,7 @@ def check_subject(subject):
 
 # --- preview: skin-only fit, any machine ------------------------------------------------
 
-def preview(capture_arg, start="base", modes=(fs.MOUTH_GAP,), force=False, smooth_mm=0.0, ring_depth=False, smooth_skin=0):
+def preview(capture_arg, start="base", modes=(fs.MOUTH_GAP,), force=False, smooth_mm=0.0, ring_depth=False, smooth_skin=fs.SMOOTH_SKIN_ITERS):
     capture = cap.resolve_capture(capture_arg)
     cid = cap.capture_id(capture)
     manifest = cap.read_manifest(capture) or {}
@@ -270,8 +270,8 @@ def main(argv=None):
                                        .format(fs.holes.SMOOTH_SIGMA_MM))
     ap.add_argument("--ring-depth", action="store_true",
                     help="preview: eyelid and lip-line depth from the skin around each opening")
-    ap.add_argument("--smooth-skin", nargs="?", type=int, const=10, default=0, metavar="N",
-                    help="preview: N Taubin smoothing iterations on the skin after the fit (bare flag: 10)")
+    ap.add_argument("--smooth-skin", nargs="?", type=int, const=fs.SMOOTH_SKIN_ITERS, default=fs.SMOOTH_SKIN_ITERS, metavar="N",
+                    help="preview: N Taubin smoothing iterations on the skin after the fit (default: the pipeline's; 0 = off)")
     args = ap.parse_args(argv)
     if args.preview:
         modes = ((fs.MOUTH_CONTOURS, fs.MOUTH_GAP) if args.compare else

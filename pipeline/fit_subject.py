@@ -26,6 +26,7 @@ turns --relabel on.
 """
 
 import argparse
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -61,7 +62,22 @@ LM_WEIGHT = 20.0
 # left 2,449 folds, 10 left 1,322.)
 NONRIGID = dict(schedule=(400.0, 200.0), iters_per_stage=3, max_dist=10.0, beta=0.3,
                 point_to_plane=True, max_tangent=3.0)
-DENOISE_K = 32
+# Scan denoise and skin smoothing (2026-12-13). Measured on both s01 captures, skin-only fits from the lab head
+# (tools/ablation.py, tools/heldout.py, tools/synthetic_bumps.py; runs/<capture>/ablation and /heldout):
+#   k=32, no smoothing (the old default)   nose to scan 0.56 mm, folds 212 burst / 337 guided, lumpiness 1.40x / 1.48x,
+#                                          held-out landmark median 1.99 / 1.87 mm
+#   k=16 + 40 Taubin iterations (now)      nose to scan 0.42 mm, folds 171 / 273, lumpiness 1.39x / 1.42x,
+#                                          held-out 1.96 / 1.90 mm, 8 mm-wide features kept 47% (was 41%)
+# Rejected on the same data: scan pull 1.0 (RMS, folds and lumpiness improve but held-out position error worsens to
+# 2.44 / 2.53 mm: features slide along the surface), and an edge-preserving denoise (DENOISE_SIGMA_N; no better than
+# k=16). Smoothing 0 and k=32 reproduce the old fits (--smooth-skin 0).
+DENOISE_K = 16
+SMOOTH_SKIN_ITERS = 40
+# Candidate changes, off by default (tools/ablation.py rows; see docs/error_budget.md for what was measured):
+ANGLE_POWER = 0.0      # > 0: weight each scan point by cos(view angle) ** this in the fit and the detail pass
+LM_PATCH_RINGS = 0     # > 0: constrain the mean of each landmark's vertex patch (vertex + this many rings), not one vertex
+DETAIL_GAIN = detail_mod.GAIN
+DENOISE_SIGMA_N = None   # set (radians) for the edge-preserving denoise instead of the isotropic one; off by default
 # Openings and importance (first real capture): pulling the eye and mouth holes
 # onto the eyelid and inner-lip contours took them from 4.6 mm to 0.19 mm off;
 # stiffness / 5 at the most important skin then gave lips 0.85 mm (was 0.91)
@@ -148,8 +164,38 @@ def relabel(views):
         v.unreliable = v.unreliable[perm]
 
 
+def view_angle_weights(mv, power):
+    """nonrigid.angle_weights for a merged capture: each scan point against the camera it came from
+    (mv['per_view'][view]['camera_centre']); None if the capture does not carry its cameras."""
+    try:
+        centres = np.stack([mv["per_view"][mv["view_names"][int(v)]]["camera_centre"] for v in mv["cloud_view"]])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+    return nonrigid.angle_weights(mv["cloud"], mv["cloud_normals"], centres, power)
+
+
+@contextlib.contextmanager
+def overrides(denoise_k=None, sigma_n=None, nonrigid=None, angle_power=None, patch_rings=None, detail_gain=None):
+    """Set the fit's module-level settings for a block and restore them after (the studies in tools/ use it)."""
+    g = globals()
+    names = {"DENOISE_K": denoise_k, "DENOISE_SIGMA_N": sigma_n, "ANGLE_POWER": angle_power,
+             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain}
+    saved = {k: g[k] for k in names}
+    saved_nr = dict(g["NONRIGID"])
+    try:
+        for k, v in names.items():
+            if v is not None or k == "DENOISE_SIGMA_N":
+                g[k] = v
+        if nonrigid:
+            g["NONRIGID"] = dict(saved_nr, **nonrigid)
+        yield
+    finally:
+        g.update(saved)
+        g["NONRIGID"] = saved_nr
+
+
 def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=False, mouth=MOUTH_GAP,
-             detail=True, verbose=True, smooth_mm=0.0, ring_depth=False, smooth_skin=0):
+             detail=True, verbose=True, smooth_mm=0.0, ring_depth=False, smooth_skin=SMOOTH_SKIN_ITERS, skip_landmarks=()):
     """Step 3: the non-rigid skin fit in output space.
 
     V: the start head's skin (unscaled), mv: merge_views.merge() of the capture
@@ -172,7 +218,7 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
     # Landmark targets: not the face oval (silhouette depth is biased even
     # when it passes the edge test; the dense cloud defines the outline),
     # not what the rigid fit rejected as an outlier.
-    skip = set(mp.FACE_OVAL) | set(mv["per_view"][mv["primary"]]["rejected"])
+    skip = set(mp.FACE_OVAL) | set(mv["per_view"][mv["primary"]]["rejected"]) | set(int(i) for i in skip_landmarks)
     if base_mode:
         skip |= {i for i, r in enumerate(fixture["region"]) if r in ("lip_upper", "lip_lower")}
         skip |= {mp.MOUTH_R, mp.MOUTH_L, 78, 308}
@@ -181,9 +227,15 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
         if v is not None and mv["valid"][i] and fixture["weight_class"][i] != "zero" and i not in skip:
             li.append(i); vi.append(v); w.append(max(wt, 0.1))
     li, vi, w = np.array(li), np.array(vi), np.array(w) * LM_WEIGHT
+    M["landmarks_used"] = li.tolist()
+    M["settings"] = {"denoise_k": DENOISE_K if DENOISE_SIGMA_N is None else None, "denoise_sigma_n": DENOISE_SIGMA_N,
+                     "smooth_skin_iters": int(smooth_skin), "angle_power": ANGLE_POWER, "landmark_patch_rings": LM_PATCH_RINGS,
+                     "detail_gain": DETAIL_GAIN}
     X0 = s * V
-    cloud_s = nonrigid.denoise_cloud(mv["cloud"], DENOISE_K)
+    cloud_s = (nonrigid.denoise_cloud(mv["cloud"], DENOISE_K) if DENOISE_SIGMA_N is None else
+               nonrigid.denoise_cloud_bilateral(mv["cloud"], DENOISE_K, DENOISE_SIGMA_N))
     cloud_n, cloud_raw = mv["cloud_normals"], mv["cloud"]
+    cloud_w = view_angle_weights(mv, ANGLE_POWER) if ANGLE_POWER > 0 else None
 
     # Openings: the eye holes follow the person's eyelid contours, keeping the
     # template's own edge-behind-margin offset (pipeline/holes.py). The mouth
@@ -201,6 +253,7 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
         if seam is not None:
             keep = holes.drop_seam_band(cloud_s, seam)
             cloud_s, cloud_n, cloud_raw = cloud_s[keep], cloud_n[keep], cloud_raw[keep]
+            cloud_w = None if cloud_w is None else cloud_w[keep]
             M["mouth_seam_points_dropped"] = int((~keep).sum())
         elif verbose:
             print("note: inner-lip landmarks missing; the mouth hole keeps the start head's shape")
@@ -249,9 +302,13 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
     lm_i = np.r_[lm_i, tether]
     lm_p = np.r_[lm_p, X0[tether]]
     lm_w = np.r_[lm_w, UNSEEN_TETHER * ramp[tether]]
+    lm_patch = None
+    if LM_PATCH_RINGS > 0:
+        rings = nonrigid.vertex_rings(len(V), F, LM_PATCH_RINGS)
+        lm_patch = [rings[int(v)] for v in vi] + [None] * (len(lm_i) - len(vi))
     X, nr = nonrigid.fit(X0, F, lm_idx=lm_i, lm_pts=lm_p, lm_w=lm_w,
                          cloud=cloud_s, cloud_n=cloud_n, oriented=True,
-                         data_mask=data_mask, data_w=data_w, reg_w=reg_w, verbose=False, **NONRIGID)
+                         data_mask=data_mask, data_w=data_w, reg_w=reg_w, verbose=False, cloud_w=cloud_w, lm_patch=lm_patch, **NONRIGID)
     fregions = detail_mod.feature_regions(V, regions)
     if detail:
         # The stiff fit keeps the start head's local shape; bring the person's
@@ -259,7 +316,7 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
         seen = data_mask & (cKDTree(cloud_s).query(X, distance_upper_bound=COVERAGE_MM)[0] < np.inf) \
             if len(cloud_s) else np.zeros(len(X), dtype=bool)
         X_fit = X
-        X, M["detail"] = detail_mod.detail_pass(X, F, cloud_s, cloud_n, seen, rim_dist=rim_dist)
+        X, M["detail"] = detail_mod.detail_pass(X, F, cloud_s, cloud_n, seen, rim_dist=rim_dist, gain=DETAIL_GAIN, cloud_w=cloud_w)
         M["detail"]["features_before"] = detail_mod.feature_metric(X_fit, F, cloud_raw, fregions)
     if smooth_skin > 0:
         X, M["smooth_skin"] = detail_mod.smooth_skin(X, F, rim_dist=rim_dist, iters=smooth_skin)
@@ -309,7 +366,7 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
             None if n["cloud_to_skin_p95_mm"] is None else round(n["cloud_to_skin_p95_mm"], 2),
             n["skin_coverage_frac"]))
     ctx = {"regions": regions, "loops": _loops, "data_mask": data_mask, "face_region": face_region, "near": near,
-           "seam": seam, "metrics": M}
+           "seam": seam, "metrics": M, "unseen_ramp": ramp}
     return X, X0, ctx
 
 
@@ -347,7 +404,7 @@ def mouth_report(X, F, parts, scale_vs_lab, muscle=None, mouth_mode=MOUTH_GAP, v
 
 def fit(capture_dir, subject_id, out_root=None, do_relabel=False, force=False, use_anchors=False,
         base=None, base_mode=False, mouth=MOUTH_GAP, detail=True, split_lips=True, verbose=True,
-        smooth_mm=0.0, ring_depth=False, smooth_skin=0):
+        smooth_mm=0.0, ring_depth=False, smooth_skin=SMOOTH_SKIN_ITERS):
     """base: start from template_export/subjects/<base> (the human base head)
     instead of the lab head. base_mode: building that base from MediaPipe's
     average face -- its lips are parted (5.8 mm), so lip landmarks and
@@ -681,9 +738,9 @@ def main():
                                        "them by MM per axis (bare flag: {0}); off by default".format(holes.SMOOTH_SIGMA_MM))
     ap.add_argument("--ring-depth", action="store_true",
                     help="take eyelid and lip-line depth from the skin around each opening (off by default)")
-    ap.add_argument("--smooth-skin", nargs="?", type=int, const=10, default=0, metavar="N",
-                    help="N Taubin smoothing iterations on the skin after the fit (bare flag: 10): flattens "
-                         "scan-noise lumps, keeps size and features, leaves the eye and mouth lines alone (off by default)")
+    ap.add_argument("--smooth-skin", nargs="?", type=int, const=SMOOTH_SKIN_ITERS, default=SMOOTH_SKIN_ITERS, metavar="N",
+                    help="N Taubin smoothing iterations on the skin after the fit (default and bare flag: {0}; 0 turns it off): "
+                         "flattens scan-noise lumps, keeps size and features, leaves the eye and mouth lines alone".format(SMOOTH_SKIN_ITERS))
     args = ap.parse_args()
     base = args.base
     capture = cap.resolve_capture(args.capture)

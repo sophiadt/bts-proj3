@@ -1,6 +1,6 @@
 """Can the skin fit carry small features through sensor noise? (mayapy or any Python with numpy+scipy+matplotlib)
 
-    $MP tools/synthetic_bumps.py [--scale 0.739] [--sigmas 0 0.25 0.5 1 1.5 2] [--seeds 3] [--settings current soft ...]
+    $MP tools/synthetic_bumps.py [--scale 0.739] [--sigmas 0 0.25 0.5 1 1.5 2] [--seeds 3] [--settings current soft ...] [--widths 2 4 8 16 32]
 
 The known truth is the lab skin at the person's size plus Gaussian bumps of 0.5, 1, 2 and 4 mm
 (standing in for a mole, ~6 mm across) and a raised ridge (a scar, 1 mm high). It is "scanned"
@@ -44,6 +44,7 @@ BUMP_SIGMA_MM = 2.5           # a Gaussian bump ~5.9 mm across at half height: a
 RIDGE_H_MM, RIDGE_SIGMA_MM, RIDGE_LEN_MM = 1.0, 1.5, 30.0
 N_PLACEBO = 4                 # sites with no feature: what the method reads where nothing is there
 
+LEGACY_K = 32   # settings without a k use the old default's, as measured
 # name -> (NONRIGID overrides, scan denoise k, Taubin iterations). All run with the detail pass.
 SETTINGS = {
     "current": ({}, None, 0),
@@ -51,7 +52,13 @@ SETTINGS = {
     "denoise16": ({}, 16, 0),
     "pull1.0": (dict(beta=1.0), None, 0),
     "soft": (dict(schedule=(40.0, 20.0), beta=1.0), 16, 0),
+    "pull1.0+taubin40": (dict(beta=1.0), None, 40),
+    "denoise16+taubin40": ({}, 16, 40),
+    "bilateral0.3+taubin40": ({}, None, 40, 0.3),     # 4th: edge-preserving denoise sigma_n (radians)
 }
+WIDTHS_MM = (2.0, 4.0, 8.0, 16.0, 32.0)    # bump full width at half height, for the width sweep
+WIDTH_HEIGHT_MM = 2.0
+FWHM_PER_SIGMA = 2.3548
 
 
 def gaussian_bumps(V, normals, centres, heights, sigma):
@@ -178,8 +185,9 @@ def simulate(scale, sigmas, seeds, settings):
     out = {}
     base_nr, base_k = dict(fs.NONRIGID), fs.DENOISE_K
     for label in settings:
-        nr, k, iters = SETTINGS[label]
-        fs.NONRIGID, fs.DENOISE_K = dict(base_nr, **nr), (k or base_k)
+        nr, k, iters = SETTINGS[label][:3]
+        fs.NONRIGID, fs.DENOISE_K = dict(base_nr, **nr), (k or LEGACY_K)
+        fs.DENOISE_SIGMA_N = SETTINGS[label][3] if len(SETTINGS[label]) > 3 else None
         out[label] = {"sites": {name: {} for name in sites}, "placebo_abs_mm": {}, "lumpiness_vs_truth": {},
                       "control_rms_vs_truth_mm": {}}
         try:
@@ -212,8 +220,149 @@ def simulate(scale, sigmas, seeds, settings):
                         out[label]["placebo_abs_mm"][sg], out[label]["lumpiness_vs_truth"][sg],
                         out[label]["control_rms_vs_truth_mm"][sg]))
         finally:
-            fs.NONRIGID, fs.DENOISE_K = base_nr, base_k
+            fs.NONRIGID, fs.DENOISE_K, fs.DENOISE_SIGMA_N = base_nr, base_k, None
     return out, centres
+
+
+def simulate_widths(scale, sigmas, seeds, settings, widths=WIDTHS_MM, height=WIDTH_HEIGHT_MM):
+    """How much of a bump survives, against its width: the pipeline's spatial frequency response.
+    One truth with a bump of each width (full width at half height) at `height`; -> {setting: {sigma:
+    {"recovered": {width: recovered / true height}, "placebo_abs_mm"}}}."""
+    lab, F = mouth.load_lab_mesh(fx.SKIN)
+    fixture = fx.load_fixture()
+    regions = fx.skin_regions(lab, F)
+    s = scale
+    T0 = s * lab
+    nrm = geo.vertex_normals(T0, F) * nonrigid.outward_sign(T0, F)
+    sites_c, _ra, _rb = pick_features(lab, F, regions[1], s, n_sites=len(widths) + N_PLACEBO)
+    centres = sites_c[:len(widths)]
+    Tb, own_sites = T0.copy(), []
+    for c, w in zip(centres, widths):
+        sg = w / FWHM_PER_SIGMA
+        own = height * np.exp(-((T0 - c) ** 2).sum(axis=1) / (2 * sg ** 2))
+        Tb = Tb + own[:, None] * nrm
+        own_sites.append((own > 0.5 * height, own))
+    centre = T0.mean(axis=0) * np.array([1, 1, 0]) + np.array([0, 0, T0[:, 2].min() - DISTANCE_MM])
+    origin, dirs = make_rays(centre, 0.5 * np.ptp(T0[:, 0]) + 5, 0.5 * np.ptp(T0[:, 1]) + 5)
+    cache = Path(config.REPO_ROOT) / "cache" / "synthetic_widths_{0:.3f}_{1}.npz".format(s, "_".join("%g" % w for w in widths))
+    if cache.exists():
+        z = np.load(cache)
+        pts_b, idx_b, pts_c, idx_c = z["pts_b"], z["idx_b"], z["pts_c"], z["idx_c"]
+    else:
+        print("casting {0} rays per truth".format(len(dirs)))
+        pts_b, idx_b = cast(Tb, F, origin, dirs)
+        pts_c, idx_c = cast(T0, F, origin, dirs)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(cache, pts_b=pts_b, idx_b=idx_b, pts_c=pts_c, idx_c=idx_c)
+    pl = [np.exp(-((T0 - c) ** 2).sum(axis=1) / (2 * (8.0 / FWHM_PER_SIGMA) ** 2)) > 0.5 for c in sites_c[len(widths):]]
+    out = {}
+    base_nr, base_k = dict(fs.NONRIGID), fs.DENOISE_K
+    for label in settings:
+        nr, k, iters = SETTINGS[label][:3]
+        fs.NONRIGID, fs.DENOISE_K = dict(base_nr, **nr), (k or LEGACY_K)
+        fs.DENOISE_SIGMA_N = SETTINGS[label][3] if len(SETTINGS[label]) > 3 else None
+        out[label] = {}
+        try:
+            for sg in sigmas:
+                acc = [[] for _ in widths]
+                plc = []
+                for seed in range(seeds if sg > 0 else 1):
+                    fits = []
+                    for pts, idx in ((pts_b, idx_b), (pts_c, idx_c)):
+                        cl, cn = scan(pts, idx, dirs, origin, sg, seed)
+                        X, _X0, _ctx = fs.fit_skin(lab, F, make_mv(cl, cn, T0, fixture, s), fixture, s, gap_ref=s * lab,
+                                                   verbose=False, detail=True, smooth_skin=iters)
+                        fits.append(X)
+                    for i, (mask, own) in enumerate(own_sites):
+                        acc[i].append(recovery(fits[0], fits[1], nrm, own, mask))
+                    diff = ((fits[0] - fits[1]) * nrm).sum(axis=1)
+                    plc.append(np.mean([abs(diff[m].mean()) for m in pl]))
+                out[label][sg] = {"recovered": {w: float(np.nanmean(a)) for w, a in zip(widths, acc)},
+                                  "placebo_abs_mm": float(np.mean(plc))}
+                print("  {0:<22} sigma {1:>4}: ".format(label, sg) + "  ".join(
+                    "{0:g} mm {1:.2f}".format(w, out[label][sg]["recovered"][w]) for w in widths) +
+                    "  | placebo {0:.2f} mm".format(out[label][sg]["placebo_abs_mm"]))
+        finally:
+            fs.NONRIGID, fs.DENOISE_K, fs.DENOISE_SIGMA_N = base_nr, base_k, None
+    return out
+
+
+def figure_widths(path, out, widths, sigma, nose=None):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(8.2, 5.0))
+    for label, r in out.items():
+        ax.plot(widths, [r[sigma]["recovered"][w] for w in widths], marker="o", ms=4, label=label)
+    if nose:
+        ax.scatter([nose[0]], [nose[1]], marker="*", s=140, c="#222", zorder=5,
+                   label="nose height retained (fit / scan), ~{0:g} mm wide".format(nose[0]))
+    ax.set_xscale("log")
+    ax.set_xticks(list(widths))
+    ax.set_xticklabels(["{0:g}".format(w) for w in widths])
+    ax.axhline(1.0, color="#444", lw=0.8)
+    ax.set_ylim(0, 1.15)
+    ax.set_xlabel("feature width at half height (mm)")
+    ax.set_ylabel("recovered / true height")
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8, frameon=False, loc="lower right")
+    ax.set_title("What the skin fit keeps of a {0:g} mm bump, by its width (sensor noise sigma {1:g} mm)".format(
+        WIDTH_HEIGHT_MM, sigma), fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=100)
+
+
+def half_recovery_width(widths, values):
+    """Width (mm) at which the recovered fraction first reaches 0.5, interpolated linearly in log width;
+    None if it never does."""
+    w = np.asarray(widths, dtype=float)
+    v = np.asarray(values, dtype=float)
+    for i in range(1, len(w)):
+        if v[i - 1] < 0.5 <= v[i]:
+            t = (0.5 - v[i - 1]) / (v[i] - v[i - 1])
+            return float(np.exp(np.log(w[i - 1]) + t * (np.log(w[i]) - np.log(w[i - 1]))))
+    return None
+
+
+def figure_report(path, results, widths, nose, labels=(("current", "old default (k=32, no smoothing)"),
+                                                       ("denoise16+taubin40", "pipeline default (k=16, Taubin 40)"))):
+    """The report figure: what the skin fit keeps of a bump, by its width. `results` is the width sweep's
+    metrics (setting -> sigma -> recovered per width). Solid: 1 mm sensor noise; dashed: noise-free."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(8.6, 5.2))
+    colours = ["#8a929a", "#1d5fa8"]
+    summary = {}
+    for (key, label), col in zip(labels, colours):
+        for sg, ls in (("1.0", "-"), ("0.0", "--")):
+            if sg not in results[key]:
+                continue
+            vals = [results[key][sg]["recovered"][("%g" % w)] if ("%g" % w) in results[key][sg]["recovered"] else results[key][sg]["recovered"][str(float(w))] for w in widths]
+            ax.plot(widths, vals, ls=ls, marker="o", ms=4, color=col, label="{0}, {1}".format(label, "1 mm noise" if sg == "1.0" else "no noise"))
+            if sg == "1.0":
+                summary[key] = {"half_width_mm": half_recovery_width(widths, vals), "recovered": dict(zip(map(float, widths), vals))}
+    ax.axhline(0.5, color="#444", lw=0.7, ls=":")
+    ax.text(widths[0], 0.51, "half kept", fontsize=8, color="#444")
+    d = summary.get("denoise16+taubin40")
+    if d:
+        for w in (4.0, 8.0):
+            if w in d["recovered"]:
+                ax.annotate("{0:.0%}".format(d["recovered"][w]), (w, d["recovered"][w]), textcoords="offset points", xytext=(6, -12), fontsize=9)
+    ax.scatter([nose[0]], [nose[1]], marker="*", s=170, c="#16202b", zorder=5, label="nose: {0:.0%} of the scan's height (~{1:g} mm wide)".format(nose[1], nose[0]))
+    ax.set_xscale("log")
+    ax.set_xticks(list(widths))
+    ax.set_xticklabels(["{0:g}".format(w) for w in widths])
+    ax.set_ylim(0, 1.12)
+    ax.set_xlabel("feature width at half height (mm)")
+    ax.set_ylabel("fraction of a 2 mm bump the fitted skin keeps")
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=8, frameon=False, loc="lower right")
+    ax.set_title("What size of feature the skin fit carries", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+    return summary
 
 
 def figure(path, out, sigmas, scale):
@@ -260,7 +409,36 @@ def main(argv=None):
     ap.add_argument("--sigmas", type=float, nargs="*", default=[0.0, 0.25, 0.5, 1.0, 1.5, 2.0])
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--settings", nargs="*", default=list(SETTINGS), choices=list(SETTINGS))
+    ap.add_argument("--widths", nargs="*", type=float, default=None,
+                    help="width sweep instead of the height sweep: bump widths in mm (e.g. 2 4 8 16 32), fixed height")
+    ap.add_argument("--replot", metavar="RUN_DIR", default=None,
+                    help="redraw the report figure and print the half-recovery widths from a finished width sweep's metrics.json")
     args = ap.parse_args(argv)
+    if args.replot:
+        import json
+        m = json.load(open(Path(args.replot) / "metrics.json", encoding="utf-8"))
+        m = m.get("metrics", m)
+        widths = m["widths_mm"]
+        summary = figure_report(Path(args.replot) / "views" / "width_report.png", m["results"], widths, (30.0, 32.8 / 34.2))
+        for k, v in summary.items():
+            print("{0}: half of a feature kept at {1} mm wide; recovered {2}".format(
+                k, None if v["half_width_mm"] is None else round(v["half_width_mm"], 1), {w: round(r, 2) for w, r in v["recovered"].items()}))
+        print("figure:", Path(args.replot) / "views" / "width_report.png")
+        return
+    if args.widths is not None:
+        sigmas = [x for x in args.sigmas if x in (0.0, 1.0)] or [1.0]
+        widths = tuple(args.widths) or WIDTHS_MM
+        with cio.RunDir("synthetic_bumps", "width_sweep", "tools/synthetic_bumps.py --widths") as rd:
+            rd.metrics.update({"scale": args.scale, "height_mm": WIDTH_HEIGHT_MM, "widths_mm": list(widths),
+                               "sigmas_mm": sigmas, "seeds": args.seeds,
+                               "settings": {k: list(SETTINGS[k]) for k in args.settings}})
+            out = simulate_widths(args.scale, sigmas, args.seeds, args.settings, widths)
+            rd.metrics["results"] = {lab: {str(sg): {"recovered": {str(w): v for w, v in d["recovered"].items()},
+                                                   "placebo_abs_mm": d["placebo_abs_mm"]} for sg, d in r.items()}
+                                     for lab, r in out.items()}
+            figure_widths(rd.path / "views" / "width_sweep.png", out, widths, sigmas[-1], nose=(30.0, 32.8 / 34.2))
+            print("figure:", rd.path / "views" / "width_sweep.png")
+        return
     with cio.RunDir("synthetic_bumps", "bump_recovery", "tools/synthetic_bumps.py") as rd:
         rd.metrics.update({"scale": args.scale, "distance_mm": DISTANCE_MM, "bump_sigma_mm": BUMP_SIGMA_MM,
                            "heights_mm": list(HEIGHTS_MM), "ridge_mm": [RIDGE_H_MM, RIDGE_SIGMA_MM, RIDGE_LEN_MM],

@@ -40,17 +40,19 @@ def _neighbour_mean(n, faces):
 
 
 def detail_pass(X, faces, cloud, cloud_n, seen, rim_dist=None, gain=GAIN, clamp_mm=CLAMP_MM,
-                smooth_iters=SMOOTH_ITERS, search_mm=SEARCH_MM):
+                smooth_iters=SMOOTH_ITERS, search_mm=SEARCH_MM, cloud_w=None):
     """X moved along its outward normals toward the scan.
 
     cloud, cloud_n: denoised scan and its normals (any sign); seen: (N,) bool,
     skin the scan covers (the fit's data mask and coverage); rim_dist: geodesic
-    mm to the nearest hole, for the fade near openings. -> (X', info)."""
+    mm to the nearest hole, for the fade near openings. cloud_w: optional per-scan-point weight (view angle);
+    it weights the smoothed distance, so grazing samples count less. -> (X', info)."""
     X = np.asarray(X, dtype=np.float64)
     n = len(X)
     vn = geo.vertex_normals(X, faces) * nonrigid.outward_sign(X, faces)
     d = np.zeros(n)
     have = np.zeros(n, dtype=bool)
+    hw = np.ones(n)
     if len(cloud):
         dist, j = cKDTree(cloud).query(X, distance_upper_bound=search_mm)
         ok = np.isfinite(dist) & np.asarray(seen, dtype=bool)
@@ -62,6 +64,8 @@ def detail_pass(X, faces, cloud, cloud_n, seen, rim_dist=None, gain=GAIN, clamp_
         # distance to the scan's tangent plane, measured along the skin normal
         d[idx] = ((cloud[j[idx]] - X[idx]) * cn[good]).sum(axis=1) / cos[good]
         have[idx] = True
+        if cloud_w is not None:
+            hw[idx] = np.asarray(cloud_w, dtype=np.float64)[j[idx]]
     # weights: seen skin, faded in from unseen skin and away from holes
     W = _neighbour_mean(n, faces)
     w = have.astype(np.float64)
@@ -71,7 +75,7 @@ def detail_pass(X, faces, cloud, cloud_n, seen, rim_dist=None, gain=GAIN, clamp_
         a, b = HOLE_FADE_MM
         w = w * np.clip((np.asarray(rim_dist) - a) / (b - a), 0.0, 1.0)
     # smooth the distance over the mesh (weighted), then clamp
-    num, den = d * have, have.astype(np.float64)
+    num, den = d * have * hw, have * hw
     for _ in range(smooth_iters):
         num, den = W @ num, W @ den
     ds = np.where(den > 1e-9, num / np.maximum(den, 1e-9), 0.0)

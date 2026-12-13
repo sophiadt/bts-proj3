@@ -1,0 +1,298 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "widths",
+  "script": "tools/widths.py",
+  "run_id": "20261213T030304_0234",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T03:03:04",
+  "wall_clock_s": 35.67,
+  "git": {
+    "sha": "baa723bf9f6399045f731bb085344b230b144cbe",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "view": "front",
+    "saved_fit": {
+      "levels": {
+        "temple": [
+          {
+            "pair": [
+              54,
+              284
+            ],
+            "photo_mm": 113.27327019924988,
+            "silhouette_mm": 110.95285952574935,
+            "silhouette_minus_photo_mm": -2.3204106735005325,
+            "side_gap_mm": {
+              "low_y": 0.3465050137669887,
+              "high_y": -2.666915687267525
+            },
+            "vertex_mm": 112.71708067898606,
+            "vertex_minus_photo_mm": -0.5561895202638141
+          },
+          {
+            "pair": [
+              21,
+              251
+            ],
+            "photo_mm": 123.25228706892102,
+            "silhouette_mm": 123.61459766738874,
+            "silhouette_minus_photo_mm": 0.3623105984677153,
+            "side_gap_mm": {
+              "low_y": 2.4761453143477965,
+              "high_y": -2.1138347158800883
+            },
+            "vertex_mm": 127.33764352237671,
+            "vertex_minus_photo_mm": 4.085356453455688
+          }
+        ],
+        "cheekbone": [
+          {
+            "pair": [
+              234,
+              454
+            ],
+            "photo_mm": 129.76371807829725,
+            "silhouette_mm": 130.37086110265088,
+            "silhouette_minus_photo_mm": 0.6071430243536327,
+            "side_gap_mm": {
+              "low_y": 0.4182204132006185,
+              "high_y": 0.18892261115301995
+            },
+            "vertex_mm": 127.76615476199943,
+            "vertex_minus_photo_mm": -1.9975633162978141
+          },
+          {
+            "pair": [
+              127,
+              356
+            ],
+            "photo_mm": 130.3447858005255,
+            "silhouette_mm": 133.02332008093896,
+            "silhouette_minus_photo_mm": 2.6785342804134586,
+            "side_gap_mm": {
+              "low_y": 2.8810817603108494,
+              "high_y": -0.20254747989741162
+            },
+            "vertex_mm": 130.00604012765314,
+            "vertex_minus_photo_mm": -0.33874567287236346
+          }
+        ],
+        "jaw angle": [
+          {
+            "pair": [
+              172,
+              397
+            ],
+            "photo_mm": 102.05563913018116,
+            "silhouette_mm": 102.59511142435097,
+            "silhouette_minus_photo_mm": 0.539472294169812,
+            "side_gap_mm": {
+              "low_y": 3.1236393150786923,
+              "high_y": -2.5841670209088825
+            },
+            "vertex_mm": 99.12684059343097,
+            "vertex_minus_photo_mm": -2.928798536750193
+          },
+          {
+            "pair": [
+              58,
+              288
+            ],
+            "photo_mm": 114.44744066708289,
+            "silhouette_mm": 116.8583342321266,
+            "silhouette_minus_photo_mm": 2.4108935650437076,
+            "side_gap_mm": {
+              "low_y": 3.665321942196034,
+              "high_y": -1.254428377152318
+            },
+            "vertex_mm": 112.33905428647743,
+            "vertex_minus_photo_mm": -2.1083863806054524
+          },
+          {
+            "pair": [
+              132,
+              361
+            ],
+            "photo_mm": 123.38052902880254,
+            "silhouette_mm": 124.61552558372387,
+            "silhouette_minus_photo_mm": 1.2349965549213238,
+            "side_gap_mm": {
+              "low_y": 2.039688584471626,
+              "high_y": -0.8046920295503052
+            },
+            "vertex_mm": 121.50942061987088,
+            "vertex_minus_photo_mm": -1.8711084089316614
+          }
+        ],
+        "chin": [
+          {
+            "pair": [
+              150,
+              379
+            ],
+            "photo_mm": 71.00565353897507,
+            "silhouette_mm": 76.52093920382079,
+            "silhouette_minus_photo_mm": 5.51528566484572,
+            "side_gap_mm": {
+              "low_y": 5.226225489590606,
+              "high_y": 0.28906017525512057
+            },
+            "vertex_mm": 69.41477207900084,
+            "vertex_minus_photo_mm": -1.5908814599742271
+          },
+          {
+            "pair": [
+              136,
+              365
+            ],
+            "photo_mm": 88.14511315375132,
+            "silhouette_mm": 88.48202780402562,
+            "silhouette_minus_photo_mm": 0.336914650274295,
+            "side_gap_mm": {
+              "low_y": 3.2187857364037273,
+              "high_y": -2.881871086129431
+            },
+            "vertex_mm": 84.78353510238667,
+            "vertex_minus_photo_mm": -3.36157805136466
+          }
+        ]
+      },
+      "mm_per_px": 0.25023197908378286,
+      "aspect": {
+        "photo_height_mm": 175.3150767348076,
+        "silhouette_height_mm": 181.66841681482637,
+        "photo_aspect": 0.7401743221125576,
+        "silhouette_aspect": 0.7176308539944903
+      },
+      "side_gap_by_skin_status": {
+        "seen": {
+          "n": 7,
+          "median_mm": -0.8046920295503052,
+          "mean_mm": -0.7855849711448145
+        },
+        "band": {
+          "n": 5,
+          "median_mm": 0.4182204132006185,
+          "mean_mm": 0.9058034883679291
+        },
+        "unseen": {
+          "n": 6,
+          "median_mm": 2.6786135373293227,
+          "mean_mm": 2.055869552527196
+        }
+      },
+      "face_distance_mm": 343.28815704960823
+    },
+    "scan_mask_shrink": {
+      "0.03": {
+        "temple": {
+          "silhouette_minus_photo_mm": [
+            -2.3204106735005325,
+            0.3623105984677153
+          ]
+        },
+        "cheekbone": {
+          "silhouette_minus_photo_mm": [
+            0.6071430243536327,
+            2.6785342804134586
+          ]
+        },
+        "jaw angle": {
+          "silhouette_minus_photo_mm": [
+            0.539472294169812,
+            2.4108935650437076,
+            1.2349965549213238
+          ]
+        },
+        "chin": {
+          "silhouette_minus_photo_mm": [
+            5.51528566484572,
+            0.336914650274295
+          ]
+        },
+        "aspect": {
+          "photo_height_mm": 175.3150767348076,
+          "silhouette_height_mm": 181.66841681482637,
+          "photo_aspect": 0.7401743221125576,
+          "silhouette_aspect": 0.7176308539944903
+        }
+      },
+      "0.015": {
+        "temple": {
+          "silhouette_minus_photo_mm": [
+            -0.7689724031810954,
+            1.113006535719066
+          ]
+        },
+        "cheekbone": {
+          "silhouette_minus_photo_mm": [
+            -1.4447592041333905,
+            1.527467176628079
+          ]
+        },
+        "jaw angle": {
+          "silhouette_minus_photo_mm": [
+            1.4903538146881772,
+            3.161589502295058,
+            1.1849501591045595
+          ]
+        },
+        "chin": {
+          "silhouette_minus_photo_mm": [
+            5.014821706678148,
+            0.6872394209915882
+          ]
+        },
+        "aspect": {
+          "photo_height_mm": 175.3150767348076,
+          "silhouette_height_mm": 180.41725691940744,
+          "photo_aspect": 0.7401743221125576,
+          "silhouette_aspect": 0.71123439667129
+        }
+      },
+      "0.0": {
+        "temple": {
+          "silhouette_minus_photo_mm": [
+            1.3830226169394138,
+            2.5143056185882386
+          ]
+        },
+        "cheekbone": {
+          "silhouette_minus_photo_mm": [
+            0.30686464945307534,
+            2.528395092963194
+          ]
+        },
+        "jaw angle": {
+          "silhouette_minus_photo_mm": [
+            2.991745689190907,
+            3.76214625209613,
+            1.2349965549213238
+          ]
+        },
+        "chin": {
+          "silhouette_minus_photo_mm": [
+            4.2140793736100335,
+            1.6381209415099818
+          ]
+        },
+        "aspect": {
+          "photo_height_mm": 175.3150767348076,
+          "silhouette_height_mm": 179.41632900307232,
+          "photo_aspect": 0.7401743221125576,
+          "silhouette_aspect": 0.7249651324965132
+        }
+      }
+    }
+  }
+}

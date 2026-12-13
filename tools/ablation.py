@@ -10,6 +10,7 @@ pipeline, so a change shows up as one number moving:
   detail       + the detail pass: the pipeline's current default
   taubin5..40  + Taubin smoothing of the fitted skin (--smooth-skin N)
   denoise16/64 the scan denoised with another k (default 32), detail pass on
+  soft         stiffness /10, scan pull 1.0, denoise k=16 (candidate; +taubin40 adds smoothing)
   pull1.0      scan pull 1.0 instead of 0.3 (the "raise w_surf" question), detail pass on
 
 Columns: RMS and median distance from the scan to the skin, landmark residual, per-region
@@ -39,11 +40,13 @@ from pipeline import merge_views, mouth, nonrigid, smoothness    # noqa: E402
 
 REGIONS = ("nose", "brow", "cheeks", "chin", "lips")
 
-# name -> (fit_skin kwargs, NONRIGID overrides, DENOISE_K)
+LEGACY_K = 32          # the old default: rows without a k use it, and smooth_skin 0 unless a row gives one
+# name -> (fit_skin kwargs, NONRIGID overrides, DENOISE_K[, bilateral denoise sigma_n in radians])
 ROWS = {
     "lm_only": (dict(detail=False), dict(beta=0.0), None),
     "dense": (dict(detail=False), {}, None),
-    "detail": (dict(detail=True), {}, None),
+    "detail": (dict(detail=True), {}, None),                 # the old default (k=32, no smoothing)
+    "default": (dict(detail=True, smooth_skin=40), {}, 16),  # the pipeline default since 2026-12-13 (= denoise16+taubin40)
     "taubin5": (dict(detail=True, smooth_skin=5), {}, None),
     "taubin10": (dict(detail=True, smooth_skin=10), {}, None),
     "taubin20": (dict(detail=True, smooth_skin=20), {}, None),
@@ -51,6 +54,27 @@ ROWS = {
     "denoise16": (dict(detail=True), {}, 16),
     "denoise64": (dict(detail=True), {}, 64),
     "pull1.0": (dict(detail=True), dict(beta=1.0), None),
+    "soft": (dict(detail=True), dict(schedule=(40.0, 20.0), beta=1.0), 16),
+    "soft+taubin40": (dict(detail=True, smooth_skin=40), dict(schedule=(40.0, 20.0), beta=1.0), 16),
+    "pull1.0+taubin40": (dict(detail=True, smooth_skin=40), dict(beta=1.0), None),
+    "bilateral0.15": (dict(detail=True), {}, None, 0.15),
+    "bilateral0.3": (dict(detail=True), {}, None, 0.3),
+    "bilateral0.6": (dict(detail=True), {}, None, 0.6),
+    "bilateral0.3+taubin40": (dict(detail=True, smooth_skin=40), {}, None, 0.3),
+    "denoise16+taubin40": (dict(detail=True, smooth_skin=40), {}, 16),
+    # candidates relative to the current default (k=16, Taubin 40); 4th element = fs.overrides extras
+    "default+angle1": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0}),
+    "default+angle2": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 2.0}),
+    "default+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 1}),
+    "default+patch2": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 2}),
+    "default+angle1+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0, "patch_rings": 1}),
+    "default+gain0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.0}),
+    "default+gain0.4": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.4}),
+    "default+gain1.0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 1.0}),
+    "default+gain1.2": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 1.2}),
+    "lm_only+patch1": (dict(detail=False), dict(beta=0.0), None, {"patch_rings": 1}),
+    "lm_only+patch2": (dict(detail=False), dict(beta=0.0), None, {"patch_rings": 2}),
+    "bilateral0.3+pull1.0+taubin40": (dict(detail=True, smooth_skin=40), dict(beta=1.0), None, 0.3),
 }
 
 
@@ -88,6 +112,16 @@ def measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen):
     }
 
 
+def row_setup(name):
+    """-> (fit_skin kwargs, fs.overrides kwargs) for a row. The row's 4th element is a bilateral sigma_n (a float)
+    or a dict of extra overrides: sigma_n, angle_power, patch_rings, detail_gain."""
+    kw, nr, k = ROWS[name][:3]
+    extra = ROWS[name][3] if len(ROWS[name]) > 3 else {}
+    if not isinstance(extra, dict):
+        extra = {"sigma_n": extra}
+    return dict({"smooth_skin": 0}, **kw), dict(denoise_k=(k or LEGACY_K), nonrigid=nr, **extra)
+
+
 def run_capture(capture_arg, rows):
     capture = cap.resolve_capture(capture_arg)
     cid = cap.capture_id(capture)
@@ -111,21 +145,19 @@ def run_capture(capture_arg, rows):
                             "note": "per-pixel std across the burst needs the 16 frames; only their median is stored"})
         run.metrics["rows"] = results
         for name in rows:
-            kw, nr, k = ROWS[name]
-            fs.NONRIGID, fs.DENOISE_K = dict(base_nonrigid, **nr), (k or base_k)
+            kw, ov = row_setup(name)
             t0 = time.perf_counter()
             try:
-                X, X0, ctx = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=s * lab, verbose=False, **kw)
-                seen = ctx["face_region"] & np.isfinite(ctx["near"])
-                row = measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen)
-                row["wall_s"] = round(time.perf_counter() - t0, 2)
-                np.savez_compressed(run.path / "outputs" / (name + ".npz"), vertices=X.astype(np.float32), faces=F)
-                results[name] = row
+              with fs.overrides(**ov):
+                    X, X0, ctx = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=s * lab, verbose=False, **kw)
+                    seen = ctx["face_region"] & np.isfinite(ctx["near"])
+                    row = measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen)
+                    row["wall_s"] = round(time.perf_counter() - t0, 2)
+                    np.savez_compressed(run.path / "outputs" / (name + ".npz"), vertices=X.astype(np.float32), faces=F)
+                    results[name] = row
             except Exception as exc:                              # a failed row is data, not a crash
                 results[name] = {"error": repr(exc), "wall_s": round(time.perf_counter() - t0, 2)}
                 print("row {0} failed: {1!r}".format(name, exc))
-            finally:
-                fs.NONRIGID, fs.DENOISE_K = base_nonrigid, base_k
         base = results.get("detail", {}).get("nose_protrusion_mm")
         if base is not None:
             _p, tip = _nose_protrusion(np.load(run.path / "outputs" / "detail.npz")["vertices"].astype(float), cloud,

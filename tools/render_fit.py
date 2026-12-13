@@ -35,14 +35,27 @@ SKIN_RGB = np.array([0.80, 0.66, 0.58])
 COLOUR = {"bone": "#8a8170", "tissue": "#b03a3a", "cloth": "#c98b62"}
 
 
-def project(P, view):
+def project(P, view, distance_mm=None):
+    """Image coordinates and depth of fit-frame points. Orthographic by default. With distance_mm a
+    pinhole camera sits that far in front of the mesh's nearest point (the phone was ~350 mm from the
+    face), centred on the mesh, with image units kept in mm at that distance: close-range perspective
+    narrows and lengthens the face compared with an orthographic view of the same geometry."""
     if view == "front":       # viewer at -Z: the subject's right (+X) on the viewer's left
-        return np.c_[-P[:, 0], P[:, 1]], P[:, 2]
-    return np.c_[-P[:, 2], P[:, 1]], -P[:, 0]     # from the subject's right side, face to the right
+        xy, depth = np.c_[-P[:, 0], P[:, 1]], P[:, 2]
+        if distance_mm:
+            d = P[:, 2] - (P[:, 2].min() - distance_mm)
+    else:                      # from the subject's right side, face to the right
+        xy, depth = np.c_[-P[:, 2], P[:, 1]], -P[:, 0]
+        if distance_mm:
+            d = (P[:, 0].max() + distance_mm) - P[:, 0]
+    if distance_mm:
+        c = (xy.max(axis=0) + xy.min(axis=0)) / 2
+        xy = c + (xy - c) * (distance_mm / d)[:, None]
+    return xy, depth
 
 
-def draw(ax, P, F, view, rgb=SKIN_RGB, values=None, vmax=None, cmap="viridis"):
-    xy, depth = project(P, view)
+def draw(ax, P, F, view, rgb=SKIN_RGB, values=None, vmax=None, cmap="viridis", distance_mm=None):
+    xy, depth = project(P, view, distance_mm)
     n = geo.face_normals(P, F)
     light = np.array([-0.3, 0.4, -1.0]) if view == "front" else np.array([1.0, 0.4, -0.3])
     shade = 0.35 + 0.65 * np.abs(n @ (light / np.linalg.norm(light)))

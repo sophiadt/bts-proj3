@@ -88,3 +88,47 @@ def test_blink_writes_a_two_frame_gif(tmp_path):
     out = blink.blink(tmp_path / "a.png", tmp_path / "b.png", tmp_path / "o.gif", ms=100)
     with Image.open(out) as g:
         assert g.n_frames == 2 and g.size == (40, 30)
+
+
+def test_heldout_summary_and_distances():
+    import heldout
+    fixture = {"vertex": [0, 1, 2]}
+    X = np.array([[0.0, 0, 0], [1.0, 0, 0], [2.0, 0, 0]])
+    lm = np.array([[0.0, 0, 3.0], [1.0, 0, 0.0], [2.0, 4.0, 0.0]])
+    d = heldout.distances(X, fixture, lm, np.array([0, 1, 2]))
+    assert np.allclose(d, [3.0, 0.0, 4.0])
+    s = heldout.summary(d)
+    assert s["n"] == 3 and s["median_mm"] == 3.0 and s["rms_mm"] == pytest.approx(np.sqrt(25 / 3))
+
+
+def test_widths_extent_and_pair_measure():
+    import widths
+    mask = np.zeros((100, 120), dtype=bool)
+    mask[20:81, 30:91] = True                                   # rows (y) 20..80, columns (x) 30..90
+    assert widths.extent(mask, 60) == (20.0, 80.0)
+    assert widths.extent(mask, 5) is None
+    lm = np.full((478, 2), np.nan)
+    lm[10] = [60.0, 25.0]                                      # (x, y): the landmark pair's y gives the width
+    lm[11] = [60.0, 75.0]
+    out = widths.pair_measure(lm, (10, 11), mask, None, mm_per_px=0.5)
+    assert out["photo_mm"] == pytest.approx(25.0)               # 50 px
+    assert out["silhouette_mm"] == pytest.approx(30.0)          # 60 px
+    assert out["silhouette_minus_photo_mm"] == pytest.approx(5.0)
+    assert out["side_gap_mm"] == {"low_y": pytest.approx(2.5), "high_y": pytest.approx(2.5)}   # reaches 5 px past each
+
+
+def test_anchor_coverage_fractions_are_exact():
+    import anchor_coverage as ac
+    st = np.array([0, 0, 1, 2, 2, 2])                          # seen, seen, band, unseen x3
+    lists = [(np.array([0, 2, 3]), np.array([1.0, 0.5, 0.5])), (np.array([4, 5, 1]), np.array([0.2, 0.0, 0.8]))]
+    c = ac.coverage(lists, st)
+    assert c["n"] == 5                                          # the weight-0 pair is not counted
+    assert c["seen_frac"] == pytest.approx(2 / 5) and c["band_frac"] == pytest.approx(1 / 5) and c["unseen_frac"] == pytest.approx(2 / 5)
+    assert c["seen_weighted_frac"] == pytest.approx(1.8 / 3.0)
+    assert c["unseen_weighted_frac"] == pytest.approx(0.7 / 3.0)
+    att = {"a": {"meshes": ["|skin", "|muscle"], "maps": {"0": {"vertex": [1], "weight": [1.0]}}},
+           "b": {"meshes": ["|skin", "|muscle"], "maps": {"0": {"vertex": [2, 3], "weight": [0.5, 0.5]}}},
+           "c": {"meshes": ["|muscle", "|skull"], "maps": {"0": {"vertex": [9], "weight": [1.0]}}}}
+    got = ac.anchors_on_skin(att, skin="skin")
+    assert list(got) == ["muscle"] and sum(len(v[0]) for v in got["muscle"]) == 3
+    assert ac.body_class("polySurface4") == "fat" and ac.body_class("middleres_Jaw") == "bone" and ac.body_class("middleres_Frontalis") == "muscle"

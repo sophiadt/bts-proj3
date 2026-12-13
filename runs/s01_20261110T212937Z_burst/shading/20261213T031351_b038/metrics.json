@@ -1,0 +1,39 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "shading",
+  "script": "tools/shading_check.py",
+  "run_id": "20261213T031351_b038",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T03:13:51",
+  "wall_clock_s": 24.661,
+  "git": {
+    "sha": "baa723bf9f6399045f731bb085344b230b144cbe",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "scale": 0.7385535058634822,
+    "mesh_texture_rms_grey_levels": {
+      "lab skin (untouched, at this size)": {
+        "flat, camera light": 2.065253982656091,
+        "smooth, camera light": 1.1981814957817263,
+        "flat, raking light": 2.209902719552253,
+        "smooth, raking light": 0.9866812333760677
+      },
+      "fitted skin": {
+        "flat, camera light": 2.7687726469357803,
+        "smooth, camera light": 1.475206782292657,
+        "flat, raking light": 3.128529226455814,
+        "smooth, raking light": 1.4198782696311436
+      }
+    }
+  }
+}

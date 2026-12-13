@@ -4,7 +4,9 @@
     $MP tools/heatmap.py <capture id> A.npz B.npz --labels lm_only detail
                                                                # e.g. runs/<id>/ablation/<run>/outputs/*.npz
 
-One row per skin, three columns: front, three-quarter (turned 35 deg), profile. Every vertex is
+One row per skin, three columns: front, three-quarter (turned 35 deg), profile. Seen through a perspective camera at the phone's
+distance (350 mm), not orthographically: an orthographic view makes the same face look rounder and its
+features shift. Every vertex is
 coloured by its distance to the nearest scan point, blue 0 mm to red 5 mm; skin with no scan point
 within 8 mm (unseen) is grey, so it cannot read as error. The cameras and light never change
 between runs, so two heat maps (and tools/blink.py) compare directly.
@@ -34,6 +36,7 @@ from core import io as cio                                       # noqa: E402
 VMAX_MM = 5.0
 UNSEEN_MM = 8.0
 TURN_DEG = 35.0
+CAMERA_MM = 350.0     # the phone's distance: a perspective camera, as the lens saw the face (tools/reproject.py)
 VIEWS = (("front", 0.0, "front"), ("three-quarter", TURN_DEG, "front"), ("profile", 0.0, "side"))
 
 
@@ -62,7 +65,7 @@ def render(path, skins, F, cloud, title):
                         "seen_frac": float(seen.mean()), "over_3mm_frac": float((d[seen] > 3.0).mean())}
         for c, (name, yaw, view) in enumerate(VIEWS):
             P = rf.yawed(X, yaw) if yaw else X
-            rf.draw(axes[r, c], P, F, view, values=err, vmax=VMAX_MM, cmap=cmap)
+            rf.draw(axes[r, c], P, F, view, values=err, vmax=VMAX_MM, cmap=cmap, distance_mm=CAMERA_MM)
             if r == 0:
                 axes[r, c].set_title(name, fontsize=12)
         axes[r, 0].text(0.0, 1.0, "{0}: median {1:.2f}, p95 {2:.2f} mm".format(

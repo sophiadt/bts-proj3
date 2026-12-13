@@ -1,0 +1,248 @@
+{
+  "subject": "s01_20261030T170049Z_guided",
+  "pathway": "reproject",
+  "script": "tools/reproject.py",
+  "run_id": "20261213T022201_d2bf",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T02:22:01",
+  "wall_clock_s": 9.017,
+  "git": {
+    "sha": "baa723bf9f6399045f731bb085344b230b144cbe",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "camera_check_max_px": 4.547473508864641e-13,
+    "lens_distortion": {
+      "table_entries": 42,
+      "magnification_range": [
+        -0.00025644185370765626,
+        0.01356589701026678
+      ],
+      "face_max_shift_px_full_res": 3.8845605171192292,
+      "face_p95_shift_px_full_res": 2.0514349712247903,
+      "key_landmarks_shift_px_full_res": {
+        "1": 0.09776002637154607,
+        "13": 0.3284907011085907,
+        "152": 3.4937870493700554,
+        "10": 0.08842798101821871,
+        "234": 0.020634943643188276,
+        "454": 0.04342082746521506
+      },
+      "face_max_shift_mm": 0.48977174217918856,
+      "direction_note": "ideal -> distorted via lens_distortion_lookup (Apple's radial model); magnitude is what matters here"
+    },
+    "capture": "s01_20261030T170049Z_guided",
+    "view": "front",
+    "photo_px": [
+      4032,
+      3024
+    ],
+    "render_scale": 0.5,
+    "face_distance_mm": 345.6202052383212,
+    "mm_per_photo_px_at_face": 0.25216327047591003,
+    "perspective": {
+      "keypoints": {
+        "nose tip": {
+          "dx_px": -3.5012580376960614,
+          "dy_px": -1.371184107020781,
+          "offset_mm": 0.9481792887077448
+        },
+        "chin": {
+          "dx_px": 5.11974156729957,
+          "dy_px": -0.12559075444448808,
+          "offset_mm": 1.2913991548784995
+        },
+        "forehead": {
+          "dx_px": 9.632187239882569,
+          "dy_px": 1.28641522482053,
+          "offset_mm": 2.450449632583504
+        },
+        "brow, between": {
+          "dx_px": -0.6058469973663705,
+          "dy_px": 0.8273274905424159,
+          "offset_mm": 0.2585775869146015
+        },
+        "mouth centre": {
+          "dx_px": -0.523314855402532,
+          "dy_px": 2.51166516965327,
+          "offset_mm": 0.6469509222805216
+        },
+        "mouth corner R": {
+          "dx_px": 0.8800650925550144,
+          "dy_px": 2.115918913830569,
+          "offset_mm": 0.5778681814067145
+        },
+        "mouth corner L": {
+          "dx_px": 1.775274485891714,
+          "dy_px": 1.023580964737107,
+          "offset_mm": 0.5167389328390836
+        },
+        "eye corner R outer": {
+          "dx_px": -0.8531909657008327,
+          "dy_px": 1.9618544546602834,
+          "offset_mm": 0.5394648622530891
+        },
+        "eye corner R inner": {
+          "dx_px": 1.3737273177212046,
+          "dy_px": -3.316415024081607,
+          "offset_mm": 0.9051830903306785
+        },
+        "eye corner L inner": {
+          "dx_px": 0.016863975425508215,
+          "dy_px": 2.9679111064658628,
+          "offset_mm": 0.7484102524908868
+        },
+        "eye corner L outer": {
+          "dx_px": -0.06995351668490457,
+          "dy_px": -1.8903004995653419,
+          "offset_mm": 0.4769906369194394
+        },
+        "face edge R": {
+          "dx_px": 20.064418187038882,
+          "dy_px": -13.643463573646159,
+          "offset_mm": 6.118402710275893
+        },
+        "face edge L": {
+          "dx_px": 20.847765280181193,
+          "dy_px": -5.998177305749607,
+          "offset_mm": 5.47030103649058
+        }
+      },
+      "openings": {
+        "eye R": {
+          "dx_px": -2.3171066160933833,
+          "dy_px": 2.388970752821024,
+          "offset_mm": 0.8392213496508065
+        },
+        "eye L": {
+          "dx_px": -4.115423083214409,
+          "dy_px": -3.5156226309646854,
+          "offset_mm": 1.3648605687974775
+        },
+        "mouth": {
+          "dx_px": -5.854607895385698,
+          "dy_px": 4.1463469996388085,
+          "offset_mm": 1.8090606211646358
+        }
+      },
+      "fractions": {
+        "nose_tip_photo": 0.6141214500563777,
+        "nose_tip_render": 0.6090156929818528,
+        "mouth_photo": 0.7792801290156923,
+        "mouth_render": 0.7711306055618854,
+        "forehead_to_chin_px": 696.4135443564413
+      },
+      "silhouette": {
+        "oval_points_inside_render_frac": 0.6388888888888888,
+        "oval_signed_distance_median_mm": -1.30937856109918,
+        "oval_signed_distance_p90_mm": 1.9178406833932284
+      }
+    },
+    "orthographic": {
+      "keypoints": {
+        "nose tip": {
+          "dx_px": -16.221480872777647,
+          "dy_px": -2.9535495983614055,
+          "offset_mm": 4.157711995341691
+        },
+        "chin": {
+          "dx_px": 22.343195880706162,
+          "dy_px": 1.0880620686093607,
+          "offset_mm": 5.640809965729588
+        },
+        "forehead": {
+          "dx_px": 8.566282111694477,
+          "dy_px": 1.3133850324039713,
+          "offset_mm": 2.185343119063463
+        },
+        "brow, between": {
+          "dx_px": 1.1743052969864038,
+          "dy_px": 0.5769634165703792,
+          "offset_mm": 0.32992745071439017
+        },
+        "mouth centre": {
+          "dx_px": -7.6228804817938,
+          "dy_px": 1.8384508313330343,
+          "offset_mm": 1.9773235901780184
+        },
+        "mouth corner R": {
+          "dx_px": 2.2426782722393455,
+          "dy_px": 2.619635880995361,
+          "offset_mm": 0.8695830541170998
+        },
+        "mouth corner L": {
+          "dx_px": 3.5334710176161934,
+          "dy_px": 0.6890813687425634,
+          "offset_mm": 0.9077965491306497
+        },
+        "eye corner R outer": {
+          "dx_px": -1.7158961881822279,
+          "dy_px": 9.041293267985111,
+          "offset_mm": 2.3205773996280796
+        },
+        "eye corner R inner": {
+          "dx_px": 1.5017287815060172,
+          "dy_px": -0.7410846948015433,
+          "offset_mm": 0.4222809471807854
+        },
+        "eye corner L inner": {
+          "dx_px": 0.19429839272822846,
+          "dy_px": 2.0826070966295447,
+          "offset_mm": 0.5274375736446405
+        },
+        "eye corner L outer": {
+          "dx_px": -0.12162512583881835,
+          "dy_px": -3.9285560465744993,
+          "offset_mm": 0.9911121778064371
+        },
+        "face edge R": {
+          "dx_px": 32.234194768784846,
+          "dy_px": 45.02276653133549,
+          "offset_mm": 13.962863019735952
+        },
+        "face edge L": {
+          "dx_px": 36.55550232005544,
+          "dy_px": -56.278970403682706,
+          "offset_mm": 16.92244253843144
+        }
+      },
+      "openings": {
+        "eye R": {
+          "dx_px": -2.7561996595670735,
+          "dy_px": 6.652336783342889,
+          "offset_mm": 1.8157545262377424
+        },
+        "eye L": {
+          "dx_px": -4.181660041347527,
+          "dy_px": -5.378670659888485,
+          "offset_mm": 1.7179774388795146
+        },
+        "mouth": {
+          "dx_px": -7.057698287014546,
+          "dy_px": 4.0247625777425355,
+          "offset_mm": 2.0487364733621165
+        }
+      },
+      "fractions": {
+        "nose_tip_photo": 0.6141214500563777,
+        "nose_tip_render": 0.5906710988393229,
+        "mouth_photo": 0.7792801290156923,
+        "mouth_render": 0.7693972489424563,
+        "forehead_to_chin_px": 696.4135443564413
+      },
+      "silhouette": {
+        "oval_points_inside_render_frac": 0.9722222222222222,
+        "oval_signed_distance_median_mm": -10.820898706215656,
+        "oval_signed_distance_p90_mm": -4.151220043178041
+      }
+    }
+  }
+}

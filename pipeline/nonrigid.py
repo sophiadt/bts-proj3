@@ -62,6 +62,29 @@ def denoise_cloud(pts, k=32):
     return pts - ((pts - c) * n).sum(axis=1, keepdims=True) * n
 
 
+def denoise_cloud_bilateral(pts, k=32, sigma_n=0.3, normals=None):
+    """Edge-preserving scan denoise. Each point moves along its own normal by the weighted mean of its
+    k neighbours' heights above its tangent plane, a neighbour counting less the farther it is
+    (Gaussian over the k-th neighbour distance) and the more its normal disagrees with the point's
+    (Gaussian in the angle between them, sigma_n radians). A flat patch is smoothed as hard as
+    denoise_cloud does; across a crease (nose wing, lip edge) the neighbours on the other face carry
+    little weight, so the ridge is not rounded off. sigma_n -> infinity gives an isotropic filter.
+    `normals`: unit normals (the sign does not matter); default cloud_normals."""
+    pts = np.asarray(pts, dtype=np.float64)
+    if len(pts) < k:
+        return pts.copy()
+    n = cloud_normals(pts) if normals is None else np.asarray(normals, dtype=np.float64)
+    d, nb = cKDTree(pts).query(pts, k=k)
+    q = pts[nb]
+    cos = np.clip(np.abs(np.einsum("nj,nkj->nk", n, n[nb])), 0.0, 1.0)
+    theta = np.arccos(cos)
+    sigma_s = np.maximum(d[:, -1:] / 1.5, 1e-9)
+    w = np.exp(-(d ** 2) / (2.0 * sigma_s ** 2)) * np.exp(-(theta ** 2) / (2.0 * sigma_n ** 2))
+    t = np.einsum("nj,nkj->nk", n, q - pts[:, None, :])
+    delta = (w * t).sum(axis=1) / np.maximum(w.sum(axis=1), 1e-12)
+    return pts + delta[:, None] * n
+
+
 def boundary_points(pts, normals, k=16, ratio=0.35):
     """Points on the edge of a cloud: their neighbours' centroid sits off to one
     side in the tangent plane. Correspondences to these are rejected -- skin the
@@ -90,10 +113,34 @@ def outward_sign(verts, faces):
     return 1.0 if ((verts - verts.mean(axis=0)) * vn).sum(axis=1).mean() >= 0 else -1.0
 
 
+def vertex_rings(n, faces, rings=1):
+    """For each vertex, an array of itself and every vertex within `rings` edges."""
+    import scipy.sparse as sp
+    e = geo.edges(faces)
+    A = sp.csr_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n))
+    reach = sp.identity(n, format="csr")
+    for _ in range(int(rings)):
+        reach = ((reach + reach @ A) > 0).astype(np.float64)
+    reach = reach.tocsr()
+    return [reach.indices[reach.indptr[i]:reach.indptr[i + 1]] for i in range(n)]
+
+
+def angle_weights(points, normals, centres, power=1.0, floor=0.05):
+    """Weight of each depth point by how squarely the camera sees it: cos(angle between its normal and the
+    ray back to the camera) ** power. Structured-light depth degrades on surfaces angled away from the camera
+    (the flanks of the nose, the sides of the face), so grazing samples count less. `centres`: the camera's
+    position, (3,) or one per point; normals need not be oriented. -> (M,) in [floor, 1]."""
+    points = np.asarray(points, dtype=np.float64)
+    ray = np.asarray(centres, dtype=np.float64) - points
+    ray /= np.linalg.norm(ray, axis=1, keepdims=True) + 1e-12
+    cos = np.abs((np.asarray(normals, dtype=np.float64) * ray).sum(axis=1))
+    return np.maximum(np.clip(cos, 0.0, 1.0) ** power, floor)
+
+
 def fit(src_verts, faces, lm_idx=None, lm_pts=None, lm_w=None, cloud=None, cloud_n=None,
         data_mask=None, data_w=None, reg_w=None, schedule=DEFAULT_SCHEDULE, iters_per_stage=3, beta=1.0,
         max_dist=10.0, normal_cos=0.55, oriented=False, point_to_plane=False, max_tangent=None,
-        eps=1e-6, verbose=False):
+        eps=1e-6, verbose=False, cloud_w=None, lm_patch=None):
     """-> (X (N,3), info dict). All inputs in mm, one frame.
 
     oriented=True: `cloud_n` must face outward (toward the camera) and the
@@ -101,7 +148,10 @@ def fit(src_verts, faces, lm_idx=None, lm_pts=None, lm_w=None, cloud=None, cloud
     data_w: optional per-vertex multiplier on the data term (Poisson-disk
     anchors in important regions follow the scan more tightly).
     reg_w: optional per-vertex multiplier on the shape-keeping term (below 1
-    where the face moves and creases, so the skin may take more detail there)."""
+    where the face moves and creases, so the skin may take more detail there).
+    cloud_w: optional per-scan-point weight on the data term (angle_weights).
+    lm_patch: optional list aligned with lm_idx; an entry that is an array of vertex indices constrains the
+    MEAN of those vertices to the landmark instead of pinning the single vertex (no pucker), None keeps the pin."""
     x0 = np.asarray(src_verts, dtype=np.float64)
     n = len(x0)
     faces = np.asarray(faces, dtype=np.int64)
@@ -113,10 +163,24 @@ def fit(src_verts, faces, lm_idx=None, lm_pts=None, lm_w=None, cloud=None, cloud
     lm_pts = np.asarray(np.zeros((0, 3)) if lm_pts is None else lm_pts, dtype=np.float64)
     lm_w = np.ones(len(lm_idx)) if lm_w is None else np.asarray(lm_w, dtype=np.float64)
     keep = np.isfinite(lm_pts).all(axis=1) & (lm_w > 0)
+    patches = None if lm_patch is None else [p for p, k in zip(lm_patch, keep) if k]
     lm_idx, lm_pts, lm_w = lm_idx[keep], lm_pts[keep], lm_w[keep]
-    d_lm = np.bincount(lm_idx, weights=lm_w, minlength=n)
+    pinned = np.ones(len(lm_idx), dtype=bool) if patches is None else np.array([p is None for p in patches])
+    d_lm = np.bincount(lm_idx[pinned], weights=lm_w[pinned], minlength=n)
     rhs_lm = np.zeros((n, 3))
-    np.add.at(rhs_lm, lm_idx, lm_w[:, None] * lm_pts)
+    np.add.at(rhs_lm, lm_idx[pinned], lm_w[pinned][:, None] * lm_pts[pinned])
+    A_patch = None
+    if patches is not None and (~pinned).any():
+        # E = w |mean(x[patch]) - L|^2  ->  matrix w a a' on the patch, right-hand side w a L (a = 1/m)
+        pr, pc, pv = [], [], []
+        for i in np.flatnonzero(~pinned):
+            p = np.asarray(patches[i], dtype=np.int64)
+            a = 1.0 / len(p)
+            pr.append(np.repeat(p, len(p)))
+            pc.append(np.tile(p, len(p)))
+            pv.append(np.full(len(p) * len(p), lm_w[i] * a * a))
+            np.add.at(rhs_lm, p, (lm_w[i] * a) * lm_pts[i][None, :])
+        A_patch = sp.csr_matrix((np.concatenate(pv), (np.concatenate(pr), np.concatenate(pc))), shape=(n, n))
 
     has_cloud = cloud is not None and len(cloud) > 0
     if has_cloud:
@@ -160,9 +224,14 @@ def fit(src_verts, faces, lm_idx=None, lm_pts=None, lm_w=None, cloud=None, cloud
                     target[ok] = cloud[j[ok]]
                 n_acc = int(ok.sum())
                 bw = beta * (np.ones(n) if data_w is None else np.asarray(data_w, dtype=np.float64))
+                if cloud_w is not None:
+                    bw = bw * np.asarray(cloud_w, dtype=np.float64)[np.where(ok, j, 0)]
                 d_data[ok] = bw[ok]
                 rhs_data[ok] = bw[ok][:, None] * target[ok]
-            A = (alpha * LtL + sp.diags(d_lm + d_data + eps)).tocsc()
+            A = alpha * LtL + sp.diags(d_lm + d_data + eps)
+            if A_patch is not None:
+                A = A + A_patch
+            A = A.tocsc()
             solve = factorized(A)
             b = alpha * rhs_reg + rhs_lm + rhs_data + eps * x0
             x = np.column_stack([solve(b[:, k]) for k in range(3)])
