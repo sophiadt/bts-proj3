@@ -63,6 +63,8 @@ ROWS = {
     "bilateral0.3+taubin40": (dict(detail=True, smooth_skin=40), {}, None, 0.3),
     "denoise16+taubin40": (dict(detail=True, smooth_skin=40), {}, 16),
     # candidates relative to the current default (k=16, Taubin 40); 4th element = fs.overrides extras
+    "default+angle0.5": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 0.5}),
+    "default+angle1+patch2": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0, "patch_rings": 2}),
     "default+angle1": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0}),
     "default+angle2": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 2.0}),
     "default+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 1}),
@@ -72,6 +74,13 @@ ROWS = {
     "default+gain0.4": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.4}),
     "default+gain1.0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 1.0}),
     "default+gain1.2": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 1.2}),
+    "lm_only+lmw5": (dict(detail=False), dict(beta=0.0), None, {"lm_weight": 5.0}),
+    "lm_only+holew2": (dict(detail=False), dict(beta=0.0), None, {"hole_weight": 2.0}),
+    "lm_only+lmw5+holew2": (dict(detail=False), dict(beta=0.0), None, {"lm_weight": 5.0, "hole_weight": 2.0}),
+    "default+lmw5": (dict(detail=True, smooth_skin=40), {}, 16, {"lm_weight": 5.0}),
+    "default+lmw10": (dict(detail=True, smooth_skin=40), {}, 16, {"lm_weight": 10.0}),
+    "default+holew2": (dict(detail=True, smooth_skin=40), {}, 16, {"hole_weight": 2.0}),
+    "default+lmw5+holew2": (dict(detail=True, smooth_skin=40), {}, 16, {"lm_weight": 5.0, "hole_weight": 2.0}),
     "lm_only+patch1": (dict(detail=False), dict(beta=0.0), None, {"patch_rings": 1}),
     "lm_only+patch2": (dict(detail=False), dict(beta=0.0), None, {"patch_rings": 2}),
     "bilateral0.3+pull1.0+taubin40": (dict(detail=True, smooth_skin=40), dict(beta=1.0), None, 0.3),
@@ -89,7 +98,32 @@ def _scan_protrusion(cloud, X_ref, tip, cheeks):
     return float(np.median(X_ref[cheeks, 2]) - np.percentile(cloud[near, 2], 5))
 
 
-def measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen):
+LOCAL = ("nasal root", "brow", "forehead", "cheeks")
+
+
+def local_regions(lab_scaled, fixture, fregions):
+    """Where lumpiness shows: 12 mm around the nasion (landmark 6), 20 mm around the glabella (landmark 9), the
+    forehead above the brows, and the cheeks. Vertex index sets on the lab skin."""
+    v = fixture["vertex"]
+    L = lab_scaled
+    return {"nasal root": np.flatnonzero(np.linalg.norm(L - L[v[6]], axis=1) < 12.0),
+            "brow": np.flatnonzero(np.linalg.norm(L - L[v[9]], axis=1) < 20.0),
+            "forehead": np.flatnonzero((L[:, 1] > L[v[9]][1] + 15) & (np.abs(L[:, 0]) < 40) & (L[:, 2] < np.percentile(L[:, 2], 40))),
+            "cheeks": fregions["cheeks"]}
+
+
+def local_lumpiness(X, F, lab_scaled, regions):
+    """Robust curvature spread per local region, as a ratio to the lab skin at the same size."""
+    out = {}
+    for name, idx in regions.items():
+        mk = np.zeros(len(X), dtype=bool)
+        mk[idx] = True
+        ref = smoothness.score(lab_scaled, F, mk)["curv_robust_per_mm"]
+        out[name] = smoothness.score(X, F, mk)["curv_robust_per_mm"] / ref if ref else None
+    return out
+
+
+def measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen, local=None):
     cd = nonrigid.cloud_to_mesh_distance(cloud, X, F)
     ok = np.isfinite(cd)
     feats = detail_mod.feature_metric(X, F, cloud, fregions)
@@ -109,6 +143,7 @@ def measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen):
         "curv_p95_ratio_vs_lab": sm["curv_p95_per_mm"] / sm_lab["curv_p95_per_mm"],
         "dihedral_ratio_vs_lab": sm["dihedral_median_deg"] / sm_lab["dihedral_median_deg"],
         "smooth_skin": ctx["metrics"].get("smooth_skin"),
+        "local_lumpiness_vs_lab": None if local is None else local_lumpiness(X, F, lab_scaled, local),
     }
 
 
@@ -151,7 +186,7 @@ def run_capture(capture_arg, rows):
               with fs.overrides(**ov):
                     X, X0, ctx = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=s * lab, verbose=False, **kw)
                     seen = ctx["face_region"] & np.isfinite(ctx["near"])
-                    row = measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen)
+                    row = measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen, local=local_regions(lab_scaled, fixture, fregions))
                     row["wall_s"] = round(time.perf_counter() - t0, 2)
                     np.savez_compressed(run.path / "outputs" / (name + ".npz"), vertices=X.astype(np.float32), faces=F)
                     results[name] = row
@@ -183,6 +218,11 @@ def print_table(cid, results, scan_prot):
             name, r["rms_mm"], r["scan_to_skin_median_mm"], r["landmark_median_mm"],
             g.get("nose", nan), g.get("brow", nan), g.get("cheeks", nan), g.get("chin", nan), g.get("lips", nan),
             r["nose_protrusion_mm"], r["folds"], r["curv_ratio_vs_lab"], r["curv_p95_ratio_vs_lab"], r["dihedral_ratio_vs_lab"]))
+    print("local lumpiness, x lab at the same size (nasal root / brow / forehead / cheeks):")
+    for name, r in results.items():
+        if "error" not in r and r.get("local_lumpiness_vs_lab"):
+            q = r["local_lumpiness_vs_lab"]
+            print("  %-26s %5.2f %5.2f %5.2f %5.2f" % (name, q["nasal root"], q["brow"], q["forehead"], q["cheeks"]))
     print("(curv: robust curvature spread, p95: its 95th percentile, dih: median dihedral angle; all as a ratio to the lab head at the same size, 1.0 = as smooth as the lab head)")
 
 

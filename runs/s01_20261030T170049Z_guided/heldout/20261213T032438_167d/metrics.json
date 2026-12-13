@@ -1,0 +1,84 @@
+{
+  "subject": "s01_20261030T170049Z_guided",
+  "pathway": "heldout",
+  "script": "tools/heldout.py",
+  "run_id": "20261213T032438_167d",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T03:24:38",
+  "wall_clock_s": 16.921,
+  "git": {
+    "sha": "4be390a31c05da478452e158c5a0dd8a321bff9d",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261030T170049Z_guided",
+    "row": "default+angle2",
+    "landmarks_used": 257,
+    "folds": 5,
+    "seed": 0,
+    "held_out": {
+      "n": 257,
+      "median_mm": 1.7468425350171968,
+      "p90_mm": 3.9462074899778647,
+      "rms_mm": 2.6310413229924676
+    },
+    "in_sample_full_fit": {
+      "n": 257,
+      "median_mm": 1.0656723872314426,
+      "p90_mm": 2.2291772178159945,
+      "rms_mm": 1.5354620039424731
+    },
+    "in_sample_in_fold_fits": {
+      "n": 1028,
+      "median_mm": 1.0715345204734286,
+      "p90_mm": 2.206015358299804,
+      "rms_mm": 1.5596251886589627
+    },
+    "start_head": {
+      "n": 257,
+      "median_mm": 5.065801644282893,
+      "p90_mm": 9.858238266540097,
+      "rms_mm": 6.43421428847949
+    },
+    "held_out_by_region": {
+      "nose": {
+        "n": 71,
+        "median_mm": 1.3077562768578603,
+        "p90_mm": 2.7752338076415026,
+        "rms_mm": 1.7836838972315576
+      },
+      "brow": {
+        "n": 22,
+        "median_mm": 2.3491956242397096,
+        "p90_mm": 4.976583023412722,
+        "rms_mm": 3.7226879777874338
+      },
+      "cheeks": {
+        "n": 8,
+        "median_mm": 1.8277667452791069,
+        "p90_mm": 2.431394000073371,
+        "rms_mm": 1.8103690128402783
+      },
+      "chin": {
+        "n": 10,
+        "median_mm": 1.3274978199605498,
+        "p90_mm": 3.8021274079212843,
+        "rms_mm": 2.1248387151263874
+      },
+      "lips": {
+        "n": 28,
+        "median_mm": 2.199150907094039,
+        "p90_mm": 3.3979557879032396,
+        "rms_mm": 2.3643542817601615
+      }
+    }
+  }
+}

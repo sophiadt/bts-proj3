@@ -146,3 +146,30 @@ unchanged, held-out landmark error unchanged (1.96 / 1.90 mm). A full fit of the
 (`s01_20261110T212937Z_burst_k16t40`) passes the same tier-1 checks as before (verify WARN as the old fit; mouth OK,
 81% of the lab head's opening). `--smooth-skin 0` and `DENOISE_K = 32` reproduce the old fits; the ablation,
 held-out and bump tools keep the old settings in their `detail` / `current` rows so published numbers reproduce.
+
+## Why the fit looks lumpy: viewer, landmarks, scan, detail pass (13 Dec 2026)
+
+- **Viewer.** `tools/shading_check.py` renders the untouched lab skin and the fit with the same camera and light. Flat
+  shading (each triangle by its own normal) adds about 0.9 grey levels of mesh texture to both (lab 2.07, fit 2.77);
+  smooth shading brings them to 1.20 and 1.48. So part of the streaky look was the viewer. The fit is still 1.23x
+  (camera light) to 1.43x (raking light) the lab skin's texture with smooth shading: the nasal-root creases and brow
+  pinch are geometry.
+- **Where it sits.** The global 1.4x lumpiness hides local numbers (robust curvature spread against the lab skin at the
+  same size, burst / guided): nasal root 3.2x / 3.1x, forehead 5.8x / 9.4x, cheeks 2.9x / 3.0x. The lab forehead is nearly
+  flat, which inflates the ratio there. Before any scan data (landmarks only) they are 2.4x / 3.2x, 3.7x / 4.9x, 1.5x / 1.4x.
+- **Landmark pucker is landmark noise, not single-vertex pinning.** Constraining the mean of a vertex patch (1 or 2 rings)
+  instead of one vertex changes nothing (nasal root 3.20 -> 3.31 with the scan; 2.36 -> 2.28 without it). Lowering the landmark
+  weight does cut the pre-scan lumps (nasal root 2.36 -> 1.68) but worsens held-out position error (weight 10: 2.16 / 2.21 mm,
+  weight 5: 2.42 / 2.53 mm against 1.96 / 1.90) and the scan adds the lumps back, so it is not taken.
+- **Angle-weighting the scan term** (`ANGLE_POWER`: weight each depth point by cos(view angle)^p, floor 0.05) is not a lumpiness
+  fix (global 1.39x -> 1.38x; nasal root 3.20 -> 2.92 at p=1 burst, mixed on the guided; forehead unchanged), but it is the
+  first change that improves position on the surface: held-out landmark median 1.96 -> 1.85 -> 1.74 mm at p = 1, 2 (burst) and
+  1.90 -> 1.79 -> 1.75 mm (guided), p90 4.20 -> 3.66 mm. It costs RMS (1.07 -> 1.17 mm at p=2) and, on the guided, 7% more folds.
+  Neutral for feature recovery in the synthetic bump test. Off by default; the choice of p is open.
+- **The detail pass is the dial.** Gain 0 / 0.4 / 0.8 (default) / 1.0 / 1.2, burst: nose to scan 0.56 / 0.50 / 0.42 / 0.40 / 0.40 mm,
+  lumpiness 1.17 / 1.25 / 1.39 / 1.47 / 1.56x, forehead 3.65 / 3.75 / 5.79 / 6.38 / 7.21x, folds 160 / 157 / 171 / 187 / 204;
+  fraction of a 2 mm bump kept (1 mm noise) at 8 mm wide 0.22 / 0.35 / 0.47 / 0.53 / 0.59, at 16 mm 0.46 / 0.63 / 0.80 / 0.89 / 0.97.
+  0.8 is the knee for the nose; wide-feature recovery keeps rising and the forehead pays most. `tools/detail_tradeoff.py` draws it.
+  A gain that varies by region (low on the forehead) is the obvious next step and is not built.
+- **Sub-9 mm realism will not come from geometry.** At this floor the fix for the sculpture look is photo-derived normal maps
+  on the existing texture bake, not a finer fit. Not done.

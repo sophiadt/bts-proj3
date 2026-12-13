@@ -132,3 +132,78 @@ def test_anchor_coverage_fractions_are_exact():
     got = ac.anchors_on_skin(att, skin="skin")
     assert list(got) == ["muscle"] and sum(len(v[0]) for v in got["muscle"]) == 3
     assert ac.body_class("polySurface4") == "fat" and ac.body_class("middleres_Jaw") == "bone" and ac.body_class("middleres_Frontalis") == "muscle"
+
+
+def _grid_mesh(n=21, step=1.0):
+    xs, ys = np.meshgrid((np.arange(n) - n // 2) * step, (np.arange(n) - n // 2) * step)
+    V = np.c_[xs.ravel(), ys.ravel(), np.zeros(n * n)]
+    idx = np.arange(n * n).reshape(n, n)
+    a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, :-1], idx[1:, 1:]
+    F = np.r_[np.c_[a.ravel(), d.ravel(), b.ravel()], np.c_[a.ravel(), c.ravel(), d.ravel()]]
+    return V, F
+
+
+def test_vertex_rings_and_angle_weights():
+    from pipeline import nonrigid
+    V, F = _grid_mesh(7)
+    centre = 3 * 7 + 3
+    r1 = nonrigid.vertex_rings(len(V), F, 1)
+    assert centre in r1[centre] and 5 <= len(r1[centre]) <= 7                    # itself and its neighbours
+    assert len(nonrigid.vertex_rings(len(V), F, 2)[centre]) > len(r1[centre])
+    cam = np.array([0.0, 0.0, -350.0])
+    pts = np.zeros((3, 3))
+    normals = np.array([[0, 0, -1.0], [1.0, 0, 0], [0, np.sin(np.radians(60)), -np.cos(np.radians(60))]])
+    w1 = nonrigid.angle_weights(pts, normals, cam, 1.0)
+    assert w1[0] == pytest.approx(1.0) and w1[1] == pytest.approx(0.05)         # square on; grazing hits the floor
+    assert w1[2] == pytest.approx(0.5, abs=1e-6)                                # cos 60 deg
+    assert nonrigid.angle_weights(pts, normals, cam, 2.0)[2] == pytest.approx(0.25, abs=1e-6)
+
+
+def test_landmark_patch_spreads_the_pull_and_cloud_weights_gate_the_data():
+    from pipeline import nonrigid
+    V, F = _grid_mesh(21)
+    centre = 10 * 21 + 10
+    target = np.array([[0.0, 0.0, 2.0]])
+    kw = dict(schedule=(5.0,), iters_per_stage=1)
+    pinned, _ = nonrigid.fit(V, F, lm_idx=[centre], lm_pts=target, lm_w=[50.0], **kw)
+    patch = nonrigid.vertex_rings(len(V), F, 2)[centre]
+    spread, _ = nonrigid.fit(V, F, lm_idx=[centre], lm_pts=target, lm_w=[50.0], lm_patch=[patch], **kw)
+    ring = nonrigid.vertex_rings(len(V), F, 1)[centre]
+    ring = ring[ring != centre]
+    spike = lambda X: X[centre, 2] - X[ring, 2].mean()                          # noqa: E731  how far the pinned vertex stands out
+    assert spike(pinned) > 2.0 * spike(spread) > 0                              # the single pin is a spike, the patch a plateau
+    assert spread[patch, 2].mean() > 0.5 * pinned[centre, 2]                   # but the patch is still pulled
+    cloud = np.c_[V[:, :2], np.full(len(V), 3.0)]
+    cn = np.tile([0.0, 0.0, 1.0], (len(V), 1))
+    run = dict(cloud=cloud, cloud_n=cn, schedule=(1.0,), iters_per_stage=2, beta=1.0, max_dist=10.0)
+    full, _ = nonrigid.fit(V, F, cloud_w=np.ones(len(V)), **run)
+    none, _ = nonrigid.fit(V, F, cloud_w=np.zeros(len(V)), **run)
+    assert full[:, 2].mean() > 1.0 and abs(none[:, 2].mean()) < 1e-3           # weight 0: the scan is ignored
+
+
+def test_fit_overrides_restore_the_settings():
+    from pipeline import fit_subject as fs
+    before = (fs.DENOISE_K, fs.DENOISE_SIGMA_N, fs.ANGLE_POWER, fs.LM_PATCH_RINGS, fs.DETAIL_GAIN, fs.LM_WEIGHT, dict(fs.NONRIGID))
+    with fs.overrides(denoise_k=7, sigma_n=0.3, angle_power=2.0, patch_rings=1, detail_gain=0.4, lm_weight=5.0, nonrigid={"beta": 1.0}):
+        assert (fs.DENOISE_K, fs.ANGLE_POWER, fs.LM_PATCH_RINGS, fs.DETAIL_GAIN, fs.LM_WEIGHT) == (7, 2.0, 1, 0.4, 5.0)
+        assert fs.NONRIGID["beta"] == 1.0
+    assert (fs.DENOISE_K, fs.DENOISE_SIGMA_N, fs.ANGLE_POWER, fs.LM_PATCH_RINGS, fs.DETAIL_GAIN, fs.LM_WEIGHT, dict(fs.NONRIGID)) == before
+    assert fs.ANGLE_POWER == 0 and fs.LM_PATCH_RINGS == 0                       # the candidates are off by default
+
+
+def test_smooth_shading_hides_the_mesh_that_flat_shading_shows():
+    import shading_check
+    from scipy.spatial import ConvexHull
+    rng = np.random.default_rng(2)
+    P = rng.normal(size=(400, 3))
+    P = 50.0 * P / np.linalg.norm(P, axis=1, keepdims=True) + np.array([0.0, 0.0, 350.0])
+    F = ConvexHull(P).simplices
+    out = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    F[(out * (P[F].mean(axis=1) - [0, 0, 350.0])).sum(axis=1) < 0] = F[(out * (P[F].mean(axis=1) - [0, 0, 350.0])).sum(axis=1) < 0][:, ::-1]
+    import reproject as rp
+    cam = rp.camera_from_alignment(np.eye(3), np.zeros(3), np.array([[2000.0, 0, 200], [0, 2000.0, 200], [0, 0, 1]]), 400, 400)
+    cam.R, cam.t = np.eye(3), np.zeros(3)
+    flat, mask, _ = rp.render(P, F, cam, smooth=False)
+    smooth, mask2, _ = rp.render(P, F, cam, smooth=True)
+    assert mask.any() and np.array_equal(mask, mask2)
+    assert shading_check.texture_energy(smooth, mask) < 0.6 * shading_check.texture_energy(flat, mask)

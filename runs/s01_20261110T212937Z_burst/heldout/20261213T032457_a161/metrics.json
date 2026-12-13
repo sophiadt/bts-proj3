@@ -1,0 +1,84 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "heldout",
+  "script": "tools/heldout.py",
+  "run_id": "20261213T032457_a161",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-13T03:24:57",
+  "wall_clock_s": 18.014,
+  "git": {
+    "sha": "4be390a31c05da478452e158c5a0dd8a321bff9d",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "row": "default+angle1+patch2",
+    "landmarks_used": 261,
+    "folds": 5,
+    "seed": 0,
+    "held_out": {
+      "n": 261,
+      "median_mm": 1.7929157460141916,
+      "p90_mm": 3.8825327844989714,
+      "rms_mm": 2.5719546324652462
+    },
+    "in_sample_full_fit": {
+      "n": 261,
+      "median_mm": 1.0891289032741418,
+      "p90_mm": 2.194229295931303,
+      "rms_mm": 1.5221783392522243
+    },
+    "in_sample_in_fold_fits": {
+      "n": 1044,
+      "median_mm": 1.1146419201964537,
+      "p90_mm": 2.2217298416360274,
+      "rms_mm": 1.5552161786431262
+    },
+    "start_head": {
+      "n": 261,
+      "median_mm": 5.389693641429014,
+      "p90_mm": 10.021772264061966,
+      "rms_mm": 6.518118629766414
+    },
+    "held_out_by_region": {
+      "nose": {
+        "n": 75,
+        "median_mm": 1.4140687421818892,
+        "p90_mm": 2.62252358684077,
+        "rms_mm": 1.8118137087300679
+      },
+      "brow": {
+        "n": 23,
+        "median_mm": 1.8582317976829372,
+        "p90_mm": 3.1721541557108917,
+        "rms_mm": 2.237566805164547
+      },
+      "cheeks": {
+        "n": 8,
+        "median_mm": 1.6790213949991908,
+        "p90_mm": 2.0732802867226017,
+        "rms_mm": 1.6758099203516286
+      },
+      "chin": {
+        "n": 10,
+        "median_mm": 1.3822364828822802,
+        "p90_mm": 3.3576636625827354,
+        "rms_mm": 2.017844149374175
+      },
+      "lips": {
+        "n": 28,
+        "median_mm": 1.9841790369502348,
+        "p90_mm": 3.4808387223720345,
+        "rms_mm": 2.4758318771316326
+      }
+    }
+  }
+}

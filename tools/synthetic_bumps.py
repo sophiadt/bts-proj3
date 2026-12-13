@@ -19,6 +19,7 @@ so the low-frequency shape is easier than on a real face; the noise is white alo
 (real depth also has structure); a few seeds averaged. The ray cast is cached in cache/.
 """
 import argparse
+import contextlib
 import sys
 import time
 from pathlib import Path
@@ -54,8 +55,24 @@ SETTINGS = {
     "soft": (dict(schedule=(40.0, 20.0), beta=1.0), 16, 0),
     "pull1.0+taubin40": (dict(beta=1.0), None, 40),
     "denoise16+taubin40": ({}, 16, 40),
-    "bilateral0.3+taubin40": ({}, None, 40, 0.3),     # 4th: edge-preserving denoise sigma_n (radians)
+    "bilateral0.3+taubin40": ({}, None, 40, 0.3),     # 4th: edge-preserving denoise sigma_n (radians), or a dict of fs.overrides extras
+    "default": ({}, 16, 40),
+    "default+angle1": ({}, 16, 40, {"angle_power": 1.0}),
+    "default+angle2": ({}, 16, 40, {"angle_power": 2.0}),
+    "default+gain0": ({}, 16, 40, {"detail_gain": 0.0}),
+    "default+gain1.0": ({}, 16, 40, {"detail_gain": 1.0}),
+    "default+gain0.4": ({}, 16, 40, {"detail_gain": 0.4}),
+    "default+gain1.2": ({}, 16, 40, {"detail_gain": 1.2}),
 }
+
+
+def setting_overrides(label):
+    """fs.overrides kwargs for a setting: k (None = the old default's), Taubin iterations are passed to fit_skin."""
+    nr, k, _iters = SETTINGS[label][:3]
+    extra = SETTINGS[label][3] if len(SETTINGS[label]) > 3 else {}
+    if not isinstance(extra, dict):
+        extra = {"sigma_n": extra}
+    return dict(denoise_k=(k or LEGACY_K), nonrigid=nr, **extra)
 WIDTHS_MM = (2.0, 4.0, 8.0, 16.0, 32.0)    # bump full width at half height, for the width sweep
 WIDTH_HEIGHT_MM = 2.0
 FWHM_PER_SIGMA = 2.3548
@@ -112,7 +129,7 @@ def scan(points, idx, ray_dirs, origin, sigma, seed):
     return pts, nonrigid.orient_toward(pts, nonrigid.cloud_normals(pts), origin)
 
 
-def make_mv(cloud, normals, truth, fixture, s):
+def make_mv(cloud, normals, truth, fixture, s, camera_centre=None):
     """What fit_skin needs from merge_views, built from a known truth: landmarks at the fixture
     vertices of `truth`, no rejected landmarks. Both fits of a pair take the landmarks from the
     feature-free truth, so a landmark cannot pin a feature."""
@@ -123,7 +140,8 @@ def make_mv(cloud, normals, truth, fixture, s):
             lm[i], valid[i] = truth[v], True
     return {"scale": s, "landmarks": lm, "valid": valid, "cloud": cloud, "cloud_normals": normals,
             "cloud_view": np.zeros(len(cloud), dtype=int), "view_names": ["front"],
-            "per_view": {"front": {"rejected": []}}, "primary": "front"}
+            "per_view": {"front": dict({"rejected": []}, **({} if camera_centre is None else {"camera_centre": np.asarray(camera_centre)}))},
+            "primary": "front"}
 
 
 def pick_features(V, F, rim_dist, s, n_sites=len(HEIGHTS_MM) + N_PLACEBO):
@@ -185,9 +203,9 @@ def simulate(scale, sigmas, seeds, settings):
     out = {}
     base_nr, base_k = dict(fs.NONRIGID), fs.DENOISE_K
     for label in settings:
-        nr, k, iters = SETTINGS[label][:3]
-        fs.NONRIGID, fs.DENOISE_K = dict(base_nr, **nr), (k or LEGACY_K)
-        fs.DENOISE_SIGMA_N = SETTINGS[label][3] if len(SETTINGS[label]) > 3 else None
+        iters = SETTINGS[label][2]
+        stack = contextlib.ExitStack()
+        stack.enter_context(fs.overrides(**setting_overrides(label)))
         out[label] = {"sites": {name: {} for name in sites}, "placebo_abs_mm": {}, "lumpiness_vs_truth": {},
                       "control_rms_vs_truth_mm": {}}
         try:
@@ -198,7 +216,7 @@ def simulate(scale, sigmas, seeds, settings):
                     fits = []
                     for pts, idx, truth in ((pts_b, idx_b, Tb), (pts_c, idx_c, T0)):
                         cl, cn = scan(pts, idx, dirs, origin, sg, seed)
-                        X, _X0, ctx = fs.fit_skin(lab, F, make_mv(cl, cn, T0, fixture, s), fixture, s,
+                        X, _X0, ctx = fs.fit_skin(lab, F, make_mv(cl, cn, T0, fixture, s, origin), fixture, s,
                                                   gap_ref=s * lab, verbose=False, detail=True, smooth_skin=iters)
                         fits.append(X)
                     seen = ctx["face_region"] & np.isfinite(ctx["near"])
@@ -220,7 +238,7 @@ def simulate(scale, sigmas, seeds, settings):
                         out[label]["placebo_abs_mm"][sg], out[label]["lumpiness_vs_truth"][sg],
                         out[label]["control_rms_vs_truth_mm"][sg]))
         finally:
-            fs.NONRIGID, fs.DENOISE_K, fs.DENOISE_SIGMA_N = base_nr, base_k, None
+            stack.close()
     return out, centres
 
 
@@ -258,9 +276,9 @@ def simulate_widths(scale, sigmas, seeds, settings, widths=WIDTHS_MM, height=WID
     out = {}
     base_nr, base_k = dict(fs.NONRIGID), fs.DENOISE_K
     for label in settings:
-        nr, k, iters = SETTINGS[label][:3]
-        fs.NONRIGID, fs.DENOISE_K = dict(base_nr, **nr), (k or LEGACY_K)
-        fs.DENOISE_SIGMA_N = SETTINGS[label][3] if len(SETTINGS[label]) > 3 else None
+        iters = SETTINGS[label][2]
+        stack = contextlib.ExitStack()
+        stack.enter_context(fs.overrides(**setting_overrides(label)))
         out[label] = {}
         try:
             for sg in sigmas:
@@ -270,7 +288,7 @@ def simulate_widths(scale, sigmas, seeds, settings, widths=WIDTHS_MM, height=WID
                     fits = []
                     for pts, idx in ((pts_b, idx_b), (pts_c, idx_c)):
                         cl, cn = scan(pts, idx, dirs, origin, sg, seed)
-                        X, _X0, _ctx = fs.fit_skin(lab, F, make_mv(cl, cn, T0, fixture, s), fixture, s, gap_ref=s * lab,
+                        X, _X0, _ctx = fs.fit_skin(lab, F, make_mv(cl, cn, T0, fixture, s, origin), fixture, s, gap_ref=s * lab,
                                                    verbose=False, detail=True, smooth_skin=iters)
                         fits.append(X)
                     for i, (mask, own) in enumerate(own_sites):
@@ -283,7 +301,7 @@ def simulate_widths(scale, sigmas, seeds, settings, widths=WIDTHS_MM, height=WID
                     "{0:g} mm {1:.2f}".format(w, out[label][sg]["recovered"][w]) for w in widths) +
                     "  | placebo {0:.2f} mm".format(out[label][sg]["placebo_abs_mm"]))
         finally:
-            fs.NONRIGID, fs.DENOISE_K, fs.DENOISE_SIGMA_N = base_nr, base_k, None
+            stack.close()
     return out
 
 

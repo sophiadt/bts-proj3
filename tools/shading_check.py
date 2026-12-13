@@ -41,7 +41,7 @@ def texture_energy(img, mask, sigma=3.0):
     return float(np.sqrt(np.mean(hp[inner] ** 2))) if inner.any() else None
 
 
-def run(capture_arg, fits=None, view_name="front", scale=0.5):
+def run(capture_arg, fits=None, view_name="front", scale=0.5, flat=True):
     folder = cap.resolve_capture(capture_arg)
     cid = cap.capture_id(folder)
     views = cap.load_capture(folder)
@@ -69,7 +69,7 @@ def run(capture_arg, fits=None, view_name="front", scale=0.5):
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
-        cols = [(sm, lt) for lt in LIGHTS for sm in (False, True)]
+        cols = [(sm, lt) for lt in LIGHTS for sm in ((False, True) if flat else (True,))]
         fig, axes = plt.subplots(len(meshes), len(cols), figsize=(3.4 * len(cols), 4.6 * len(meshes)), squeeze=False)
         energy = {}
         crop = None
@@ -84,7 +84,7 @@ def run(capture_arg, fits=None, view_name="front", scale=0.5):
                 energy.setdefault(name, {})["{0}, {1}".format("smooth" if sm else "flat", lt)] = e
                 axes[r, c].imshow(rp.upright(img[y0:y1, x0:x1]))
                 axes[r, c].axis("off")
-                axes[r, c].set_title("{0}\\n{1} shading, {2}\\nmesh texture {3:.2f}".format(name, "smooth" if sm else "flat", lt, e), fontsize=7.5)
+                axes[r, c].set_title("{0}\n{1} shading, {2}\nmesh texture {3:.2f}".format(name, "smooth" if sm else "flat", lt, e), fontsize=7.5)
         fig.tight_layout()
         fig.savefig(run_.path / "views" / "shading.png", dpi=75)
         plt.close(fig)
@@ -101,8 +101,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("capture")
     ap.add_argument("--fit", nargs="*", help="more .npz skins with 'vertices' and 'faces' (e.g. ablation outputs)")
+    ap.add_argument("--smooth-only", action="store_true", help="skip the flat-shaded columns")
     args = ap.parse_args(argv)
-    run(args.capture, args.fit)
+    run(args.capture, args.fit, flat=not args.smooth_only)
 
 
 if __name__ == "__main__":

@@ -85,6 +85,8 @@ $MP tools/reproject.py ID              # the fit through the capture's own camer
 $MP tools/heldout.py ID [--row NAME]   # refit with 20% of the fitting landmarks held out: out-of-sample position error -> runs/ID/heldout
 $MP tools/widths.py ID                 # face width at temple, cheekbone, jaw angle, chin and aspect against the photo's FACE_OVAL landmarks -> runs/ID/widths
 $MP tools/anchor_coverage.py ID        # which Ziva anchors (muscle, fat, bone) sit on seen, partly tethered or unseen skin -> runs/ID/anchor_coverage
+$MP tools/shading_check.py ID [--fit A.npz ...] [--smooth-only]   # lab skin vs fit, same renderer, flat vs smooth shading: is the streaky look the viewer? -> runs/ID/shading
+python tools/detail_tradeoff.py [OUT.png]   # detail pass gain vs lumpiness, nose distance and bump recovery (from the latest ablation and width-sweep runs)
 $MP rig/ui_smoke_test.py ID             # keyboard UI plays "not even you" on the fitted head (runs the lab's code); fails a shut mouth
 $MP tools/mouth_check.py ID             # mouth opening vs the lab head from the saved UI frames + pictures (no licence needed)
 $MP pipeline/importance.py              # once, after the first UI test: skin importance map + Poisson-disk anchors

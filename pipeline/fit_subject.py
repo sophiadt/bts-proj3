@@ -175,11 +175,12 @@ def view_angle_weights(mv, power):
 
 
 @contextlib.contextmanager
-def overrides(denoise_k=None, sigma_n=None, nonrigid=None, angle_power=None, patch_rings=None, detail_gain=None):
+def overrides(denoise_k=None, sigma_n=None, nonrigid=None, angle_power=None, patch_rings=None, detail_gain=None,
+              lm_weight=None, hole_weight=None):
     """Set the fit's module-level settings for a block and restore them after (the studies in tools/ use it)."""
     g = globals()
     names = {"DENOISE_K": denoise_k, "DENOISE_SIGMA_N": sigma_n, "ANGLE_POWER": angle_power,
-             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain}
+             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain, "LM_WEIGHT": lm_weight, "HOLE_WEIGHT": hole_weight}
     saved = {k: g[k] for k in names}
     saved_nr = dict(g["NONRIGID"])
     try:
