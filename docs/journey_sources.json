@@ -2,9 +2,9 @@
  "note": "Every cell is read from the named file by tools/journey_table.py; nothing on the page is typed by hand.",
  "rows": [
   {
-   "change": "Dense scan term on top of the landmarks (stage 2 of the sheet)",
+   "change": "Dense scan term on top of the landmarks (stage 3 of the sheet)",
    "status": "adopted",
-   "why": "Burst. The landmark-only fit already follows the nose; the dense term closes a little more and smooths the skin.",
+   "why": "Burst. The landmark-only fit already follows the nose; the dense term closes a little more and smooths the skin. Simulated bumps (2 mm high) show what stage 3 gives up: it is smooth because it keeps little of an 8 or 16 mm feature.",
    "cells": [
     {
      "name": "nose to scan, landmarks only",
@@ -27,7 +27,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "lm_only"
     },
     {
@@ -35,8 +35,36 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "dense"
+    },
+    {
+     "name": "8 mm bump kept, stage 3 (simulated, 1 mm noise)",
+     "file": "runs/synthetic_bumps/width_sweep/20261215T025121_be32/metrics.json",
+     "path": "results/dense/1.0/recovered/8.0",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "16 mm bump kept, stage 3 (simulated, 1 mm noise)",
+     "file": "runs/synthetic_bumps/width_sweep/20261215T025121_be32/metrics.json",
+     "path": "results/dense/1.0/recovered/16.0",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "8 mm bump kept, the default (simulated, 1 mm noise)",
+     "file": "runs/synthetic_bumps/width_sweep/20261215T025121_be32/metrics.json",
+     "path": "results/default/1.0/recovered/8.0",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "16 mm bump kept, the default (simulated, 1 mm noise)",
+     "file": "runs/synthetic_bumps/width_sweep/20261215T025121_be32/metrics.json",
+     "path": "results/default/1.0/recovered/16.0",
+     "fmt": "%.2f",
+     "unit": ""
     }
    ]
   },
@@ -66,7 +94,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "dense"
     },
     {
@@ -74,7 +102,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "detail"
     }
    ]
@@ -105,7 +133,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "detail"
     },
     {
@@ -113,7 +141,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "denoise16"
     }
    ]
@@ -128,7 +156,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "denoise16"
     },
     {
@@ -136,7 +164,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "default"
     },
     {
@@ -310,7 +338,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "default"
     },
     {
@@ -318,7 +346,7 @@
      "file": "runs/s01_20261110T212937Z_burst/ablation/20261213T022524_f814/metrics.json",
      "path": "curv_ratio_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "bilateral0.3+taubin40"
     }
    ]
@@ -458,7 +486,7 @@
      "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
      "path": "regions.forehead.lumpiness_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "all=0.8"
     },
     {
@@ -466,7 +494,7 @@
      "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
      "path": "regions.forehead.lumpiness_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "forehead=0.4"
     },
     {
@@ -490,7 +518,7 @@
      "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
      "path": "regions.cheeks.lumpiness_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "all=0.8"
     },
     {
@@ -498,7 +526,7 @@
      "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
      "path": "regions.cheeks.lumpiness_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "cheeks=0.4"
     },
     {
@@ -538,7 +566,7 @@
      "file": "runs/s01_20261030T170049Z_guided/regional_gain_sweep/20261215T025047_4b2f/metrics.json",
      "path": "regions.cheeks.lumpiness_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "all=0.8"
     },
     {
@@ -546,7 +574,7 @@
      "file": "runs/s01_20261030T170049Z_guided/regional_gain_sweep/20261215T025047_4b2f/metrics.json",
      "path": "regions.cheeks.lumpiness_vs_lab",
      "fmt": "%.2f",
-     "unit": "x",
+     "unit": "×",
      "row": "cheeks=0.4"
     }
    ]

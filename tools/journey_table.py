@@ -97,9 +97,9 @@ def to_html(rows):
     out = []
     for r in rows:
         cls = STATUS_CLASS.get(r["status"], "warn")
-        bought = "; ".join("{0} <span class=\"mono\">{1}</span>".format(html.escape(c["name"]), html.escape(c["text"])) for c in r["cells"])
+        bought = "".join("<div>{0} <span class=\"mono\">{1}</span></div>".format(html.escape(c["name"]), html.escape(c["text"])) for c in r["cells"])
         out.append("<tr><td>{0}</td><td><span class=\"pill {1}\">{2}</span></td><td>{3}{4}</td></tr>".format(
-            html.escape(r["change"]), cls, html.escape(r["status"]), bought, "" if not r["why"] else "<br><span class=\"sub\">{0}</span>".format(html.escape(r["why"]))))
+            html.escape(r["change"]), cls, html.escape(r["status"]), bought, "" if not r["why"] else "<div class=\"sub\">{0}</div>".format(html.escape(r["why"]))))
     return "\n".join(out)
 
 
