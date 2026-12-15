@@ -43,6 +43,7 @@ from pipeline import fixture as fx                     # noqa: E402
 from pipeline import holes, importance, merge_views, mirror_check, neutral_check, nonrigid, volumetric  # noqa: E402
 from pipeline import mouth as mouth_mod                # noqa: E402
 from pipeline import detail as detail_mod              # noqa: E402
+from pipeline import region_metrics                    # noqa: E402
 from core.similarity import apply_similarity                # noqa: E402
 from core.geometry import ray_hit_distance as geo_ray       # noqa: E402
 
@@ -375,7 +376,11 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
             ss = M["smooth_skin"]
             print("skin smoothing ({0} Taubin iterations): roughness {1:.3f} -> {2:.3f} mm, moved median {3:.2f} max {4:.2f} mm".format(
                 ss["iters"], ss["roughness_before_mm"], ss["roughness_after_mm"], ss["move_median_mm"], ss["move_max_mm"]))
-    M["features"] = detail_mod.feature_metric(X, F, cloud_raw, fregions)
+    # coverage of each region (scanned and not tethered) travels with its value (pipeline/region_metrics.py)
+    near = cKDTree(cloud_raw).query(X, distance_upper_bound=COVERAGE_MM)[0] if len(cloud_raw) else np.full(len(X), np.inf)
+    face_region = data_mask & (X0[:, 2] < np.percentile(X0[:, 2], 60))
+    seen_regions = region_metrics.seen_mask({"face_region": face_region, "near": near, "unseen_ramp": ramp})
+    M["features"] = detail_mod.feature_metric(X, F, cloud_raw, fregions, seen=seen_regions)
     if verbose:
         print("features, scan to skin median mm: " + ", ".join(
             "{0} {1:.2f}".format(k, v["median_mm"]) for k, v in M["features"].items()) +
@@ -399,8 +404,6 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
     lm_res = np.linalg.norm(X[vi] - mv["landmarks"][li], axis=1)
     cd = nonrigid.cloud_to_mesh_distance(cloud_raw, X, F) if len(cloud_raw) else np.zeros(0)
     covered = np.isfinite(cd)
-    near = cKDTree(cloud_raw).query(X, distance_upper_bound=COVERAGE_MM)[0] if len(cloud_raw) else np.full(len(X), np.inf)
-    face_region = data_mask & (X0[:, 2] < np.percentile(X0[:, 2], 60))
     M["nonrigid"] = {"history": nr["history"],
                      "landmark_residual_median_mm": float(np.median(lm_res)),
                      "landmark_residual_p95_mm": float(np.percentile(lm_res, 95)),

@@ -26,7 +26,10 @@ SMOOTH_ITERS = 4
 SEARCH_MM = 6.0
 HOLE_FADE_MM = (3.0, 8.0)          # no detail within 3 mm of a hole, full beyond 8 mm
 SEEN_SMOOTH_ITERS = 6              # how far detail fades in from unseen skin (in rings of vertices)
-REGIONS = ("nose", "brow", "cheeks", "chin", "lips", "jaw")
+REGIONS = ("nose", "brow", "cheeks", "chin", "lips", "jaw", "forehead")
+# Where regions overlap the first of these wins (this is the order the later-key-wins rule gave for feature_regions'
+# insertion order, so every published per-region number is unchanged). Overlap on the lab skin: 56 vertices, lips/nose only.
+PRIORITY = ("cheeks", "forehead", "jaw", "brow", "chin", "nose", "lips")
 
 
 def _neighbour_mean(n, faces):
@@ -39,15 +42,40 @@ def _neighbour_mean(n, faces):
     return sp.diags(1.0 / np.maximum(deg, 1)) @ A
 
 
+def partition(fregions, n, priority=PRIORITY):
+    """Disjoint regions: every vertex in at most one, the first of `priority` that claims it (names outside `priority` rank
+    after it, in the order given). Vertices no region claims are `rest` (sides and crown of the head, neck): the cover is
+    complete and nothing is counted twice. -> {name: sorted vertex indices, ..., "rest": ...}."""
+    names = [k for k in priority if k in fregions] + [k for k in fregions if k not in priority and k != "rest"]
+    label = np.full(n, -1, dtype=np.int64)
+    for rank in range(len(names) - 1, -1, -1):                # lowest priority first, so the highest overwrites
+        label[np.asarray(fregions[names[rank]], dtype=np.int64)] = rank
+    out = {name: np.flatnonzero(label == rank) for rank, name in enumerate(names)}
+    out["rest"] = np.flatnonzero(label < 0)
+    return out
+
+
+def core(idx, faces, n, rings=8):
+    """The vertices of region `idx` whose `rings` rings of neighbours are all in it: the region without the strip
+    that the gain blend (gain_field, `blend_iters` neighbour averages) leaks across its border. -> sorted indices."""
+    inside = np.zeros(n, dtype=bool)
+    inside[np.asarray(idx, dtype=np.int64)] = True
+    W = _neighbour_mean(n, faces)
+    for _ in range(int(rings)):
+        inside = inside & (W @ inside.astype(np.float64) > 1.0 - 1e-9)
+    return np.flatnonzero(inside)
+
+
 def gain_field(n, faces, regions, default, per_region, blend_iters=8):
     """Per-vertex detail gain: `default` everywhere, `per_region[name]` on that region's vertices, blended smoothly over
     `blend_iters` neighbour averages so no seam shows at a region boundary. A uniform field is returned exactly as it
     is (no blending), so a per-region setting equal to the default reproduces the global result."""
     g = np.full(n, float(default))
+    part = partition(regions, n)                   # overlaps resolved by PRIORITY, not by the order of `per_region`
     for name, value in (per_region or {}).items():
         if name not in regions:
             raise KeyError("unknown region {0!r}; have {1}".format(name, sorted(regions)))
-        g[regions[name]] = float(value)
+        g[part[name]] = float(value)
     if np.all(g == g[0]):
         return g
     W = _neighbour_mean(n, faces)
@@ -172,9 +200,12 @@ def feature_regions(V, regions):
     return out
 
 
-def feature_metric(X, faces, cloud, fregions, max_mm=10.0):
+def feature_metric(X, faces, cloud, fregions, max_mm=10.0, seen=None):
     """Scan-to-skin distance per region: for each region, the scan points whose
-    nearest skin vertex is in it. -> {region: {"median_mm", "p90_mm", "n"}}."""
+    nearest skin vertex is in it. -> {region: {"median_mm", "p90_mm", "n"}}.
+    With `seen` (bool per vertex: scanned and not tethered, pipeline/region_metrics.seen_mask), each entry also carries
+    "coverage" (the share of the region's vertices that are seen), "n_seen", "n_total" and "status" (ok / insufficient),
+    so no region value travels without it."""
     out = {}
     if not len(cloud):
         return out
@@ -184,13 +215,18 @@ def feature_metric(X, faces, cloud, fregions, max_mm=10.0):
     vn = geo.vertex_normals(X, faces)
     dist = np.full(len(cloud), np.inf)
     dist[ok] = np.abs(((cloud[ok] - X[j[ok]]) * vn[j[ok]]).sum(axis=1))
+    part = partition(fregions, len(X))
     owner = np.full(len(X), "", dtype=object)
-    for name, idx in fregions.items():
-        owner[idx] = name
+    for name, idx in part.items():
+        if name != "rest":
+            owner[idx] = name
     for name in fregions:
         sel = ok & (owner[np.where(ok, j, 0)] == name)
         if sel.sum() < 10:
             continue
         out[name] = {"median_mm": float(np.median(dist[sel])), "p90_mm": float(np.percentile(dist[sel], 90)),
                      "n": int(sel.sum())}
+        if seen is not None:
+            from pipeline import region_metrics as rm          # late: region_metrics imports this module
+            out[name].update(rm.coverage_fields(part[name], seen))
     return out

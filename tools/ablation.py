@@ -34,11 +34,12 @@ from core import geometry as geo                                 # noqa: E402
 from core import io as cio                                       # noqa: E402
 from pipeline import capture as cap                              # noqa: E402
 from pipeline import detail as detail_mod                        # noqa: E402
+from pipeline import region_metrics as rm                        # noqa: E402
 from pipeline import fit_subject as fs                           # noqa: E402
 from pipeline import fixture as fx                               # noqa: E402
 from pipeline import merge_views, mouth, nonrigid, smoothness    # noqa: E402
 
-REGIONS = ("nose", "brow", "cheeks", "chin", "lips", "jaw")
+REGIONS = detail_mod.REGIONS
 
 LEGACY_K = 32          # the old default: rows without a k use it, and smooth_skin 0 unless a row gives one
 # name -> (fit_skin kwargs, NONRIGID overrides, DENOISE_K[, bilateral denoise sigma_n in radians])
@@ -71,6 +72,7 @@ ROWS = {
     "default+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 1}),
     "default+patch2": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 2}),
     "default+angle1+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0, "patch_rings": 1}),
+    "default+allregions0.8": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain_regions": {r: 0.8 for r in detail_mod.REGIONS}}),   # must equal `default` exactly
     "default+uniform0.8": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain_regions": {"forehead": 0.8, "cheeks": 0.8, "nose": 0.8}}),
     "regional:fh+cheeks0.4": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain_regions": {"forehead": 0.4, "cheeks": 0.4}}),
     "regional:fh+cheeks0.4,face1.0": (dict(detail=True, smooth_skin=40), {}, 16,
@@ -108,6 +110,10 @@ def _scan_protrusion(cloud, X_ref, tip, cheeks):
 
 
 LOCAL = ("nasal root", "brow", "forehead", "cheeks", "jaw")
+# `local_lumpiness_vs_lab` below is the LEGACY per-region figure: whole region mask, unseen skin included, and its own forehead
+# (a box above the glabella, not detail.feature_regions' forehead). It stays so published numbers keep reproducing. The canonical
+# per-region figures are the `regions` block (pipeline/region_metrics.py): seen vertices only, one region definition, each value
+# with its coverage and status.
 
 
 def local_regions(lab_scaled, fixture, fregions):
@@ -153,6 +159,8 @@ def measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen, local=None):
         "dihedral_ratio_vs_lab": sm["dihedral_median_deg"] / sm_lab["dihedral_median_deg"],
         "smooth_skin": ctx["metrics"].get("smooth_skin"),
         "local_lumpiness_vs_lab": None if local is None else local_lumpiness(X, F, lab_scaled, local),
+        "regions": rm.table(X, X0, F, lab_scaled, fregions, rm.seen_mask(ctx), cloud),
+        "region_coverage_floor": rm.REGION_COVERAGE_FLOOR,
     }
 
 
@@ -197,7 +205,8 @@ def run_capture(capture_arg, rows):
                     seen = ctx["face_region"] & np.isfinite(ctx["near"])
                     row = measure(X, X0, F, ctx, cloud, fregions, lab_scaled, seen, local=local_regions(lab_scaled, fixture, fregions))
                     row["wall_s"] = round(time.perf_counter() - t0, 2)
-                    np.savez_compressed(run.path / "outputs" / (name + ".npz"), vertices=X.astype(np.float32), faces=F)
+                    np.savez_compressed(run.path / "outputs" / (name + ".npz"), vertices=X.astype(np.float32), faces=F,
+                                        seen=rm.seen_mask(ctx), x0=X0.astype(np.float32), scale=s)
                     results[name] = row
             except Exception as exc:                              # a failed row is data, not a crash
                 results[name] = {"error": repr(exc), "wall_s": round(time.perf_counter() - t0, 2)}
@@ -213,21 +222,36 @@ def run_capture(capture_arg, rows):
     return results
 
 
+def _cell(results_row, region, width=5):
+    """A region's scan-to-skin median for the printed table: the number only where the region is mostly scanned, else the
+    word; the coverage of every region is printed once under the table (region_metrics.fmt)."""
+    e = results_row.get("regions", {}).get(region, {}).get("scan_to_skin_median_mm")
+    if e is None:
+        return "%*s" % (width, "-")
+    return "%*s" % (width, "%.2f" % e["value"] if e["status"] == "ok" and e["value"] is not None else "insuff")
+
+
 def print_table(cid, results, scan_prot):
     print("\n== {0}  (scan's nose protrusion {1})".format(cid, "n/a" if scan_prot is None else "%.1f mm" % scan_prot))
     print("%-10s %5s %5s %5s | %5s %5s %6s %5s %5s | %5s %5s | %5s %5s %5s" % (
         "row", "RMS", "med", "lm", "nose", "brow", "cheek", "chin", "lips", "prot", "folds", "curv", "p95", "dih"))
-    nan = float("nan")
+    first = None
     for name, r in results.items():
         if "error" in r:
             print("%-10s FAILED %s" % (name, r["error"]))
             continue
-        g = r["region_median_mm"]
-        print("%-10s %5.2f %5.2f %5.2f | %5.2f %5.2f %6.2f %5.2f %5.2f | %5.1f %5d | %5.2f %5.2f %5.2f" % (
+        first = first or r
+        print("%-10s %5.2f %5.2f %5.2f | %s %s %s %s %s | %5.1f %5d | %5.2f %5.2f %5.2f" % (
             name, r["rms_mm"], r["scan_to_skin_median_mm"], r["landmark_median_mm"],
-            g.get("nose", nan), g.get("brow", nan), g.get("cheeks", nan), g.get("chin", nan), g.get("lips", nan),
+            _cell(r, "nose"), _cell(r, "brow"), _cell(r, "cheeks", 6), _cell(r, "chin"), _cell(r, "lips"),
             r["nose_protrusion_mm"], r["folds"], r["curv_ratio_vs_lab"], r["curv_p95_ratio_vs_lab"], r["dihedral_ratio_vs_lab"]))
-    print("local lumpiness, x lab at the same size (nasal root / brow / forehead / cheeks):")
+    if first and first.get("regions"):
+        print("region coverage (seen = scanned and not tethered; below %.0f%% a region's value is shown as 'insuff'):" % (
+            100 * rm.REGION_COVERAGE_FLOOR))
+        for region, e in first["regions"].items():
+            print("  %-9s scan-to-skin %s   lumpiness %s" % (
+                region, rm.fmt(e["scan_to_skin_median_mm"], " mm"), rm.fmt(e["lumpiness_vs_lab"], "x")))
+    print("legacy local lumpiness (whole region incl. unseen skin), x lab at the same size (nasal root / brow / forehead / cheeks):")
     for name, r in results.items():
         if "error" not in r and r.get("local_lumpiness_vs_lab"):
             q = r["local_lumpiness_vs_lab"]

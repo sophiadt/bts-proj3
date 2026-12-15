@@ -29,6 +29,7 @@ import numpy as np                                               # noqa: E402
 from core import io as cio                                       # noqa: E402
 from pipeline import capture as cap                              # noqa: E402
 from pipeline import detail as detail_mod                        # noqa: E402
+from pipeline import region_metrics as rm                        # noqa: E402
 from pipeline import fit_subject as fs                           # noqa: E402
 from pipeline import fixture as fx                               # noqa: E402
 from pipeline import merge_views, mouth                          # noqa: E402
@@ -45,6 +46,11 @@ def summary(d):
             "rms_mm": float(np.sqrt(np.mean(d ** 2)))}
 
 
+def region_map(fregions, n):
+    """vertex -> region name over the disjoint partition (detail.partition: the overlap rule is explicit, `rest` left out)."""
+    return {int(v): name for name, idx in detail_mod.partition(fregions, n).items() if name != "rest" for v in idx}
+
+
 def run(capture_arg, folds=5, seed=0, row="detail"):
     folder = cap.resolve_capture(capture_arg)
     cid = cap.capture_id(folder)
@@ -57,10 +63,7 @@ def run(capture_arg, folds=5, seed=0, row="detail"):
     mv = merge_views.merge(views, fixture, lab)
     s = mv["scale"]
     fregions = detail_mod.feature_regions(lab, fx.skin_regions(lab, F))
-    region_of = {}
-    for name, idx in fregions.items():
-        for v in idx:
-            region_of[int(v)] = name
+    region_of = region_map(fregions, len(lab))
     kw, ov = ablation.row_setup(row)
     with fs.overrides(**ov):
         return _run(cid, lab, F, fixture, mv, s, region_of, folds, seed, row, kw)
@@ -88,17 +91,26 @@ def _run(cid, lab, F, fixture, mv, s, region_of, folds, seed, row, kw):
         run_.metrics["in_sample_in_fold_fits"] = summary(np.concatenate(ins_same))
         run_.metrics["start_head"] = summary(distances(X0, fixture, mv["landmarks"], used))
         by_region = {}
-        for name in ("nose", "brow", "cheeks", "chin", "lips", "jaw"):
+        regions_e = {}
+        seen = rm.seen_mask(ctx)
+        by_name = {}
+        for v, nm in region_of.items():
+            by_name.setdefault(nm, []).append(v)
+        for name in detail_mod.REGIONS:
             sel = np.array([region_of.get(int(fixture["vertex"][i]), "") == name for i in order_all])
             if sel.sum() >= 5:
                 by_region[name] = summary(hd[sel])
-        run_.metrics["held_out_by_region"] = by_region
+                regions_e[name] = {k: (rm.entry(v, by_name[name], seen) if k == "median_mm" else v) for k, v in by_region[name].items()}
+        run_.metrics["held_out_by_region"] = by_region          # legacy: bare summaries
+        run_.metrics["held_out_regions"] = regions_e            # canonical: the median is an entry with coverage and status
         r = run_.metrics
         print("{0} [{1}]: {2} fitting landmarks, {3} folds".format(cid, row, r["landmarks_used"], folds))
         for key, label in (("start_head", "start head (similarity only)"), ("in_sample_full_fit", "in-sample, full fit"),
                            ("held_out", "HELD OUT")):
             print("  {0:<30} median {1:.2f}  p90 {2:.2f}  rms {3:.2f} mm".format(label, r[key]["median_mm"], r[key]["p90_mm"], r[key]["rms_mm"]))
-        print("  by region (held out, median mm): " + ", ".join("{0} {1:.2f}".format(k, v["median_mm"]) for k, v in by_region.items()))
+        print("  by region (held out median; coverage = share of the region's skin that is scanned and not tethered):")
+        for k, v in regions_e.items():
+            print("    {0:<9} {1}   ({2} landmarks)".format(k, rm.fmt(v["median_mm"], " mm"), v["n"]))
         return r
 
 
