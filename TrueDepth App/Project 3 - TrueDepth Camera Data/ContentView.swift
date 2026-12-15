@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var recordMode = false          // false = photo, true = record
     @State private var flash = false
     @State private var recordStartedAt: Date?
+    @State private var cloudPose = "front"
     @State private var showCloud = false          // UNTESTED (written without Xcode): see docs/app_capture_ux.md
     @AppStorage("subjectID") private var subjectID = "s01"   // anonymous code, kept between launches
 
@@ -19,7 +20,7 @@ struct ContentView: View {
             if camera.isCapturing || !camera.coverage.isEmpty {
                 CoverageStrip(coverage: camera.coverage)
             }
-            SessionPanel(camera: camera, showCloud: { showCloud = true })
+            SessionPanel(camera: camera, showCloud: { cloudPose = $0; showCloud = true })
             subjectField
                 .padding(.top, 8)
             modeSelector
@@ -31,7 +32,7 @@ struct ContentView: View {
         .background(Color.black.ignoresSafeArea())
         .onAppear { camera.start() }
         .sheet(isPresented: $showCloud) {
-            CloudPreviewScreen(clouds: camera.clouds, edges: camera.meshEdges)
+            CloudPreviewScreen(clouds: camera.clouds, edges: camera.meshEdges, pose: cloudPose)
         }
     }
 

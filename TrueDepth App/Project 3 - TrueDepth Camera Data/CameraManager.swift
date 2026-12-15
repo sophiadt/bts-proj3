@@ -700,6 +700,12 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         }
     }
 
+    /// The person is looking at the pose (the 3D sheet): do not keep it on a timer any more; Keep or Retake decides.
+    func holdReview() {
+        keepWork?.cancel()
+        autoKeepIn = nil
+    }
+
     /// Shoot the pose being reviewed again (its files are overwritten).
     func retakeCurrent() {
         guard case .reviewing(let pose) = stage else { return }

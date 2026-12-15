@@ -109,7 +109,7 @@ struct ReviewCard: View {
     var retake: ((String) -> Void)? = nil          // nil = read-only (after Finish)
     var addPose: ((String) -> Void)? = nil
     var finish: (() -> Void)? = nil
-    let showCloud: () -> Void
+    let showCloud: (String) -> Void
 
     var body: some View {
         let missing = CaptureQA.allRegions.filter { Double(coverage[$0] ?? 0) < CaptureQA.minimumShare }
@@ -149,7 +149,7 @@ struct ReviewCard: View {
                 }
             }
             HStack {
-                Button { showCloud() } label: {
+                Button { showCloud(review.first?.pose ?? "front") } label: {
                     Label("Look at it in 3D", systemImage: "cube.transparent")
                         .font(.system(size: 13, weight: .semibold))
                 }
@@ -171,7 +171,7 @@ struct ReviewCard: View {
 
 struct SessionPanel: View {
     @ObservedObject var camera: CameraManager
-    let showCloud: () -> Void
+    let showCloud: (String) -> Void
 
     var body: some View {
         switch camera.stage {
@@ -248,6 +248,10 @@ struct SessionPanel: View {
                 Spacer()
             }
             Text(r?.verdict ?? "").font(.system(size: 13)).foregroundColor(Color.white.opacity(0.85))
+            Button { camera.holdReview(); showCloud(pose) } label: {
+                Label("Look at it in 3D", systemImage: "cube.transparent")
+                    .font(.system(size: 13, weight: .semibold))
+            }
             HStack {
                 if ok {
                     Button("Retake") { camera.retakeCurrent() }
@@ -273,9 +277,15 @@ struct SessionPanel: View {
 struct CloudPreviewScreen: View {
     let clouds: [String: CloudPreviewData]
     let edges: [(Int, Int)]
-    @State private var pose = "front"
+    @State private var pose: String
     @State private var mode = 2                 // 0 points, 1 wireframe, 2 both
     @Environment(\.dismiss) private var dismiss
+
+    init(clouds: [String: CloudPreviewData], edges: [(Int, Int)], pose: String = "front") {
+        self.clouds = clouds
+        self.edges = edges
+        _pose = State(initialValue: pose)
+    }
 
     var body: some View {
         VStack(spacing: 8) {

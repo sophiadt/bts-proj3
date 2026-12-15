@@ -43,8 +43,9 @@ The Xcode project uses a synchronized folder group, so the two new files are inc
      the burst is taken by itself (a bar fills during the hold); **Capture now** takes it at once, and the "Shoot by itself" switch
      turns the auto shot off. Nothing can trap the person: a pose that never reads as ready is taken with the button.
   2. *Capturing*: the 16-frame depth burst, as before.
-  3. *Reviewing*: the verdict on that pose. A clean shot is kept after 1.8 s unless **Retake** is tapped; a poor one waits for
-     **Keep** or **Retake**. The camera keeps running under the card: no modal.
+  3. *Reviewing*: the verdict on that pose, with **Look at it in 3D** (the point cloud and MediaPipe's mesh for that pose; opening
+     it stops the auto-keep, so Keep or Retake is then your call). A clean shot is kept after 1.8 s unless **Retake** is tapped; a
+     poor one waits for **Keep** or **Retake**. The camera keeps running under the card: no modal.
   4. After the last pose, the *summary*: every pose with its verdict and a Retake button, an "Add" button for an under-jaw or
      forehead pose when the coverage strip shows a gap, the 3D look, and **Finish and save**. `capture.json` and the zip are
      written only at Finish (and rewritten if the session is reopened), so retakes cost nothing and nothing is zipped twice.
