@@ -1,0 +1,4415 @@
+{
+  "subject": "synthetic_bumps",
+  "pathway": "regional_gain_controls",
+  "script": "tools/regional_gain.py controls",
+  "run_id": "20261215T020320_2c22",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T02:03:20",
+  "wall_clock_s": 458.882,
+  "git": {
+    "sha": "8bf42014b47bf3151d5a0770cff42192d80a1cb5",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "scale": 0.739,
+    "sigma_mm": 1.0,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "coverage_floor": 0.6,
+    "caveat": "R bounds random error only: both halves share the session's sensor and pose, so a systematic artefact (banding) raises it. It can lower a gain, never raise or defend one.",
+    "controls": {
+      "positive": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.8935234187291821,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.8075393856984724,
+            "n": 437,
+            "detail_rms_mm": 0.257438855484648,
+            "banding": {
+              "coherence": 0.3596367147684158,
+              "orientation_deg": -81.0090192806806,
+              "dominant_wavelength_mm": 15.565528712847232,
+              "peak_power_frac": 0.5221046893395295,
+              "hp_rms_mm": 0.041302712180937166,
+              "n_grid": 4495
+            },
+            "R_half_hf": {
+              "value": 0.21766657415903815,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07205404405735197
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.9390413099717756,
+              "coverage": 0.9303621169916435,
+              "n_seen": 334,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.8850875333768126,
+            "n": 334,
+            "detail_rms_mm": 0.42077360835526156,
+            "banding": {
+              "coherence": 0.620185755183172,
+              "orientation_deg": 83.25098249920434,
+              "dominant_wavelength_mm": 23.0,
+              "peak_power_frac": 0.4759856278941172,
+              "hp_rms_mm": 0.06613092466595243,
+              "n_grid": 746
+            },
+            "R_half_hf": {
+              "value": 0.5483813879114262,
+              "coverage": 0.9303621169916435,
+              "n_seen": 334,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0725157636480697
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.901304730353029,
+              "coverage": 0.12680851063829787,
+              "n_seen": 149,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.8203409582737472,
+            "n": 149,
+            "detail_rms_mm": 0.25268058418811346,
+            "banding": {
+              "coherence": 0.7164524160968343,
+              "orientation_deg": 87.55320440907674,
+              "dominant_wavelength_mm": 20.5,
+              "peak_power_frac": 0.43357003834645946,
+              "hp_rms_mm": 0.046465768938455304,
+              "n_grid": 1917
+            },
+            "R_half_hf": {
+              "value": 0.6465270884768587,
+              "coverage": 0.12680851063829787,
+              "n_seen": 149,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.052240040921203344
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.8673946318622614,
+              "coverage": 0.9595176571920758,
+              "n_seen": 1114,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.7658401207195901,
+            "n": 1114,
+            "detail_rms_mm": 0.2895491006199158,
+            "banding": {
+              "coherence": 0.06214147793755015,
+              "orientation_deg": -61.31286271946745,
+              "dominant_wavelength_mm": 14.190222464130345,
+              "peak_power_frac": 0.26634491989116077,
+              "hp_rms_mm": 0.06455044698900818,
+              "n_grid": 3049
+            },
+            "R_half_hf": {
+              "value": 0.3425094297471202,
+              "coverage": 0.9595176571920758,
+              "n_seen": 1114,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06483975794692201
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8950879080127871,
+              "coverage": 0.8689655172413793,
+              "n_seen": 378,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.8100987531079948,
+            "n": 378,
+            "detail_rms_mm": 0.5858904195289648,
+            "banding": {
+              "coherence": 0.37990800098439914,
+              "orientation_deg": -14.27339490162176,
+              "dominant_wavelength_mm": 22.474598681712894,
+              "peak_power_frac": 0.509838419884601,
+              "hp_rms_mm": 0.078575403503908,
+              "n_grid": 1175
+            },
+            "R_half_hf": {
+              "value": 0.5788290085064957,
+              "coverage": 0.8689655172413793,
+              "n_seen": 378,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.09376250675919091
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.885526936714231,
+              "coverage": 0.8122043519394513,
+              "n_seen": 1717,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.7945700671341999,
+            "n": 1717,
+            "detail_rms_mm": 0.48296519484333256,
+            "banding": {
+              "coherence": 0.09217882844596896,
+              "orientation_deg": -10.385228451346002,
+              "dominant_wavelength_mm": 15.143526309917625,
+              "peak_power_frac": 0.3080840704533964,
+              "hp_rms_mm": 0.14107248997719396,
+              "n_grid": 1515
+            },
+            "R_half_hf": {
+              "value": 0.07670413086425361,
+              "coverage": 0.8122043519394513,
+              "n_seen": 1717,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.09329083417683895
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.887549830294317,
+              "coverage": 0.6074866310160428,
+              "n_seen": 1136,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.7978333362375528,
+            "n": 1136,
+            "detail_rms_mm": 0.34195768874804494,
+            "banding": {
+              "coherence": 0.4446267351181369,
+              "orientation_deg": -76.07555884405087,
+              "dominant_wavelength_mm": 15.0,
+              "peak_power_frac": 0.4990702562961415,
+              "hp_rms_mm": 0.14715342165775777,
+              "n_grid": 1047
+            },
+            "R_half_hf": {
+              "value": 0.4752973163766925,
+              "coverage": 0.6074866310160428,
+              "n_seen": 1136,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0851873871115384
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.7872929248820517,
+              "coverage": 0.9364035087719298,
+              "n_seen": 427,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.6492028792736113,
+            "n": 427,
+            "detail_rms_mm": 0.276510560519775,
+            "banding": {
+              "coherence": 0.46934731138299896,
+              "orientation_deg": -86.81430807770455,
+              "dominant_wavelength_mm": 21.333333333333332,
+              "peak_power_frac": 0.31516534038059,
+              "hp_rms_mm": 0.037821808980112774,
+              "n_grid": 4456
+            },
+            "R_half_hf": {
+              "value": 0.13871621915561136,
+              "coverage": 0.9364035087719298,
+              "n_seen": 427,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07191251959523261
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.8897433823928037,
+              "coverage": 0.9080779944289693,
+              "n_seen": 326,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.8013853448677132,
+            "n": 326,
+            "detail_rms_mm": 0.36161185201142093,
+            "banding": {
+              "coherence": 0.5195935530557353,
+              "orientation_deg": 85.46827715104723,
+              "dominant_wavelength_mm": 23.0,
+              "peak_power_frac": 0.5312000709034553,
+              "hp_rms_mm": 0.05929389590774313,
+              "n_grid": 771
+            },
+            "R_half_hf": {
+              "value": 0.38834151920534443,
+              "coverage": 0.9080779944289693,
+              "n_seen": 326,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.08559613320755531
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.8513381867239314,
+              "coverage": 0.1174468085106383,
+              "n_seen": 138,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.7411565152460774,
+            "n": 138,
+            "detail_rms_mm": 0.2718062356585734,
+            "banding": {
+              "coherence": 0.4187016082231266,
+              "orientation_deg": 79.41543259643494,
+              "dominant_wavelength_mm": 21.5,
+              "peak_power_frac": 0.3495398444439822,
+              "hp_rms_mm": 0.038375470531410195,
+              "n_grid": 1911
+            },
+            "R_half_hf": {
+              "value": 0.007976041208609695,
+              "coverage": 0.1174468085106383,
+              "n_seen": 138,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.04996068281039955
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.8875942375029846,
+              "coverage": 0.9509043927648578,
+              "n_seen": 1104,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.7979051056968666,
+            "n": 1104,
+            "detail_rms_mm": 0.2967614922753585,
+            "banding": {
+              "coherence": 0.2752896045545513,
+              "orientation_deg": -88.92146252455714,
+              "dominant_wavelength_mm": 17.25062444890137,
+              "peak_power_frac": 0.20003303876951858,
+              "hp_rms_mm": 0.06430459506219043,
+              "n_grid": 3107
+            },
+            "R_half_hf": {
+              "value": 0.3724206546314694,
+              "coverage": 0.9509043927648578,
+              "n_seen": 1104,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06430215310192952
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.9673750325527481,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.9368115850851372,
+            "n": 370,
+            "detail_rms_mm": 0.6222698215793846,
+            "banding": {
+              "coherence": 0.3704777954406107,
+              "orientation_deg": 3.4483133538144957,
+              "dominant_wavelength_mm": 16.59155525066875,
+              "peak_power_frac": 0.42378268213572445,
+              "hp_rms_mm": 0.0802121248080716,
+              "n_grid": 1132
+            },
+            "R_half_hf": {
+              "value": 0.6949606460092939,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06771853455389575
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.9090522100413814,
+              "coverage": 0.7644276253547777,
+              "n_seen": 1616,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.833268299737665,
+            "n": 1616,
+            "detail_rms_mm": 0.48038870592435556,
+            "banding": {
+              "coherence": 0.11052168168031161,
+              "orientation_deg": 21.120168879462987,
+              "dominant_wavelength_mm": 12.835731540384392,
+              "peak_power_frac": 0.34844860590639903,
+              "hp_rms_mm": 0.1481092618857017,
+              "n_grid": 1512
+            },
+            "R_half_hf": {
+              "value": 0.3091877947647633,
+              "coverage": 0.7644276253547777,
+              "n_seen": 1616,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.08471656319578755
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.8870921629339714,
+              "coverage": 0.5866310160427808,
+              "n_seen": 1097,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "r": 0.7970940031050749,
+            "n": 1097,
+            "detail_rms_mm": 0.3266338892431624,
+            "banding": {
+              "coherence": 0.331436088069975,
+              "orientation_deg": -67.33150380536553,
+              "dominant_wavelength_mm": 14.637647104998498,
+              "peak_power_frac": 0.3672212685983947,
+              "hp_rms_mm": 0.14568568635227663,
+              "n_grid": 1028
+            },
+            "R_half_hf": {
+              "value": 0.6143274908218892,
+              "coverage": 0.5866310160427808,
+              "n_seen": 1097,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.07931532574684626
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.8780500629455622,
+              "coverage": 0.9429824561403509,
+              "n_seen": 430,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.7826107332835106,
+            "n": 430,
+            "detail_rms_mm": 0.25224441798765906,
+            "banding": {
+              "coherence": 0.4935589490567949,
+              "orientation_deg": -86.95336639323897,
+              "dominant_wavelength_mm": 21.193793755660458,
+              "peak_power_frac": 0.44480583693376236,
+              "hp_rms_mm": 0.046173093627822674,
+              "n_grid": 4491
+            },
+            "R_half_hf": {
+              "value": 0.3123123187495995,
+              "coverage": 0.9429824561403509,
+              "n_seen": 430,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.061128882073172915
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.8904436849423705,
+              "coverage": 0.8997214484679665,
+              "n_seen": 323,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.8025222991012597,
+            "n": 323,
+            "detail_rms_mm": 0.3929574271974792,
+            "banding": {
+              "coherence": 0.5763184226340444,
+              "orientation_deg": -87.32538545279449,
+              "dominant_wavelength_mm": 22.0,
+              "peak_power_frac": 0.3974688392440131,
+              "hp_rms_mm": 0.058719208165380454,
+              "n_grid": 737
+            },
+            "R_half_hf": {
+              "value": 0.19794369285699165,
+              "coverage": 0.8997214484679665,
+              "n_seen": 323,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0689614804216489
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.928397344627098,
+              "coverage": 0.13191489361702127,
+              "n_seen": 155,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.8663634230208486,
+            "n": 155,
+            "detail_rms_mm": 0.2479796682377826,
+            "banding": {
+              "coherence": 0.6480862462276819,
+              "orientation_deg": 84.71995782021384,
+              "dominant_wavelength_mm": 9.680124409642541,
+              "peak_power_frac": 0.37220045756214093,
+              "hp_rms_mm": 0.03866203053455942,
+              "n_grid": 1907
+            },
+            "R_half_hf": {
+              "value": 0.360368444976007,
+              "coverage": 0.13191489361702127,
+              "n_seen": 155,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.051141197989345084
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.8870183635417126,
+              "coverage": 0.9500430663221361,
+              "n_seen": 1103,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.7969748417093102,
+            "n": 1103,
+            "detail_rms_mm": 0.3183861057099039,
+            "banding": {
+              "coherence": 0.08293756461400555,
+              "orientation_deg": 78.13598185004446,
+              "dominant_wavelength_mm": 15.927990014126529,
+              "peak_power_frac": 0.2921984179327015,
+              "hp_rms_mm": 0.058940131834363696,
+              "n_grid": 3064
+            },
+            "R_half_hf": {
+              "value": 0.39373099364750874,
+              "coverage": 0.9500430663221361,
+              "n_seen": 1103,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06831611537998865
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8769470671366709,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.7808599590233132,
+            "n": 370,
+            "detail_rms_mm": 0.6027469979764538,
+            "banding": {
+              "coherence": 0.3327636142407285,
+              "orientation_deg": -13.68748655062385,
+              "dominant_wavelength_mm": 22.661152915482607,
+              "peak_power_frac": 0.43816386889841646,
+              "hp_rms_mm": 0.08541794065623562,
+              "n_grid": 1194
+            },
+            "R_half_hf": {
+              "value": 0.38172512245856977,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.08934121015065707
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.9172420193985763,
+              "coverage": 0.7947019867549668,
+              "n_seen": 1680,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.8471348499219461,
+            "n": 1680,
+            "detail_rms_mm": 0.4853604997407763,
+            "banding": {
+              "coherence": 0.2756806068727189,
+              "orientation_deg": 12.92075132169699,
+              "dominant_wavelength_mm": 15.143526309917625,
+              "peak_power_frac": 0.23427629312657677,
+              "hp_rms_mm": 0.1577799691492414,
+              "n_grid": 1496
+            },
+            "R_half_hf": {
+              "value": 0.14772584864703217,
+              "coverage": 0.7947019867549668,
+              "n_seen": 1680,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07636488312772483
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.8660721989804214,
+              "coverage": 0.5828877005347594,
+              "n_seen": 1090,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "r": 0.7637807258995564,
+            "n": 1090,
+            "detail_rms_mm": 0.24943834807509668,
+            "banding": {
+              "coherence": 0.41428090586712757,
+              "orientation_deg": -69.94408252591336,
+              "dominant_wavelength_mm": 13.337727241852043,
+              "peak_power_frac": 0.34195808064922495,
+              "hp_rms_mm": 0.13895731469095146,
+              "n_grid": 1022
+            },
+            "R_half_hf": {
+              "value": 0.5990223379796883,
+              "coverage": 0.5828877005347594,
+              "n_seen": 1090,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.06685721313960202
+          }
+        }
+      ],
+      "positive fine": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.8799975758108338,
+              "coverage": 0.9649122807017544,
+              "n_seen": 440,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.7857104206251289,
+            "n": 440,
+            "detail_rms_mm": 0.2522286716863971,
+            "banding": {
+              "coherence": 0.3361250001942618,
+              "orientation_deg": 81.67069098574981,
+              "dominant_wavelength_mm": 15.5,
+              "peak_power_frac": 0.5395485320514403,
+              "hp_rms_mm": 0.07037260501719178,
+              "n_grid": 4543
+            },
+            "R_half_hf": {
+              "value": 0.6891103320510081,
+              "coverage": 0.9649122807017544,
+              "n_seen": 440,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.091206115437539
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.8831464822344881,
+              "coverage": 0.9275766016713092,
+              "n_seen": 333,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.7907451319143433,
+            "n": 333,
+            "detail_rms_mm": 0.3780485317598308,
+            "banding": {
+              "coherence": 0.29788166738225924,
+              "orientation_deg": 63.22886705242428,
+              "dominant_wavelength_mm": 19.60607075864378,
+              "peak_power_frac": 0.5010781988524596,
+              "hp_rms_mm": 0.12526862177900697,
+              "n_grid": 768
+            },
+            "R_half_hf": {
+              "value": 0.8204444714465737,
+              "coverage": 0.9275766016713092,
+              "n_seen": 333,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.11082092836614879
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.943133544523165,
+              "coverage": 0.12170212765957447,
+              "n_seen": 143,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.8923866772719583,
+            "n": 143,
+            "detail_rms_mm": 0.2112997247365867,
+            "banding": {
+              "coherence": 0.5885882265230948,
+              "orientation_deg": -88.42032144330908,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.7368181503571073,
+              "hp_rms_mm": 0.0652375315930712,
+              "n_grid": 1914
+            },
+            "R_half_hf": {
+              "value": 0.9032767337577229,
+              "coverage": 0.12170212765957447,
+              "n_seen": 143,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.08742549544463979
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.8719656449893064,
+              "coverage": 0.9689922480620154,
+              "n_seen": 1125,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.7729956460244868,
+            "n": 1125,
+            "detail_rms_mm": 0.28574709613244914,
+            "banding": {
+              "coherence": 0.3199265080482201,
+              "orientation_deg": -16.463873873119763,
+              "dominant_wavelength_mm": 17.428571428571427,
+              "peak_power_frac": 0.4285234789568469,
+              "hp_rms_mm": 0.10221317268791037,
+              "n_grid": 3040
+            },
+            "R_half_hf": {
+              "value": 0.7196406826733535,
+              "coverage": 0.9689922480620154,
+              "n_seen": 1125,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.09548872791522328
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8211076787018255,
+              "coverage": 0.8045977011494253,
+              "n_seen": 350,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.6965077843561122,
+            "n": 350,
+            "detail_rms_mm": 0.41563683350948727,
+            "banding": {
+              "coherence": 0.5178159580056426,
+              "orientation_deg": 3.373659933567273,
+              "dominant_wavelength_mm": 22.661152915482607,
+              "peak_power_frac": 0.4756402000741703,
+              "hp_rms_mm": 0.09879898205155113,
+              "n_grid": 1189
+            },
+            "R_half_hf": {
+              "value": 0.5353430264577409,
+              "coverage": 0.8045977011494253,
+              "n_seen": 350,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.11139311080705314
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.8468025166998309,
+              "coverage": 0.7346263008514664,
+              "n_seen": 1553,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.7343083287664565,
+            "n": 1553,
+            "detail_rms_mm": 0.36828148193032667,
+            "banding": {
+              "coherence": 0.062023437400960106,
+              "orientation_deg": 89.25484045912903,
+              "dominant_wavelength_mm": 20.347726106051333,
+              "peak_power_frac": 0.27811804289836217,
+              "hp_rms_mm": 0.26920831972867565,
+              "n_grid": 1454
+            },
+            "R_half_hf": {
+              "value": 0.6679180165138698,
+              "coverage": 0.7346263008514664,
+              "n_seen": 1553,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.12327625447550593
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.7441937581763507,
+              "coverage": 0.6005347593582888,
+              "n_seen": 1123,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.5926023723975539,
+            "n": 1123,
+            "detail_rms_mm": 0.2345054910725003,
+            "banding": {
+              "coherence": 0.17111810875298478,
+              "orientation_deg": -83.55341160664165,
+              "dominant_wavelength_mm": 12.265921237636961,
+              "peak_power_frac": 0.19617023221990357,
+              "hp_rms_mm": 0.12849039261810166,
+              "n_grid": 1057
+            },
+            "R_half_hf": {
+              "value": 0.5536707325968149,
+              "coverage": 0.6005347593582888,
+              "n_seen": 1123,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.09164604223916847
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.7977758079058933,
+              "coverage": 0.9364035087719298,
+              "n_seen": 427,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.6635832261171514,
+            "n": 427,
+            "detail_rms_mm": 0.23169945621220867,
+            "banding": {
+              "coherence": 0.3314115696743273,
+              "orientation_deg": 82.2728583691006,
+              "dominant_wavelength_mm": 10.833333333333332,
+              "peak_power_frac": 0.36175788272182324,
+              "hp_rms_mm": 0.06142940249833348,
+              "n_grid": 4552
+            },
+            "R_half_hf": {
+              "value": 0.7264211801179474,
+              "coverage": 0.9364035087719298,
+              "n_seen": 427,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.08546984571368921
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.8138457771432792,
+              "coverage": 0.8941504178272981,
+              "n_seen": 321,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.6861213841006459,
+            "n": 321,
+            "detail_rms_mm": 0.29308237658129704,
+            "banding": {
+              "coherence": 0.5337985558076849,
+              "orientation_deg": 86.11924259949852,
+              "dominant_wavelength_mm": 19.744927206854364,
+              "peak_power_frac": 0.5391044134477914,
+              "hp_rms_mm": 0.1411790593983091,
+              "n_grid": 818
+            },
+            "R_half_hf": {
+              "value": 0.7030997079210678,
+              "coverage": 0.8941504178272981,
+              "n_seen": 321,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.10220619175611911
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.8050038635589624,
+              "coverage": 0.11148936170212766,
+              "n_seen": 131,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.6736455784337861,
+            "n": 131,
+            "detail_rms_mm": 0.20599131714313643,
+            "banding": {
+              "coherence": 0.26613633653277746,
+              "orientation_deg": 85.73068789690949,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.7402436669183072,
+              "hp_rms_mm": 0.06372173358289608,
+              "n_grid": 1911
+            },
+            "R_half_hf": {
+              "value": 0.8104617594367992,
+              "coverage": 0.11148936170212766,
+              "n_seen": 131,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.11229561120297979
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.9348863543490135,
+              "coverage": 0.9457364341085271,
+              "n_seen": 1098,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.8777339001958054,
+            "n": 1098,
+            "detail_rms_mm": 0.30730840615909233,
+            "banding": {
+              "coherence": 0.1773065084860688,
+              "orientation_deg": -2.739658466711667,
+              "dominant_wavelength_mm": 15.125,
+              "peak_power_frac": 0.42894819421650476,
+              "hp_rms_mm": 0.10651262294546075,
+              "n_grid": 3058
+            },
+            "R_half_hf": {
+              "value": 0.8248808370720337,
+              "coverage": 0.9457364341085271,
+              "n_seen": 1098,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.08715127655981829
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8978079541098895,
+              "coverage": 0.825287356321839,
+              "n_seen": 359,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.8145658077080713,
+            "n": 359,
+            "detail_rms_mm": 0.3378215738382785,
+            "banding": {
+              "coherence": 0.4684410826203163,
+              "orientation_deg": 0.3913915067033573,
+              "dominant_wavelength_mm": 22.661152915482607,
+              "peak_power_frac": 0.4147295980986395,
+              "hp_rms_mm": 0.10482779488655931,
+              "n_grid": 1186
+            },
+            "R_half_hf": {
+              "value": 0.7307662744189592,
+              "coverage": 0.825287356321839,
+              "n_seen": 359,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.1007950625386966
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.864927569363332,
+              "coverage": 0.7672658467360454,
+              "n_seen": 1622,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.7620020943317156,
+            "n": 1622,
+            "detail_rms_mm": 0.43237706173331425,
+            "banding": {
+              "coherence": 0.016872225014587464,
+              "orientation_deg": 70.40708719218726,
+              "dominant_wavelength_mm": 20.347726106051333,
+              "peak_power_frac": 0.2604227506042978,
+              "hp_rms_mm": 0.26438341140074056,
+              "n_grid": 1454
+            },
+            "R_half_hf": {
+              "value": 0.6952504386060441,
+              "coverage": 0.7672658467360454,
+              "n_seen": 1622,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.13037545056655342
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.6442091955405632,
+              "coverage": 0.5957219251336898,
+              "n_seen": 1114,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "r": 0.47515383156578783,
+            "n": 1114,
+            "detail_rms_mm": 0.2342296000357918,
+            "banding": {
+              "coherence": 0.23831293897123304,
+              "orientation_deg": -85.44898785944204,
+              "dominant_wavelength_mm": 22.19910185293367,
+              "peak_power_frac": 0.2611920272042263,
+              "hp_rms_mm": 0.10160640826616503,
+              "n_grid": 1053
+            },
+            "R_half_hf": {
+              "value": 0.46621956502794915,
+              "coverage": 0.5957219251336898,
+              "n_seen": 1114,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.09132826241723521
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.8385920627291437,
+              "coverage": 0.9517543859649122,
+              "n_seen": 434,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.722047814396478,
+            "n": 434,
+            "detail_rms_mm": 0.24235977848896034,
+            "banding": {
+              "coherence": 0.32836733459307643,
+              "orientation_deg": 81.64672805218396,
+              "dominant_wavelength_mm": 10.5,
+              "peak_power_frac": 0.3476337892172031,
+              "hp_rms_mm": 0.07363712916164557,
+              "n_grid": 4557
+            },
+            "R_half_hf": {
+              "value": 0.6774556576744686,
+              "coverage": 0.9517543859649122,
+              "n_seen": 434,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.09780823906309652
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.8828954818703431,
+              "coverage": 0.9080779944289693,
+              "n_seen": 326,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.7903427723563013,
+            "n": 326,
+            "detail_rms_mm": 0.37995264147866864,
+            "banding": {
+              "coherence": 0.5532038159958919,
+              "orientation_deg": 78.09468248668847,
+              "dominant_wavelength_mm": 19.60607075864378,
+              "peak_power_frac": 0.5118963264633193,
+              "hp_rms_mm": 0.11983836755141428,
+              "n_grid": 771
+            },
+            "R_half_hf": {
+              "value": 0.792632044166728,
+              "coverage": 0.9080779944289693,
+              "n_seen": 326,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.1225556359992523
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.9603480909497081,
+              "coverage": 0.1327659574468085,
+              "n_seen": 156,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.923720797884143,
+            "n": 156,
+            "detail_rms_mm": 0.21379948136690008,
+            "banding": {
+              "coherence": 0.5840442072818378,
+              "orientation_deg": 87.21774245198831,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.4873756010446434,
+              "hp_rms_mm": 0.06761754264224774,
+              "n_grid": 1934
+            },
+            "R_half_hf": {
+              "value": 0.9286762373516629,
+              "coverage": 0.1327659574468085,
+              "n_seen": 156,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.08947697440707993
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.9242331464756389,
+              "coverage": 0.954349698535745,
+              "n_seen": 1108,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.8591388956145315,
+            "n": 1108,
+            "detail_rms_mm": 0.2746800159315742,
+            "banding": {
+              "coherence": 0.21745471416913015,
+              "orientation_deg": -3.9712284604950803,
+              "dominant_wavelength_mm": 17.285714285714285,
+              "peak_power_frac": 0.4596335523822661,
+              "hp_rms_mm": 0.1016867851518641,
+              "n_grid": 3030
+            },
+            "R_half_hf": {
+              "value": 0.8002677477175741,
+              "coverage": 0.954349698535745,
+              "n_seen": 1108,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.08794684106352853
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.9558812232193711,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.915490885210087,
+            "n": 370,
+            "detail_rms_mm": 0.33304607661112373,
+            "banding": {
+              "coherence": 0.47797882876798325,
+              "orientation_deg": -5.925156845712727,
+              "dominant_wavelength_mm": 22.661152915482607,
+              "peak_power_frac": 0.3585988972155985,
+              "hp_rms_mm": 0.10595205907700349,
+              "n_grid": 1179
+            },
+            "R_half_hf": {
+              "value": 0.8753808225448275,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.09026412408110951
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.8325253073982009,
+              "coverage": 0.7814569536423841,
+              "n_seen": 1652,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.7130992326205031,
+            "n": 1652,
+            "detail_rms_mm": 0.3405747836531006,
+            "banding": {
+              "coherence": 0.04755656932416851,
+              "orientation_deg": -52.147863960467795,
+              "dominant_wavelength_mm": 20.347726106051333,
+              "peak_power_frac": 0.2950997172355338,
+              "hp_rms_mm": 0.2692961961415297,
+              "n_grid": 1447
+            },
+            "R_half_hf": {
+              "value": 0.6822391908146388,
+              "coverage": 0.7814569536423841,
+              "n_seen": 1652,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.1180321311393902
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.8377452597703804,
+              "coverage": 0.5973262032085561,
+              "n_seen": 1117,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "r": 0.7207931538355112,
+            "n": 1117,
+            "detail_rms_mm": 0.23296556101658733,
+            "banding": {
+              "coherence": 0.11521753938990344,
+              "orientation_deg": 68.49930500009683,
+              "dominant_wavelength_mm": 12.265921237636961,
+              "peak_power_frac": 0.21308352523587998,
+              "hp_rms_mm": 0.13964095440940455,
+              "n_grid": 1064
+            },
+            "R_half_hf": {
+              "value": 0.7132376302371588,
+              "coverage": 0.5973262032085561,
+              "n_seen": 1117,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.09484640765727391
+          }
+        }
+      ],
+      "negative": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": -0.008309152796235073,
+              "coverage": 0.9714912280701754,
+              "n_seen": 443,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": -0.004137387306464229,
+            "n": 443,
+            "detail_rms_mm": 0.1176728685122419,
+            "banding": {
+              "coherence": 0.24990553777866206,
+              "orientation_deg": 79.58724232916953,
+              "dominant_wavelength_mm": 16.0,
+              "peak_power_frac": 0.5526136253039706,
+              "hp_rms_mm": 0.017790578713207886,
+              "n_grid": 4547
+            },
+            "R_half_hf": {
+              "value": -0.2604621194802361,
+              "coverage": 0.9714912280701754,
+              "n_seen": 443,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.056725145565197435
+          },
+          "forehead": {
+            "R_half": {
+              "value": -0.03597423710514763,
+              "coverage": 0.9025069637883009,
+              "n_seen": 324,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": -0.017669298780665144,
+            "n": 324,
+            "detail_rms_mm": 0.11495821396201748,
+            "banding": {
+              "coherence": 0.6540563096865826,
+              "orientation_deg": -89.75788824988197,
+              "dominant_wavelength_mm": 17.128909255208065,
+              "peak_power_frac": 0.35556601802978116,
+              "hp_rms_mm": 0.03620068121632037,
+              "n_grid": 825
+            },
+            "R_half_hf": {
+              "value": -0.06944586673330891,
+              "coverage": 0.9025069637883009,
+              "n_seen": 324,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05122747588420692
+          },
+          "jaw": {
+            "R_half": {
+              "value": -0.3340537908669935,
+              "coverage": 0.12170212765957447,
+              "n_seen": 143,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": -0.14312171903412213,
+            "n": 143,
+            "detail_rms_mm": 0.06860796629314916,
+            "banding": {
+              "coherence": 0.7414754229145415,
+              "orientation_deg": -84.02249375122233,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.6185783455412973,
+              "hp_rms_mm": 0.012956618943128764,
+              "n_grid": 1910
+            },
+            "R_half_hf": {
+              "value": -0.8537535720216325,
+              "coverage": 0.12170212765957447,
+              "n_seen": 143,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.025232042548372326
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.1804695171198204,
+              "coverage": 0.958656330749354,
+              "n_seen": 1113,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.09918466264667947,
+            "n": 1113,
+            "detail_rms_mm": 0.11230513266546067,
+            "banding": {
+              "coherence": 0.23974898923543086,
+              "orientation_deg": 3.8837676515612265,
+              "dominant_wavelength_mm": 15.927990014126529,
+              "peak_power_frac": 0.30949918243784796,
+              "hp_rms_mm": 0.035640459753326297,
+              "n_grid": 3090
+            },
+            "R_half_hf": {
+              "value": -0.08291393687711889,
+              "coverage": 0.958656330749354,
+              "n_seen": 1113,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05134050790262431
+          },
+          "chin": {
+            "R_half": {
+              "value": -0.06135822923650074,
+              "coverage": 0.8528735632183908,
+              "n_seen": 371,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": -0.02976592247104328,
+            "n": 371,
+            "detail_rms_mm": 0.11588479481596556,
+            "banding": {
+              "coherence": 0.35051230261068606,
+              "orientation_deg": 37.873737931881244,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.3576125716080808,
+              "hp_rms_mm": 0.02719951896240537,
+              "n_grid": 1191
+            },
+            "R_half_hf": {
+              "value": -0.5281987004349419,
+              "coverage": 0.8528735632183908,
+              "n_seen": 371,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0504371528025482
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.30188011464931297,
+              "coverage": 0.7421948912015137,
+              "n_seen": 1569,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.17777314620337903,
+            "n": 1569,
+            "detail_rms_mm": 0.14023616092873598,
+            "banding": {
+              "coherence": 0.32161553438453555,
+              "orientation_deg": -13.291465804204632,
+              "dominant_wavelength_mm": 12.600000000000001,
+              "peak_power_frac": 0.376174601925007,
+              "hp_rms_mm": 0.08951332300103185,
+              "n_grid": 1414
+            },
+            "R_half_hf": {
+              "value": 0.09202431025309446,
+              "coverage": 0.7421948912015137,
+              "n_seen": 1569,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05341767360928859
+          },
+          "lips": {
+            "R_half": {
+              "value": -0.10713281992280287,
+              "coverage": 0.6331550802139038,
+              "n_seen": 1184,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": -0.05084293638724103,
+            "n": 1184,
+            "detail_rms_mm": 0.10737752848574353,
+            "banding": {
+              "coherence": 0.46998856684242146,
+              "orientation_deg": 85.1640583663862,
+              "dominant_wavelength_mm": 14.5,
+              "peak_power_frac": 0.3575907310900025,
+              "hp_rms_mm": 0.04130741195875614,
+              "n_grid": 1044
+            },
+            "R_half_hf": {
+              "value": -0.012914095901624451,
+              "coverage": 0.6331550802139038,
+              "n_seen": 1184,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.047127451907605096
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": -0.007972299626816124,
+              "coverage": 0.9473684210526315,
+              "n_seen": 432,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": -0.0039703235090931205,
+            "n": 432,
+            "detail_rms_mm": 0.13164226895540126,
+            "banding": {
+              "coherence": 0.31826943279493036,
+              "orientation_deg": -5.645156530169053,
+              "dominant_wavelength_mm": 16.0,
+              "peak_power_frac": 0.4013049043092335,
+              "hp_rms_mm": 0.01892343439668197,
+              "n_grid": 4542
+            },
+            "R_half_hf": {
+              "value": 0.028634066468162092,
+              "coverage": 0.9473684210526315,
+              "n_seen": 432,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.060137271436083155
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.10567115917601111,
+              "coverage": 0.8607242339832869,
+              "n_seen": 309,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.05578290152096646,
+            "n": 309,
+            "detail_rms_mm": 0.1558725167326799,
+            "banding": {
+              "coherence": 0.2604414624549629,
+              "orientation_deg": -61.2979935520649,
+              "dominant_wavelength_mm": 17.53017734622145,
+              "peak_power_frac": 0.2814764693758625,
+              "hp_rms_mm": 0.03714883960480683,
+              "n_grid": 807
+            },
+            "R_half_hf": {
+              "value": 0.5239937851334436,
+              "coverage": 0.8607242339832869,
+              "n_seen": 309,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.052384449915994696
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.3209628423368592,
+              "coverage": 0.1174468085106383,
+              "n_seen": 138,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.1911588679690511,
+            "n": 138,
+            "detail_rms_mm": 0.05821568641688237,
+            "banding": {
+              "coherence": 0.8003746173287004,
+              "orientation_deg": -88.53246861736808,
+              "dominant_wavelength_mm": 20.0,
+              "peak_power_frac": 0.8104823800211524,
+              "hp_rms_mm": 0.023121737503113853,
+              "n_grid": 1918
+            },
+            "R_half_hf": {
+              "value": 0.4409684088534493,
+              "coverage": 0.1174468085106383,
+              "n_seen": 138,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.030347467169554276
+          },
+          "brow": {
+            "R_half": {
+              "value": -0.041522949877222326,
+              "coverage": 0.9629629629629629,
+              "n_seen": 1118,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": -0.02033920308352131,
+            "n": 1118,
+            "detail_rms_mm": 0.10162108212284823,
+            "banding": {
+              "coherence": 0.18976852480886242,
+              "orientation_deg": -18.782127157320847,
+              "dominant_wavelength_mm": 17.285714285714285,
+              "peak_power_frac": 0.3911889708085716,
+              "hp_rms_mm": 0.03899744651633043,
+              "n_grid": 3085
+            },
+            "R_half_hf": {
+              "value": 0.1251397418598746,
+              "coverage": 0.9629629629629629,
+              "n_seen": 1118,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04355489576128028
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.4714083233917943,
+              "coverage": 0.8298850574712644,
+              "n_seen": 361,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.30839388347174757,
+            "n": 361,
+            "detail_rms_mm": 0.10408411678192651,
+            "banding": {
+              "coherence": 0.3844962172771544,
+              "orientation_deg": 38.130012190592836,
+              "dominant_wavelength_mm": 19.0,
+              "peak_power_frac": 0.3084655897472796,
+              "hp_rms_mm": 0.02958268368917017,
+              "n_grid": 1151
+            },
+            "R_half_hf": {
+              "value": 0.4262111610065379,
+              "coverage": 0.8298850574712644,
+              "n_seen": 361,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05744496800154456
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.32390622113440604,
+              "coverage": 0.7828760643330179,
+              "n_seen": 1655,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.19325065531454377,
+            "n": 1655,
+            "detail_rms_mm": 0.20251130330533298,
+            "banding": {
+              "coherence": 0.05776216645556557,
+              "orientation_deg": 56.53379738229359,
+              "dominant_wavelength_mm": 14.747184546712452,
+              "peak_power_frac": 0.23615604827254588,
+              "hp_rms_mm": 0.08809111001893911,
+              "n_grid": 1410
+            },
+            "R_half_hf": {
+              "value": 0.11695856197251221,
+              "coverage": 0.7828760643330179,
+              "n_seen": 1655,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06903030920789623
+          },
+          "lips": {
+            "R_half": {
+              "value": -0.43550947094650866,
+              "coverage": 0.606951871657754,
+              "n_seen": 1135,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": -0.1788165786837434,
+            "n": 1135,
+            "detail_rms_mm": 0.11403579148676952,
+            "banding": {
+              "coherence": 0.41707335078404806,
+              "orientation_deg": 82.88657610361942,
+              "dominant_wavelength_mm": 14.181179754646427,
+              "peak_power_frac": 0.5085234063455583,
+              "hp_rms_mm": 0.03878144703540476,
+              "n_grid": 1047
+            },
+            "R_half_hf": {
+              "value": -0.17289158107831942,
+              "coverage": 0.606951871657754,
+              "n_seen": 1135,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05143841405960537
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": -0.4484852968302763,
+              "coverage": 0.9605263157894737,
+              "n_seen": 438,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": -0.18316846640282863,
+            "n": 438,
+            "detail_rms_mm": 0.09216763940379744,
+            "banding": {
+              "coherence": 0.23441908877565476,
+              "orientation_deg": 45.9354635669013,
+              "dominant_wavelength_mm": 12.311106317948813,
+              "peak_power_frac": 0.5936513461760421,
+              "hp_rms_mm": 0.018757047248106395,
+              "n_grid": 4549
+            },
+            "R_half_hf": {
+              "value": -0.48025239389191643,
+              "coverage": 0.9605263157894737,
+              "n_seen": 438,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04623242398773423
+          },
+          "forehead": {
+            "R_half": {
+              "value": -0.25575113486057416,
+              "coverage": 0.8495821727019499,
+              "n_seen": 305,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": -0.11337737169148399,
+            "n": 305,
+            "detail_rms_mm": 0.10519449359684113,
+            "banding": {
+              "coherence": 0.48078986278732716,
+              "orientation_deg": -87.45586507546246,
+              "dominant_wavelength_mm": 19.744927206854364,
+              "peak_power_frac": 0.4392623095429074,
+              "hp_rms_mm": 0.028212895966485015,
+              "n_grid": 808
+            },
+            "R_half_hf": {
+              "value": -0.06337791736514983,
+              "coverage": 0.8495821727019499,
+              "n_seen": 305,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04610611599852227
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.16055410071407633,
+              "coverage": 0.1276595744680851,
+              "n_seen": 150,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.08728394826746672,
+            "n": 150,
+            "detail_rms_mm": 0.04642917801870342,
+            "banding": {
+              "coherence": 0.7083057226410411,
+              "orientation_deg": -83.58771789971134,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.525546952621895,
+              "hp_rms_mm": 0.015666410169044027,
+              "n_grid": 1913
+            },
+            "R_half_hf": {
+              "value": 0.2953555540743985,
+              "coverage": 0.1276595744680851,
+              "n_seen": 150,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.020907031744133376
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.3079760578060295,
+              "coverage": 0.9767441860465116,
+              "n_seen": 1134,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.1820163711198383,
+            "n": 1134,
+            "detail_rms_mm": 0.12519338548779033,
+            "banding": {
+              "coherence": 0.2864248698729964,
+              "orientation_deg": -0.25305854623022184,
+              "dominant_wavelength_mm": 15.927990014126529,
+              "peak_power_frac": 0.3715206038915553,
+              "hp_rms_mm": 0.044590471116387656,
+              "n_grid": 3105
+            },
+            "R_half_hf": {
+              "value": 0.23613107060626393,
+              "coverage": 0.9767441860465116,
+              "n_seen": 1134,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05519935415554246
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.5676264593525113,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.3962838206966055,
+            "n": 369,
+            "detail_rms_mm": 0.10348433314134103,
+            "banding": {
+              "coherence": 0.40344482340459364,
+              "orientation_deg": -23.848445037903502,
+              "dominant_wavelength_mm": 16.837402643698724,
+              "peak_power_frac": 0.6038348343391152,
+              "hp_rms_mm": 0.03479492286113907,
+              "n_grid": 1177
+            },
+            "R_half_hf": {
+              "value": 0.39209077896033484,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04532155219492152
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.10352754829439187,
+              "coverage": 0.7805108798486282,
+              "n_seen": 1650,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.05458953448086394,
+            "n": 1650,
+            "detail_rms_mm": 0.14807760247411436,
+            "banding": {
+              "coherence": 0.37002868262044497,
+              "orientation_deg": 24.503557946232856,
+              "dominant_wavelength_mm": 12.600000000000001,
+              "peak_power_frac": 0.1927752401184699,
+              "hp_rms_mm": 0.09473166472608177,
+              "n_grid": 1395
+            },
+            "R_half_hf": {
+              "value": 0.12518122770994308,
+              "coverage": 0.7805108798486282,
+              "n_seen": 1650,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04925522681407995
+          },
+          "lips": {
+            "R_half": {
+              "value": -0.6016907927384482,
+              "coverage": 0.6026737967914438,
+              "n_seen": 1127,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": -0.23126914021367223,
+            "n": 1127,
+            "detail_rms_mm": 0.11206092173543898,
+            "banding": {
+              "coherence": 0.4349002853349287,
+              "orientation_deg": -66.75583353065613,
+              "dominant_wavelength_mm": 12.214566153524176,
+              "peak_power_frac": 0.3437710117549076,
+              "hp_rms_mm": 0.04837572931698262,
+              "n_grid": 1040
+            },
+            "R_half_hf": {
+              "value": -0.32501972952429453,
+              "coverage": 0.6026737967914438,
+              "n_seen": 1127,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05178491960412221
+          }
+        }
+      ],
+      "banding v8": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": -0.1356802519022431,
+              "coverage": 0.9758771929824561,
+              "n_seen": 445,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": -0.06353022732751926,
+            "n": 445,
+            "detail_rms_mm": 0.12517976882623563,
+            "banding": {
+              "coherence": 0.3713533437191622,
+              "orientation_deg": 82.4365228168514,
+              "dominant_wavelength_mm": 16.0,
+              "peak_power_frac": 0.6156748237695839,
+              "hp_rms_mm": 0.019884432108777387,
+              "n_grid": 4546
+            },
+            "R_half_hf": {
+              "value": -0.19100929799450236,
+              "coverage": 0.9758771929824561,
+              "n_seen": 445,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06330605873593367
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.23005045168283816,
+              "coverage": 0.8885793871866295,
+              "n_seen": 319,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.12997571139898662,
+            "n": 319,
+            "detail_rms_mm": 0.11756986938046851,
+            "banding": {
+              "coherence": 0.5993972776269886,
+              "orientation_deg": 89.87331920910911,
+              "dominant_wavelength_mm": 17.128909255208065,
+              "peak_power_frac": 0.4178947024918771,
+              "hp_rms_mm": 0.0354959514295933,
+              "n_grid": 820
+            },
+            "R_half_hf": {
+              "value": -0.07576833760729597,
+              "coverage": 0.8885793871866295,
+              "n_seen": 319,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.054284894592046544
+          },
+          "jaw": {
+            "R_half": {
+              "value": -0.19947602154014393,
+              "coverage": 0.1225531914893617,
+              "n_seen": 144,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": -0.09069251930305855,
+            "n": 144,
+            "detail_rms_mm": 0.07879322639624402,
+            "banding": {
+              "coherence": 0.5926924774846776,
+              "orientation_deg": -83.62410410051186,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.8256558429110179,
+              "hp_rms_mm": 0.011333856556100818,
+              "n_grid": 1917
+            },
+            "R_half_hf": {
+              "value": -0.267969450477067,
+              "coverage": 0.1225531914893617,
+              "n_seen": 144,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.03288254592222107
+          },
+          "brow": {
+            "R_half": {
+              "value": -0.10374946242025467,
+              "coverage": 0.9577950043066322,
+              "n_seen": 1112,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": -0.049316453443508566,
+            "n": 1112,
+            "detail_rms_mm": 0.1099771412303364,
+            "banding": {
+              "coherence": 0.25692820341476263,
+              "orientation_deg": 13.010069845570156,
+              "dominant_wavelength_mm": 15.927990014126529,
+              "peak_power_frac": 0.3445531802096069,
+              "hp_rms_mm": 0.03685837943922858,
+              "n_grid": 3089
+            },
+            "R_half_hf": {
+              "value": -0.25625928825547056,
+              "coverage": 0.9577950043066322,
+              "n_seen": 1112,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04827981182028407
+          },
+          "chin": {
+            "R_half": {
+              "value": -0.033682489107047416,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": -0.01656231456358597,
+            "n": 369,
+            "detail_rms_mm": 0.11259232189733667,
+            "banding": {
+              "coherence": 0.3669860154324267,
+              "orientation_deg": 35.44288776650914,
+              "dominant_wavelength_mm": 22.745064540564552,
+              "peak_power_frac": 0.3487843339239097,
+              "hp_rms_mm": 0.027277006942462264,
+              "n_grid": 1204
+            },
+            "R_half_hf": {
+              "value": -0.8835852203058576,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.048039005099586564
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.07980967802934644,
+              "coverage": 0.7284768211920529,
+              "n_seen": 1540,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.04156342062355534,
+            "n": 1540,
+            "detail_rms_mm": 0.13032119418531282,
+            "banding": {
+              "coherence": 0.2395304936528546,
+              "orientation_deg": -7.325676777464325,
+              "dominant_wavelength_mm": 12.600000000000001,
+              "peak_power_frac": 0.3161552623760186,
+              "hp_rms_mm": 0.08611709387933383,
+              "n_grid": 1403
+            },
+            "R_half_hf": {
+              "value": 0.031208767892427984,
+              "coverage": 0.7284768211920529,
+              "n_seen": 1540,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05245275000984971
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.10891593624430695,
+              "coverage": 0.6240641711229946,
+              "n_seen": 1167,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.05759444454732483,
+            "n": 1167,
+            "detail_rms_mm": 0.12537494428682117,
+            "banding": {
+              "coherence": 0.40031403210646127,
+              "orientation_deg": 83.24991027367231,
+              "dominant_wavelength_mm": 14.181179754646427,
+              "peak_power_frac": 0.4361676438217365,
+              "hp_rms_mm": 0.04395827649352083,
+              "n_grid": 1045
+            },
+            "R_half_hf": {
+              "value": 0.19828468318143666,
+              "coverage": 0.6240641711229946,
+              "n_seen": 1167,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.055039559565428
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": -0.024538529477053223,
+              "coverage": 0.9495614035087719,
+              "n_seen": 433,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": -0.01212055444723575,
+            "n": 433,
+            "detail_rms_mm": 0.13703196036701182,
+            "banding": {
+              "coherence": 0.2674774161246075,
+              "orientation_deg": -6.95656042340828,
+              "dominant_wavelength_mm": 21.0,
+              "peak_power_frac": 0.31350058574604606,
+              "hp_rms_mm": 0.019002753904807324,
+              "n_grid": 4535
+            },
+            "R_half_hf": {
+              "value": 0.19126087985261522,
+              "coverage": 0.9495614035087719,
+              "n_seen": 433,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06328166000368067
+          },
+          "forehead": {
+            "R_half": {
+              "value": -0.5684432338237784,
+              "coverage": 0.8579387186629527,
+              "n_seen": 308,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": -0.2213182001992338,
+            "n": 308,
+            "detail_rms_mm": 0.18702644760510834,
+            "banding": {
+              "coherence": 0.18057339990667567,
+              "orientation_deg": -70.23231170057079,
+              "dominant_wavelength_mm": 17.53017734622145,
+              "peak_power_frac": 0.2980947506820184,
+              "hp_rms_mm": 0.03668665906401829,
+              "n_grid": 798
+            },
+            "R_half_hf": {
+              "value": 0.14458704344316492,
+              "coverage": 0.8579387186629527,
+              "n_seen": 308,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05933717135299768
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.6424801304693862,
+              "coverage": 0.12,
+              "n_seen": 141,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.473274936809238,
+            "n": 141,
+            "detail_rms_mm": 0.07152216389596144,
+            "banding": {
+              "coherence": 0.7038007574269893,
+              "orientation_deg": -89.65517943665414,
+              "dominant_wavelength_mm": 20.0,
+              "peak_power_frac": 0.6461405916756822,
+              "hp_rms_mm": 0.019338453210344653,
+              "n_grid": 1931
+            },
+            "R_half_hf": {
+              "value": 0.5227465744778907,
+              "coverage": 0.12,
+              "n_seen": 141,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.03396137767771304
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.23078547841156596,
+              "coverage": 0.9577950043066322,
+              "n_seen": 1112,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.13044516399535452,
+            "n": 1112,
+            "detail_rms_mm": 0.11338519413654204,
+            "banding": {
+              "coherence": 0.19748366446350976,
+              "orientation_deg": -9.42174657761664,
+              "dominant_wavelength_mm": 17.285714285714285,
+              "peak_power_frac": 0.41464257873691307,
+              "hp_rms_mm": 0.03883747708930188,
+              "n_grid": 3082
+            },
+            "R_half_hf": {
+              "value": 0.2526721631030384,
+              "coverage": 0.9577950043066322,
+              "n_seen": 1112,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04973688403120889
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.40050080246208125,
+              "coverage": 0.8344827586206897,
+              "n_seen": 363,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.25039137442429804,
+            "n": 363,
+            "detail_rms_mm": 0.09323898688108079,
+            "banding": {
+              "coherence": 0.39248400850465104,
+              "orientation_deg": 39.73523599804805,
+              "dominant_wavelength_mm": 16.754347426831742,
+              "peak_power_frac": 0.3140137624871878,
+              "hp_rms_mm": 0.03126309409447882,
+              "n_grid": 1170
+            },
+            "R_half_hf": {
+              "value": 0.34744923478538897,
+              "coverage": 0.8344827586206897,
+              "n_seen": 363,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05329669216305602
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.3068455608839204,
+              "coverage": 0.7871333964049196,
+              "n_seen": 1664,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.18122715435463216,
+            "n": 1664,
+            "detail_rms_mm": 0.19840877124955378,
+            "banding": {
+              "coherence": 0.12296960657628878,
+              "orientation_deg": 39.278403376580115,
+              "dominant_wavelength_mm": 12.600000000000001,
+              "peak_power_frac": 0.22757488196607692,
+              "hp_rms_mm": 0.09060268520526371,
+              "n_grid": 1411
+            },
+            "R_half_hf": {
+              "value": -0.06543044914507032,
+              "coverage": 0.7871333964049196,
+              "n_seen": 1664,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07314336852043671
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.18680457004651135,
+              "coverage": 0.6080213903743316,
+              "n_seen": 1137,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.10302506114925691,
+            "n": 1137,
+            "detail_rms_mm": 0.13372949141992777,
+            "banding": {
+              "coherence": 0.2170229393796144,
+              "orientation_deg": 74.79107432556374,
+              "dominant_wavelength_mm": 14.181179754646427,
+              "peak_power_frac": 0.5045683905784706,
+              "hp_rms_mm": 0.04163636037943863,
+              "n_grid": 1048
+            },
+            "R_half_hf": {
+              "value": 0.1996473908108922,
+              "coverage": 0.6080213903743316,
+              "n_seen": 1137,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05937158506355081
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": -0.1728434469154145,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": -0.07954712391303866,
+            "n": 437,
+            "detail_rms_mm": 0.10956247807962606,
+            "banding": {
+              "coherence": 0.20851587919745018,
+              "orientation_deg": 55.57346651189843,
+              "dominant_wavelength_mm": 20.666666666666668,
+              "peak_power_frac": 0.6091077557665411,
+              "hp_rms_mm": 0.021402450440382633,
+              "n_grid": 4549
+            },
+            "R_half_hf": {
+              "value": -0.20631320124794844,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05266642814242326
+          },
+          "forehead": {
+            "R_half": {
+              "value": -0.0909295895827436,
+              "coverage": 0.8523676880222841,
+              "n_seen": 306,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": -0.04348763824270577,
+            "n": 306,
+            "detail_rms_mm": 0.12841423184188316,
+            "banding": {
+              "coherence": 0.6069160625191697,
+              "orientation_deg": -88.01492955861406,
+              "dominant_wavelength_mm": 19.744927206854364,
+              "peak_power_frac": 0.4520605078009181,
+              "hp_rms_mm": 0.02787785705741268,
+              "n_grid": 812
+            },
+            "R_half_hf": {
+              "value": 0.19125461394900356,
+              "coverage": 0.8523676880222841,
+              "n_seen": 306,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05342378859491786
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.5566385352715442,
+              "coverage": 0.1251063829787234,
+              "n_seen": 147,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.3856542861051554,
+            "n": 147,
+            "detail_rms_mm": 0.04506445473879837,
+            "banding": {
+              "coherence": 0.7419624704034399,
+              "orientation_deg": -84.86741857939262,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.551020050125188,
+              "hp_rms_mm": 0.01737826073541532,
+              "n_grid": 1911
+            },
+            "R_half_hf": {
+              "value": 0.6625917179218902,
+              "coverage": 0.1251063829787234,
+              "n_seen": 147,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.024742242243113114
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.35552615869091864,
+              "coverage": 0.9750215331610681,
+              "n_seen": 1132,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.21619447495005603,
+            "n": 1132,
+            "detail_rms_mm": 0.12788789209666387,
+            "banding": {
+              "coherence": 0.28936271649757395,
+              "orientation_deg": -0.09199480616418997,
+              "dominant_wavelength_mm": 15.927990014126529,
+              "peak_power_frac": 0.361088547838061,
+              "hp_rms_mm": 0.04459208445744451,
+              "n_grid": 3103
+            },
+            "R_half_hf": {
+              "value": 0.26942192800247067,
+              "coverage": 0.9750215331610681,
+              "n_seen": 1132,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05415179167382072
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.6197431401045447,
+              "coverage": 0.8413793103448276,
+              "n_seen": 366,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.449005658375417,
+            "n": 366,
+            "detail_rms_mm": 0.09566076058127213,
+            "banding": {
+              "coherence": 0.36335207344441467,
+              "orientation_deg": -29.339723315102006,
+              "dominant_wavelength_mm": 16.837402643698724,
+              "peak_power_frac": 0.5537785050675401,
+              "hp_rms_mm": 0.03503925313813463,
+              "n_grid": 1176
+            },
+            "R_half_hf": {
+              "value": 0.5068536791418592,
+              "coverage": 0.8413793103448276,
+              "n_seen": 366,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.044398094586894817
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.3764612334895878,
+              "coverage": 0.7786187322611163,
+              "n_seen": 1646,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.23187695991931428,
+            "n": 1646,
+            "detail_rms_mm": 0.21738014561688102,
+            "banding": {
+              "coherence": 0.3543332777626749,
+              "orientation_deg": 21.73118787354674,
+              "dominant_wavelength_mm": 10.804410863978056,
+              "peak_power_frac": 0.18264603057171305,
+              "hp_rms_mm": 0.10005383912074012,
+              "n_grid": 1388
+            },
+            "R_half_hf": {
+              "value": 0.3199514792939802,
+              "coverage": 0.7786187322611163,
+              "n_seen": 1646,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06943803956464357
+          },
+          "lips": {
+            "R_half": {
+              "value": -0.0026466519672100203,
+              "coverage": 0.606951871657754,
+              "n_seen": 1135,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": -0.001321577106280931,
+            "n": 1135,
+            "detail_rms_mm": 0.11330022834815053,
+            "banding": {
+              "coherence": 0.18069996530147647,
+              "orientation_deg": 84.03488128509507,
+              "dominant_wavelength_mm": 14.181179754646427,
+              "peak_power_frac": 0.3066500336470456,
+              "hp_rms_mm": 0.04281464740401443,
+              "n_grid": 1041
+            },
+            "R_half_hf": {
+              "value": -0.2066290817514435,
+              "coverage": 0.606951871657754,
+              "n_seen": 1135,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.052486556101376224
+          }
+        }
+      ],
+      "banding v16": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.3573187742926348,
+              "coverage": 0.9692982456140351,
+              "n_seen": 442,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.21752167657408245,
+            "n": 442,
+            "detail_rms_mm": 0.1266109878945902,
+            "banding": {
+              "coherence": 0.22244734585917686,
+              "orientation_deg": 3.3049176950547774,
+              "dominant_wavelength_mm": 16.0,
+              "peak_power_frac": 0.5481460130390903,
+              "hp_rms_mm": 0.024331626697870288,
+              "n_grid": 4543
+            },
+            "R_half_hf": {
+              "value": 0.3924490730462997,
+              "coverage": 0.9692982456140351,
+              "n_seen": 442,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.064851934171501
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.024148068962612738,
+              "coverage": 0.9052924791086351,
+              "n_seen": 325,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.012221598482804432,
+            "n": 325,
+            "detail_rms_mm": 0.1381590775071001,
+            "banding": {
+              "coherence": 0.17563592426014288,
+              "orientation_deg": -53.550819799615084,
+              "dominant_wavelength_mm": 15.399999999999999,
+              "peak_power_frac": 0.47818874389781707,
+              "hp_rms_mm": 0.044712608193498836,
+              "n_grid": 820
+            },
+            "R_half_hf": {
+              "value": 0.06407497875752802,
+              "coverage": 0.9052924791086351,
+              "n_seen": 325,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06777165480924156
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.2703097151435978,
+              "coverage": 0.11914893617021277,
+              "n_seen": 140,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.15627636780421572,
+            "n": 140,
+            "detail_rms_mm": 0.10042054043301865,
+            "banding": {
+              "coherence": 0.36524468940675897,
+              "orientation_deg": -81.4825598714178,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.4923509152849077,
+              "hp_rms_mm": 0.016076523691296037,
+              "n_grid": 1905
+            },
+            "R_half_hf": {
+              "value": 0.15811494686593255,
+              "coverage": 0.11914893617021277,
+              "n_seen": 140,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.040180117367699546
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.6625420091850591,
+              "coverage": 0.9577950043066322,
+              "n_seen": 1112,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.49537407061388034,
+            "n": 1112,
+            "detail_rms_mm": 0.1334594567050845,
+            "banding": {
+              "coherence": 0.7083448741901578,
+              "orientation_deg": 2.992136929524857,
+              "dominant_wavelength_mm": 15.125,
+              "peak_power_frac": 0.679622515525994,
+              "hp_rms_mm": 0.06206076390381508,
+              "n_grid": 3094
+            },
+            "R_half_hf": {
+              "value": 0.5952755286744877,
+              "coverage": 0.9577950043066322,
+              "n_seen": 1112,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06383953786722972
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.3024330639291711,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.17815678280656172,
+            "n": 369,
+            "detail_rms_mm": 0.12471850339802816,
+            "banding": {
+              "coherence": 0.673847525879603,
+              "orientation_deg": 5.169808988764037,
+              "dominant_wavelength_mm": 14.0,
+              "peak_power_frac": 0.6039132768904218,
+              "hp_rms_mm": 0.040584924652375835,
+              "n_grid": 1189
+            },
+            "R_half_hf": {
+              "value": 0.08720719045060839,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06425364698798498
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.5226939329605379,
+              "coverage": 0.7374645222327342,
+              "n_seen": 1559,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.35381560031633963,
+            "n": 1559,
+            "detail_rms_mm": 0.1366734578068075,
+            "banding": {
+              "coherence": 0.08584720040058394,
+              "orientation_deg": -21.84818140523145,
+              "dominant_wavelength_mm": 14.0,
+              "peak_power_frac": 0.2896652333457945,
+              "hp_rms_mm": 0.10559240018072459,
+              "n_grid": 1406
+            },
+            "R_half_hf": {
+              "value": 0.2887366142443806,
+              "coverage": 0.7374645222327342,
+              "n_seen": 1559,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05231018918667862
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.2848497513044553,
+              "coverage": 0.6342245989304813,
+              "n_seen": 1186,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.16607859954024284,
+            "n": 1186,
+            "detail_rms_mm": 0.1259195656603262,
+            "banding": {
+              "coherence": 0.28340733758308645,
+              "orientation_deg": -85.79949627519126,
+              "dominant_wavelength_mm": 14.181179754646427,
+              "peak_power_frac": 0.3179096070566114,
+              "hp_rms_mm": 0.05490769881915361,
+              "n_grid": 1040
+            },
+            "R_half_hf": {
+              "value": 0.28146883457144295,
+              "coverage": 0.6342245989304813,
+              "n_seen": 1186,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.056334161024625275
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.25161651976761223,
+              "coverage": 0.9495614035087719,
+              "n_seen": 433,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.1439138053021231,
+            "n": 433,
+            "detail_rms_mm": 0.1701283371426189,
+            "banding": {
+              "coherence": 0.4695537864147306,
+              "orientation_deg": 4.379463912787238,
+              "dominant_wavelength_mm": 21.333333333333332,
+              "peak_power_frac": 0.16067043082952556,
+              "hp_rms_mm": 0.023830990078958777,
+              "n_grid": 4545
+            },
+            "R_half_hf": {
+              "value": 0.41638676172567174,
+              "coverage": 0.9495614035087719,
+              "n_seen": 433,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0797278398225842
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.33114600927878346,
+              "coverage": 0.8495821727019499,
+              "n_seen": 305,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.19842719082672683,
+            "n": 305,
+            "detail_rms_mm": 0.16686368153833236,
+            "banding": {
+              "coherence": 0.3034320878491424,
+              "orientation_deg": -7.570494832389104,
+              "dominant_wavelength_mm": 15.399999999999999,
+              "peak_power_frac": 0.5130604396664856,
+              "hp_rms_mm": 0.053558836102325036,
+              "n_grid": 809
+            },
+            "R_half_hf": {
+              "value": 0.6780152566119148,
+              "coverage": 0.8495821727019499,
+              "n_seen": 305,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.061007968078010545
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.4812254700464355,
+              "coverage": 0.1174468085106383,
+              "n_seen": 138,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.31685115898088484,
+            "n": 138,
+            "detail_rms_mm": 0.07565288956803351,
+            "banding": {
+              "coherence": 0.43534854270496265,
+              "orientation_deg": -84.29151036452333,
+              "dominant_wavelength_mm": 20.0,
+              "peak_power_frac": 0.7564854074568227,
+              "hp_rms_mm": 0.018755530742695353,
+              "n_grid": 1932
+            },
+            "R_half_hf": {
+              "value": 0.7018236583262564,
+              "coverage": 0.1174468085106383,
+              "n_seen": 138,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.03964803562588404
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.4019339273565336,
+              "coverage": 0.9603789836347976,
+              "n_seen": 1115,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.2515127091658158,
+            "n": 1115,
+            "detail_rms_mm": 0.12304890506652431,
+            "banding": {
+              "coherence": 0.5408609386923792,
+              "orientation_deg": -1.727670572450174,
+              "dominant_wavelength_mm": 13.555555555555555,
+              "peak_power_frac": 0.40937161047619686,
+              "hp_rms_mm": 0.05657102009020707,
+              "n_grid": 3093
+            },
+            "R_half_hf": {
+              "value": 0.4374724097739047,
+              "coverage": 0.9603789836347976,
+              "n_seen": 1115,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06136252940100524
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.7012868351111113,
+              "coverage": 0.8413793103448276,
+              "n_seen": 366,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.5399859292033202,
+            "n": 366,
+            "detail_rms_mm": 0.1155351497715541,
+            "banding": {
+              "coherence": 0.6718517118822758,
+              "orientation_deg": 9.253609010854404,
+              "dominant_wavelength_mm": 14.0,
+              "peak_power_frac": 0.5770224449544924,
+              "hp_rms_mm": 0.04755964806146343,
+              "n_grid": 1172
+            },
+            "R_half_hf": {
+              "value": 0.6368926058544777,
+              "coverage": 0.8413793103448276,
+              "n_seen": 366,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06119679464595777
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.612775171226177,
+              "coverage": 0.7866603595080416,
+              "n_seen": 1663,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.44172736712607213,
+            "n": 1663,
+            "detail_rms_mm": 0.22215825170840187,
+            "banding": {
+              "coherence": 0.14662053012425622,
+              "orientation_deg": 84.51289179702803,
+              "dominant_wavelength_mm": 13.666618842575339,
+              "peak_power_frac": 0.4682433608672012,
+              "hp_rms_mm": 0.10822616074575801,
+              "n_grid": 1406
+            },
+            "R_half_hf": {
+              "value": 0.4247864905916846,
+              "coverage": 0.7866603595080416,
+              "n_seen": 1663,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07263091133001168
+          },
+          "lips": {
+            "R_half": {
+              "value": -0.146505837910995,
+              "coverage": 0.6101604278074866,
+              "n_seen": 1141,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": -0.06825317468205734,
+            "n": 1141,
+            "detail_rms_mm": 0.12734782615371015,
+            "banding": {
+              "coherence": 0.24426582010804482,
+              "orientation_deg": 67.54798547051654,
+              "dominant_wavelength_mm": 9.298163638220736,
+              "peak_power_frac": 0.3375494493536748,
+              "hp_rms_mm": 0.057302836358382174,
+              "n_grid": 1046
+            },
+            "R_half_hf": {
+              "value": 0.09186322755248502,
+              "coverage": 0.6101604278074866,
+              "n_seen": 1141,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05709556699860536
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.41082576165715406,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.25851524127747855,
+            "n": 437,
+            "detail_rms_mm": 0.1286113350149834,
+            "banding": {
+              "coherence": 0.42471305395672193,
+              "orientation_deg": 15.55199537703154,
+              "dominant_wavelength_mm": 20.666666666666668,
+              "peak_power_frac": 0.5763456634692096,
+              "hp_rms_mm": 0.026496038279907555,
+              "n_grid": 4544
+            },
+            "R_half_hf": {
+              "value": 0.4971612773008113,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06369776830363331
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.4055124989452483,
+              "coverage": 0.8579387186629527,
+              "n_seen": 308,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.2543215288153731,
+            "n": 308,
+            "detail_rms_mm": 0.11450924901840362,
+            "banding": {
+              "coherence": 0.05786889559272622,
+              "orientation_deg": 24.918829874573795,
+              "dominant_wavelength_mm": 15.399999999999999,
+              "peak_power_frac": 0.4017722031555762,
+              "hp_rms_mm": 0.03738120199915927,
+              "n_grid": 808
+            },
+            "R_half_hf": {
+              "value": 0.5575308294633475,
+              "coverage": 0.8579387186629527,
+              "n_seen": 308,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05210921470081939
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.738293953489354,
+              "coverage": 0.1251063829787234,
+              "n_seen": 147,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.5851552788632248,
+            "n": 147,
+            "detail_rms_mm": 0.0536855463222011,
+            "banding": {
+              "coherence": 0.6094963528076458,
+              "orientation_deg": -78.99194786795873,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.4883103684799257,
+              "hp_rms_mm": 0.01761598682518573,
+              "n_grid": 1911
+            },
+            "R_half_hf": {
+              "value": 0.788000551490285,
+              "coverage": 0.1251063829787234,
+              "n_seen": 147,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.027526405824363543
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.5362038594695557,
+              "coverage": 0.9758828596037898,
+              "n_seen": 1133,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.3663104749512787,
+            "n": 1133,
+            "detail_rms_mm": 0.13655988493380555,
+            "banding": {
+              "coherence": 0.5954523156490857,
+              "orientation_deg": -4.001014807628188,
+              "dominant_wavelength_mm": 15.25,
+              "peak_power_frac": 0.5197840900380727,
+              "hp_rms_mm": 0.05759439831332766,
+              "n_grid": 3106
+            },
+            "R_half_hf": {
+              "value": 0.4615207893277212,
+              "coverage": 0.9758828596037898,
+              "n_seen": 1133,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06213970827758172
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8177482243550976,
+              "coverage": 0.8459770114942529,
+              "n_seen": 368,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.6916870341844291,
+            "n": 368,
+            "detail_rms_mm": 0.12203990068472974,
+            "banding": {
+              "coherence": 0.6924281308116439,
+              "orientation_deg": -3.0137423689970184,
+              "dominant_wavelength_mm": 14.0,
+              "peak_power_frac": 0.4423429835844965,
+              "hp_rms_mm": 0.04813596046767502,
+              "n_grid": 1181
+            },
+            "R_half_hf": {
+              "value": 0.7635550050632192,
+              "coverage": 0.8459770114942529,
+              "n_seen": 368,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06082492446647504
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.5069641495627935,
+              "coverage": 0.783349101229896,
+              "n_seen": 1656,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.33955256293031333,
+            "n": 1656,
+            "detail_rms_mm": 0.20332553851161944,
+            "banding": {
+              "coherence": 0.22939377697409866,
+              "orientation_deg": 38.71742742825766,
+              "dominant_wavelength_mm": 13.666666666666664,
+              "peak_power_frac": 0.2539958734604753,
+              "hp_rms_mm": 0.10583876232867621,
+              "n_grid": 1383
+            },
+            "R_half_hf": {
+              "value": 0.4299322753956234,
+              "coverage": 0.783349101229896,
+              "n_seen": 1656,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.070906391491008
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.08196271748320827,
+              "coverage": 0.6165775401069519,
+              "n_seen": 1153,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.042732598698842404,
+            "n": 1153,
+            "detail_rms_mm": 0.13468812678195033,
+            "banding": {
+              "coherence": 0.3181141491278429,
+              "orientation_deg": -54.06071561919563,
+              "dominant_wavelength_mm": 17.0,
+              "peak_power_frac": 0.218741974753213,
+              "hp_rms_mm": 0.059805152363009345,
+              "n_grid": 1038
+            },
+            "R_half_hf": {
+              "value": 0.14032558764170758,
+              "coverage": 0.6165775401069519,
+              "n_seen": 1153,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06072463435095851
+          }
+        }
+      ],
+      "banding v32": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.6057072136564028,
+              "coverage": 0.9714912280701754,
+              "n_seen": 443,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.434418953887593,
+            "n": 443,
+            "detail_rms_mm": 0.14521831308507832,
+            "banding": {
+              "coherence": 0.11893741829556688,
+              "orientation_deg": -84.88119229513109,
+              "dominant_wavelength_mm": 16.0,
+              "peak_power_frac": 0.5817141071030335,
+              "hp_rms_mm": 0.02068925136642654,
+              "n_grid": 4552
+            },
+            "R_half_hf": {
+              "value": 0.12425043845113751,
+              "coverage": 0.9714912280701754,
+              "n_seen": 443,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06109289390926499
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.5485673038975849,
+              "coverage": 0.9052924791086351,
+              "n_seen": 325,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.3779488400465778,
+            "n": 325,
+            "detail_rms_mm": 0.1903724665721167,
+            "banding": {
+              "coherence": 0.2794222846711956,
+              "orientation_deg": -79.24186337155463,
+              "dominant_wavelength_mm": 17.128909255208065,
+              "peak_power_frac": 0.5474368350498173,
+              "hp_rms_mm": 0.05961502448699103,
+              "n_grid": 822
+            },
+            "R_half_hf": {
+              "value": 0.3612215381772242,
+              "coverage": 0.9052924791086351,
+              "n_seen": 325,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07221098528769118
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.5962241441959283,
+              "coverage": 0.12340425531914893,
+              "n_seen": 145,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.42472887799770265,
+            "n": 145,
+            "detail_rms_mm": 0.09850686866304026,
+            "banding": {
+              "coherence": 0.5802628303979038,
+              "orientation_deg": -82.68573508819473,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.8941549652678077,
+              "hp_rms_mm": 0.016879215206305233,
+              "n_grid": 1909
+            },
+            "R_half_hf": {
+              "value": -0.0321730987265323,
+              "coverage": 0.12340425531914893,
+              "n_seen": 145,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.030205418761956506
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.6598392878520929,
+              "coverage": 0.9595176571920758,
+              "n_seen": 1114,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.49235832827434023,
+            "n": 1114,
+            "detail_rms_mm": 0.12982912524678322,
+            "banding": {
+              "coherence": 0.23039920304538247,
+              "orientation_deg": 7.148717673299285,
+              "dominant_wavelength_mm": 24.2,
+              "peak_power_frac": 0.453757006134535,
+              "hp_rms_mm": 0.05039505014766109,
+              "n_grid": 3089
+            },
+            "R_half_hf": {
+              "value": 0.1678498871135274,
+              "coverage": 0.9595176571920758,
+              "n_seen": 1114,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.050123755675750316
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.6642275878605772,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.4972610467352934,
+            "n": 369,
+            "detail_rms_mm": 0.17761861975072873,
+            "banding": {
+              "coherence": 0.45106645041067656,
+              "orientation_deg": 17.262191513624604,
+              "dominant_wavelength_mm": 22.745064540564552,
+              "peak_power_frac": 0.44790698282681773,
+              "hp_rms_mm": 0.04505964037047484,
+              "n_grid": 1190
+            },
+            "R_half_hf": {
+              "value": 0.30905565193493073,
+              "coverage": 0.8482758620689655,
+              "n_seen": 369,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06436066781950175
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.5474240567689002,
+              "coverage": 0.7464522232734153,
+              "n_seen": 1578,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.3768643280372756,
+            "n": 1578,
+            "detail_rms_mm": 0.1659572384161548,
+            "banding": {
+              "coherence": 0.2285402640407127,
+              "orientation_deg": -11.026517323491612,
+              "dominant_wavelength_mm": 21.0,
+              "peak_power_frac": 0.3037779944748997,
+              "hp_rms_mm": 0.09992745226207055,
+              "n_grid": 1419
+            },
+            "R_half_hf": {
+              "value": 0.1796425868575396,
+              "coverage": 0.7464522232734153,
+              "n_seen": 1578,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05149933291230583
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.2508875069846683,
+              "coverage": 0.6294117647058823,
+              "n_seen": 1177,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.14343703334492686,
+            "n": 1177,
+            "detail_rms_mm": 0.13798041240050266,
+            "banding": {
+              "coherence": 0.46532274289116177,
+              "orientation_deg": 83.18333120998683,
+              "dominant_wavelength_mm": 14.181179754646427,
+              "peak_power_frac": 0.44914367799245325,
+              "hp_rms_mm": 0.04943518022135496,
+              "n_grid": 1032
+            },
+            "R_half_hf": {
+              "value": 0.0712998992436392,
+              "coverage": 0.6294117647058823,
+              "n_seen": 1177,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.053459862957326
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.5421656368612785,
+              "coverage": 0.9451754385964912,
+              "n_seen": 431,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.3718979676772019,
+            "n": 431,
+            "detail_rms_mm": 0.16496702041249323,
+            "banding": {
+              "coherence": 0.502964966501913,
+              "orientation_deg": -2.9463541627360783,
+              "dominant_wavelength_mm": 7.975978176042443,
+              "peak_power_frac": 0.23944475286572942,
+              "hp_rms_mm": 0.027068038562995795,
+              "n_grid": 4544
+            },
+            "R_half_hf": {
+              "value": 0.4281993902902451,
+              "coverage": 0.9451754385964912,
+              "n_seen": 431,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0647716802008197
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.5168369222433821,
+              "coverage": 0.8662952646239555,
+              "n_seen": 311,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.3484693827634464,
+            "n": 311,
+            "detail_rms_mm": 0.1894236329512091,
+            "banding": {
+              "coherence": 0.14440028293634338,
+              "orientation_deg": -36.48460668239351,
+              "dominant_wavelength_mm": 17.53017734622145,
+              "peak_power_frac": 0.4150168416269095,
+              "hp_rms_mm": 0.054006099069753184,
+              "n_grid": 808
+            },
+            "R_half_hf": {
+              "value": 0.6886671102678812,
+              "coverage": 0.8662952646239555,
+              "n_seen": 311,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05849284063961032
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.4566879100937261,
+              "coverage": 0.12,
+              "n_seen": 141,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.29591416608513776,
+            "n": 141,
+            "detail_rms_mm": 0.08875269038468803,
+            "banding": {
+              "coherence": 0.40359654157437386,
+              "orientation_deg": -86.82229468199654,
+              "dominant_wavelength_mm": 20.0,
+              "peak_power_frac": 0.6638718626209394,
+              "hp_rms_mm": 0.020753635232973855,
+              "n_grid": 1933
+            },
+            "R_half_hf": {
+              "value": 0.2637847283983522,
+              "coverage": 0.12,
+              "n_seen": 141,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.03560317231979008
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.6169840121837042,
+              "coverage": 0.9595176571920758,
+              "n_seen": 1114,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.44611488053575377,
+            "n": 1114,
+            "detail_rms_mm": 0.13064308240781625,
+            "banding": {
+              "coherence": 0.25112813148129104,
+              "orientation_deg": -5.774130797715758,
+              "dominant_wavelength_mm": 17.285714285714285,
+              "peak_power_frac": 0.3955709759308929,
+              "hp_rms_mm": 0.053899098057291296,
+              "n_grid": 3091
+            },
+            "R_half_hf": {
+              "value": 0.433916584545004,
+              "coverage": 0.9595176571920758,
+              "n_seen": 1114,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05207249762930834
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.5788501415733731,
+              "coverage": 0.8390804597701149,
+              "n_seen": 365,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.4073111207386852,
+            "n": 365,
+            "detail_rms_mm": 0.11621069755975992,
+            "banding": {
+              "coherence": 0.49783676858098924,
+              "orientation_deg": 15.766395911923132,
+              "dominant_wavelength_mm": 22.541563445894305,
+              "peak_power_frac": 0.6121374677478014,
+              "hp_rms_mm": 0.04459743358920207,
+              "n_grid": 1173
+            },
+            "R_half_hf": {
+              "value": 0.4735962678010431,
+              "coverage": 0.8390804597701149,
+              "n_seen": 365,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.053749300137733255
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.6319367677155776,
+              "coverage": 0.7852412488174078,
+              "n_seen": 1660,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.4619207305647382,
+            "n": 1660,
+            "detail_rms_mm": 0.22250874371309087,
+            "banding": {
+              "coherence": 0.0827599024571138,
+              "orientation_deg": 75.06338833022737,
+              "dominant_wavelength_mm": 21.0,
+              "peak_power_frac": 0.3825030108422567,
+              "hp_rms_mm": 0.10336698625938262,
+              "n_grid": 1416
+            },
+            "R_half_hf": {
+              "value": 0.22898323101889012,
+              "coverage": 0.7852412488174078,
+              "n_seen": 1660,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.07092435822719599
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.36886658110020076,
+              "coverage": 0.606951871657754,
+              "n_seen": 1135,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.22614126890306838,
+            "n": 1135,
+            "detail_rms_mm": 0.13567997956973632,
+            "banding": {
+              "coherence": 0.5055982471576187,
+              "orientation_deg": 73.08885076230004,
+              "dominant_wavelength_mm": 13.337727241852043,
+              "peak_power_frac": 0.5256497568710645,
+              "hp_rms_mm": 0.048840186984839454,
+              "n_grid": 1043
+            },
+            "R_half_hf": {
+              "value": 0.20686238846409388,
+              "coverage": 0.606951871657754,
+              "n_seen": 1135,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.054959186855667044
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.5744927910781907,
+              "coverage": 0.956140350877193,
+              "n_seen": 436,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.40300939025956367,
+            "n": 436,
+            "detail_rms_mm": 0.11833240214614585,
+            "banding": {
+              "coherence": 0.21539189176828097,
+              "orientation_deg": 24.415205156420964,
+              "dominant_wavelength_mm": 12.4,
+              "peak_power_frac": 0.5715896909939652,
+              "hp_rms_mm": 0.025074632917566203,
+              "n_grid": 4513
+            },
+            "R_half_hf": {
+              "value": 0.08628274437994062,
+              "coverage": 0.956140350877193,
+              "n_seen": 436,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.049787808408307696
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.7649468024398367,
+              "coverage": 0.8551532033426184,
+              "n_seen": 307,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.6193634443852154,
+            "n": 307,
+            "detail_rms_mm": 0.1080110029585077,
+            "banding": {
+              "coherence": 0.3035708377356687,
+              "orientation_deg": -18.968477180220795,
+              "dominant_wavelength_mm": 19.744927206854364,
+              "peak_power_frac": 0.4338692762052692,
+              "hp_rms_mm": 0.05059689588181301,
+              "n_grid": 816
+            },
+            "R_half_hf": {
+              "value": 0.5699342337092581,
+              "coverage": 0.8551532033426184,
+              "n_seen": 307,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0467982700259196
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.4030179780848406,
+              "coverage": 0.12680851063829787,
+              "n_seen": 149,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.2523622511426438,
+            "n": 149,
+            "detail_rms_mm": 0.06583224320744933,
+            "banding": {
+              "coherence": 0.7289150021427886,
+              "orientation_deg": -82.85158547899064,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.45120119336888664,
+              "hp_rms_mm": 0.016603861638560098,
+              "n_grid": 1907
+            },
+            "R_half_hf": {
+              "value": 0.3755515371499498,
+              "coverage": 0.12680851063829787,
+              "n_seen": 149,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.02814242286954698
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.7465195622272761,
+              "coverage": 0.9750215331610681,
+              "n_seen": 1132,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.5955574093790781,
+            "n": 1132,
+            "detail_rms_mm": 0.1601325143993682,
+            "banding": {
+              "coherence": 0.3181380279465237,
+              "orientation_deg": 4.790936869998034,
+              "dominant_wavelength_mm": 24.2,
+              "peak_power_frac": 0.3872623034460521,
+              "hp_rms_mm": 0.059075598910350885,
+              "n_grid": 3086
+            },
+            "R_half_hf": {
+              "value": 0.4409210163934753,
+              "coverage": 0.9750215331610681,
+              "n_seen": 1132,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06021536001898018
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8039544124085317,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.6721770647785186,
+            "n": 370,
+            "detail_rms_mm": 0.14189795974205296,
+            "banding": {
+              "coherence": 0.5408014354577158,
+              "orientation_deg": -14.530832725984405,
+              "dominant_wavelength_mm": 22.745064540564552,
+              "peak_power_frac": 0.29880597888463895,
+              "hp_rms_mm": 0.04906330116191174,
+              "n_grid": 1185
+            },
+            "R_half_hf": {
+              "value": 0.6381296544544823,
+              "coverage": 0.8505747126436781,
+              "n_seen": 370,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05368267654844452
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.2943360514357827,
+              "coverage": 0.783349101229896,
+              "n_seen": 1656,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.17256391663993775,
+            "n": 1656,
+            "detail_rms_mm": 0.16959907827214457,
+            "banding": {
+              "coherence": 0.37776514424203333,
+              "orientation_deg": 20.534784605752886,
+              "dominant_wavelength_mm": 12.06861119378651,
+              "peak_power_frac": 0.2500469985671089,
+              "hp_rms_mm": 0.098761310693935,
+              "n_grid": 1406
+            },
+            "R_half_hf": {
+              "value": 0.006847995595332144,
+              "coverage": 0.783349101229896,
+              "n_seen": 1656,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.057600294879816966
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.3375106731314236,
+              "coverage": 0.5973262032085561,
+              "n_seen": 1117,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "r": 0.2030152420690425,
+            "n": 1117,
+            "detail_rms_mm": 0.14177399296063165,
+            "banding": {
+              "coherence": 0.3594626578028394,
+              "orientation_deg": 84.55424957588087,
+              "dominant_wavelength_mm": 13.72376702359398,
+              "peak_power_frac": 0.30284831065469275,
+              "hp_rms_mm": 0.051874976942535685,
+              "n_grid": 1046
+            },
+            "R_half_hf": {
+              "value": 0.12839071781256534,
+              "coverage": 0.5973262032085561,
+              "n_seen": 1117,
+              "n_total": 1870,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.05781567617668031
+          }
+        }
+      ],
+      "banding h16": [
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.41779749828875945,
+              "coverage": 0.9649122807017544,
+              "n_seen": 440,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.26406069882767097,
+            "n": 440,
+            "detail_rms_mm": 0.1320708280814881,
+            "banding": {
+              "coherence": 0.5809475122243397,
+              "orientation_deg": 86.15014394820123,
+              "dominant_wavelength_mm": 16.0,
+              "peak_power_frac": 0.8689347103292145,
+              "hp_rms_mm": 0.042659269477607335,
+              "n_grid": 4553
+            },
+            "R_half_hf": {
+              "value": 0.47352658943203896,
+              "coverage": 0.9649122807017544,
+              "n_seen": 440,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06531193788247279
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.6644369749097041,
+              "coverage": 0.8774373259052924,
+              "n_seen": 315,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.4974957844949191,
+            "n": 315,
+            "detail_rms_mm": 0.17718699579659836,
+            "banding": {
+              "coherence": 0.7892474525246262,
+              "orientation_deg": -88.86072565584398,
+              "dominant_wavelength_mm": 19.744927206854364,
+              "peak_power_frac": 0.29047491751950427,
+              "hp_rms_mm": 0.040951276190985736,
+              "n_grid": 816
+            },
+            "R_half_hf": {
+              "value": 0.4765573500565517,
+              "coverage": 0.8774373259052924,
+              "n_seen": 315,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.058700208783151124
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.4723371445023618,
+              "coverage": 0.12340425531914893,
+              "n_seen": 145,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.30918938874670576,
+            "n": 145,
+            "detail_rms_mm": 0.08575630370574681,
+            "banding": {
+              "coherence": 0.8268073238021391,
+              "orientation_deg": -86.26245467700228,
+              "dominant_wavelength_mm": 13.0,
+              "peak_power_frac": 0.5350517537801641,
+              "hp_rms_mm": 0.017720893182681465,
+              "n_grid": 1906
+            },
+            "R_half_hf": {
+              "value": 0.48832035789508077,
+              "coverage": 0.12340425531914893,
+              "n_seen": 145,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.03672672162209283
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.4392615952843277,
+              "coverage": 0.958656330749354,
+              "n_seen": 1113,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.28144472767321327,
+            "n": 1113,
+            "detail_rms_mm": 0.10879091267060692,
+            "banding": {
+              "coherence": 0.34618280481510044,
+              "orientation_deg": -89.8415464800726,
+              "dominant_wavelength_mm": 13.666666666666664,
+              "peak_power_frac": 0.21885672829265881,
+              "hp_rms_mm": 0.046479580423905056,
+              "n_grid": 3091
+            },
+            "R_half_hf": {
+              "value": 0.39493975825024,
+              "coverage": 0.958656330749354,
+              "n_seen": 1113,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04970953432753027
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.03502860995620503,
+              "coverage": 0.8436781609195402,
+              "n_seen": 367,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.017826524158921372,
+            "n": 367,
+            "detail_rms_mm": 0.11218340635791561,
+            "banding": {
+              "coherence": 0.40433128508903193,
+              "orientation_deg": 47.99589500173933,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.5031909309355066,
+              "hp_rms_mm": 0.03221221143221814,
+              "n_grid": 1194
+            },
+            "R_half_hf": {
+              "value": -0.08429869306625709,
+              "coverage": 0.8436781609195402,
+              "n_seen": 367,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05190396697511888
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.47417399368784674,
+              "coverage": 0.7360454115421002,
+              "n_seen": 1556,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.3107654422760181,
+            "n": 1556,
+            "detail_rms_mm": 0.16130946709597938,
+            "banding": {
+              "coherence": 0.3638999755909685,
+              "orientation_deg": -6.475296578278998,
+              "dominant_wavelength_mm": 12.600000000000001,
+              "peak_power_frac": 0.43894043799788685,
+              "hp_rms_mm": 0.10888949946554759,
+              "n_grid": 1410
+            },
+            "R_half_hf": {
+              "value": 0.2749967230008494,
+              "coverage": 0.7360454115421002,
+              "n_seen": 1556,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.056852823630493515
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.22591396182971568,
+              "coverage": 0.6251336898395722,
+              "n_seen": 1169,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.12734104038308852,
+            "n": 1169,
+            "detail_rms_mm": 0.11162824922197799,
+            "banding": {
+              "coherence": 0.4772568182829502,
+              "orientation_deg": 89.0446542644681,
+              "dominant_wavelength_mm": 14.5,
+              "peak_power_frac": 0.33173659204654,
+              "hp_rms_mm": 0.04408525529079106,
+              "n_grid": 1044
+            },
+            "R_half_hf": {
+              "value": 0.3380753352748609,
+              "coverage": 0.6251336898395722,
+              "n_seen": 1169,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.050438839468574186
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.44555157632015074,
+              "coverage": 0.9364035087719298,
+              "n_seen": 427,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.2866300158517936,
+            "n": 427,
+            "detail_rms_mm": 0.13919453139605537,
+            "banding": {
+              "coherence": 0.2141713360955597,
+              "orientation_deg": 87.25834417438712,
+              "dominant_wavelength_mm": 16.25,
+              "peak_power_frac": 0.673413860575696,
+              "hp_rms_mm": 0.04166284167045402,
+              "n_grid": 4541
+            },
+            "R_half_hf": {
+              "value": 0.5898792567925487,
+              "coverage": 0.9364035087719298,
+              "n_seen": 427,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06931394491147047
+          },
+          "forehead": {
+            "R_half": {
+              "value": -0.41580837495528294,
+              "coverage": 0.841225626740947,
+              "n_seen": 302,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": -0.1721197671412906,
+            "n": 302,
+            "detail_rms_mm": 0.12907062685414303,
+            "banding": {
+              "coherence": 0.22947191682181348,
+              "orientation_deg": -62.003594540189944,
+              "dominant_wavelength_mm": 17.53017734622145,
+              "peak_power_frac": 0.3431474447016758,
+              "hp_rms_mm": 0.04347011708951282,
+              "n_grid": 803
+            },
+            "R_half_hf": {
+              "value": 0.3045653143632028,
+              "coverage": 0.841225626740947,
+              "n_seen": 302,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.04932779643307272
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.5016996692712478,
+              "coverage": 0.1123404255319149,
+              "n_seen": 132,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.3348458643316377,
+            "n": 132,
+            "detail_rms_mm": 0.070953199846227,
+            "banding": {
+              "coherence": 0.7724348464635831,
+              "orientation_deg": 88.69460621675607,
+              "dominant_wavelength_mm": 20.0,
+              "peak_power_frac": 0.7582226526122221,
+              "hp_rms_mm": 0.02746845124978144,
+              "n_grid": 1929
+            },
+            "R_half_hf": {
+              "value": 0.5583026015804655,
+              "coverage": 0.1123404255319149,
+              "n_seen": 132,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.038924084014764854
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.33410652139979263,
+              "coverage": 0.9603789836347976,
+              "n_seen": 1115,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.20055695378586316,
+            "n": 1115,
+            "detail_rms_mm": 0.11582328629301085,
+            "banding": {
+              "coherence": 0.31271656167866385,
+              "orientation_deg": -78.45944340685362,
+              "dominant_wavelength_mm": 17.285714285714285,
+              "peak_power_frac": 0.32748958424904673,
+              "hp_rms_mm": 0.05009359866292799,
+              "n_grid": 3085
+            },
+            "R_half_hf": {
+              "value": 0.43227346265342725,
+              "coverage": 0.9603789836347976,
+              "n_seen": 1115,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05743415967482426
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.5798462308512295,
+              "coverage": 0.8160919540229885,
+              "n_seen": 355,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.4082982022424128,
+            "n": 355,
+            "detail_rms_mm": 0.10780183795000901,
+            "banding": {
+              "coherence": 0.43686541473642265,
+              "orientation_deg": 60.22038474099173,
+              "dominant_wavelength_mm": 19.0,
+              "peak_power_frac": 0.551644983133933,
+              "hp_rms_mm": 0.03683304696153038,
+              "n_grid": 1153
+            },
+            "R_half_hf": {
+              "value": 0.6275678555740871,
+              "coverage": 0.8160919540229885,
+              "n_seen": 355,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0627494461110843
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.315505757777378,
+              "coverage": 0.7800378429517503,
+              "n_seen": 1649,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.18729999181302093,
+            "n": 1649,
+            "detail_rms_mm": 0.17015170688639855,
+            "banding": {
+              "coherence": 0.21745583085556183,
+              "orientation_deg": 7.097093383112175,
+              "dominant_wavelength_mm": 15.75,
+              "peak_power_frac": 0.5080724332800336,
+              "hp_rms_mm": 0.1045454840302193,
+              "n_grid": 1408
+            },
+            "R_half_hf": {
+              "value": 0.24793214383649922,
+              "coverage": 0.7800378429517503,
+              "n_seen": 1649,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0678852389923909
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.12948728342291618,
+              "coverage": 0.6090909090909091,
+              "n_seen": 1139,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.06922555632760918,
+            "n": 1139,
+            "detail_rms_mm": 0.12800251836422014,
+            "banding": {
+              "coherence": 0.5286745915320726,
+              "orientation_deg": 84.13988945798032,
+              "dominant_wavelength_mm": 14.5,
+              "peak_power_frac": 0.38577926637638854,
+              "hp_rms_mm": 0.05102426905541856,
+              "n_grid": 1049
+            },
+            "R_half_hf": {
+              "value": 0.25379656590795274,
+              "coverage": 0.6090909090909091,
+              "n_seen": 1139,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05406983667128781
+          }
+        },
+        {
+          "cheeks": {
+            "R_half": {
+              "value": 0.24920140273252112,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "r": 0.1423358478362142,
+            "n": 437,
+            "detail_rms_mm": 0.10855291201787204,
+            "banding": {
+              "coherence": 0.38072853889317704,
+              "orientation_deg": 81.436678544826,
+              "dominant_wavelength_mm": 15.5,
+              "peak_power_frac": 0.8034803029619212,
+              "hp_rms_mm": 0.04111673738323551,
+              "n_grid": 4534
+            },
+            "R_half_hf": {
+              "value": 0.4217418141231271,
+              "coverage": 0.9583333333333334,
+              "n_seen": 437,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.0555155638715625
+          },
+          "forehead": {
+            "R_half": {
+              "value": 0.27167097508280774,
+              "coverage": 0.83008356545961,
+              "n_seen": 298,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "r": 0.1571870698033461,
+            "n": 298,
+            "detail_rms_mm": 0.13766729234149275,
+            "banding": {
+              "coherence": 0.5873752453039747,
+              "orientation_deg": -86.97452117232675,
+              "dominant_wavelength_mm": 19.744927206854364,
+              "peak_power_frac": 0.43439475723191806,
+              "hp_rms_mm": 0.04060947489731892,
+              "n_grid": 811
+            },
+            "R_half_hf": {
+              "value": 0.4153957711785963,
+              "coverage": 0.83008356545961,
+              "n_seen": 298,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05442456643388351
+          },
+          "jaw": {
+            "R_half": {
+              "value": 0.49728277892355005,
+              "coverage": 0.1302127659574468,
+              "n_seen": 153,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "r": 0.33092239308159965,
+            "n": 153,
+            "detail_rms_mm": 0.07034692918950425,
+            "banding": {
+              "coherence": 0.8604707508990664,
+              "orientation_deg": -87.82668180154135,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.8139225391710785,
+              "hp_rms_mm": 0.03329458082515299,
+              "n_grid": 1901
+            },
+            "R_half_hf": {
+              "value": 0.5942934544505607,
+              "coverage": 0.1302127659574468,
+              "n_seen": 153,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "detail_hf_rms_mm": 0.0371703999272304
+          },
+          "brow": {
+            "R_half": {
+              "value": 0.5121427166027718,
+              "coverage": 0.9776055124892334,
+              "n_seen": 1135,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "r": 0.3442149474399824,
+            "n": 1135,
+            "detail_rms_mm": 0.1316524710158618,
+            "banding": {
+              "coherence": 0.1417010941606435,
+              "orientation_deg": -85.25982989931482,
+              "dominant_wavelength_mm": 15.927990014126529,
+              "peak_power_frac": 0.2787322401864747,
+              "hp_rms_mm": 0.04846585828048906,
+              "n_grid": 3096
+            },
+            "R_half_hf": {
+              "value": 0.5032145378850482,
+              "coverage": 0.9776055124892334,
+              "n_seen": 1135,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.059806632822273186
+          },
+          "chin": {
+            "R_half": {
+              "value": 0.8239150269620487,
+              "coverage": 0.8413793103448276,
+              "n_seen": 366,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "r": 0.7005573966596899,
+            "n": 366,
+            "detail_rms_mm": 0.09498414804805827,
+            "banding": {
+              "coherence": 0.13637460419541617,
+              "orientation_deg": -11.251341930507298,
+              "dominant_wavelength_mm": 19.5,
+              "peak_power_frac": 0.42398335005598486,
+              "hp_rms_mm": 0.032871146632146075,
+              "n_grid": 1177
+            },
+            "R_half_hf": {
+              "value": 0.6865739471348443,
+              "coverage": 0.8413793103448276,
+              "n_seen": 366,
+              "n_total": 435,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.040601498793191124
+          },
+          "nose": {
+            "R_half": {
+              "value": 0.4408501745037082,
+              "coverage": 0.7771996215704825,
+              "n_seen": 1643,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "r": 0.2827503600325142,
+            "n": 1643,
+            "detail_rms_mm": 0.16038949783643833,
+            "banding": {
+              "coherence": 0.44320216243162613,
+              "orientation_deg": 21.412574441665168,
+              "dominant_wavelength_mm": 12.600000000000001,
+              "peak_power_frac": 0.47020457190103443,
+              "hp_rms_mm": 0.10598861430159395,
+              "n_grid": 1387
+            },
+            "R_half_hf": {
+              "value": 0.38656593518950744,
+              "coverage": 0.7771996215704825,
+              "n_seen": 1643,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.05253807131717412
+          },
+          "lips": {
+            "R_half": {
+              "value": 0.14323034376945015,
+              "coverage": 0.6042780748663101,
+              "n_seen": 1130,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "r": 0.07713953278417086,
+            "n": 1130,
+            "detail_rms_mm": 0.1319085557315663,
+            "banding": {
+              "coherence": 0.5044164337247518,
+              "orientation_deg": -77.59072992146653,
+              "dominant_wavelength_mm": 14.5,
+              "peak_power_frac": 0.24387862155254741,
+              "hp_rms_mm": 0.056240696512889946,
+              "n_grid": 1044
+            },
+            "R_half_hf": {
+              "value": 0.21203417076011527,
+              "coverage": 0.6042780748663101,
+              "n_seen": 1130,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "detail_hf_rms_mm": 0.06074472291259152
+          }
+        }
+      ]
+    },
+    "summary": {
+      "cheeks": {
+        "positive": {
+          "R_min": 0.7872929248820517,
+          "R_max": 0.8935234187291821
+        },
+        "negative": {
+          "R_min": -0.4484852968302763,
+          "R_max": -0.007972299626816124
+        },
+        "banding": {
+          "R_min": -0.1728434469154145,
+          "R_max": 0.6057072136564028
+        }
+      },
+      "forehead": {
+        "positive": {
+          "R_min": 0.8897433823928037,
+          "R_max": 0.9390413099717756
+        },
+        "negative": {
+          "R_min": -0.25575113486057416,
+          "R_max": 0.10567115917601111
+        },
+        "banding": {
+          "R_min": -0.5684432338237784,
+          "R_max": 0.7649468024398367
+        }
+      },
+      "jaw": {
+        "positive": {
+          "R_min": 0.8513381867239314,
+          "R_max": 0.928397344627098
+        },
+        "negative": {
+          "R_min": -0.3340537908669935,
+          "R_max": 0.3209628423368592
+        },
+        "banding": {
+          "R_min": -0.19947602154014393,
+          "R_max": 0.738293953489354
+        }
+      },
+      "brow": {
+        "positive": {
+          "R_min": 0.8673946318622614,
+          "R_max": 0.8875942375029846
+        },
+        "negative": {
+          "R_min": -0.041522949877222326,
+          "R_max": 0.3079760578060295
+        },
+        "banding": {
+          "R_min": -0.10374946242025467,
+          "R_max": 0.7465195622272761
+        }
+      },
+      "chin": {
+        "positive": {
+          "R_min": 0.8769470671366709,
+          "R_max": 0.9673750325527481
+        },
+        "negative": {
+          "R_min": -0.06135822923650074,
+          "R_max": 0.5676264593525113
+        },
+        "banding": {
+          "R_min": -0.033682489107047416,
+          "R_max": 0.8239150269620487
+        }
+      },
+      "nose": {
+        "positive": {
+          "R_min": 0.885526936714231,
+          "R_max": 0.9172420193985763
+        },
+        "negative": {
+          "R_min": 0.10352754829439187,
+          "R_max": 0.32390622113440604
+        },
+        "banding": {
+          "R_min": 0.07980967802934644,
+          "R_max": 0.6319367677155776
+        }
+      },
+      "lips": {
+        "positive": {
+          "R_min": 0.8660721989804214,
+          "R_max": 0.887549830294317
+        },
+        "negative": {
+          "R_min": -0.6016907927384482,
+          "R_max": -0.10713281992280287
+        },
+        "banding": {
+          "R_min": -0.146505837910995,
+          "R_max": 0.36886658110020076
+        }
+      }
+    },
+    "summary_hf": {
+      "cheeks": {
+        "positive": {
+          "R_min": 0.6774556576744686,
+          "R_max": 0.7264211801179474
+        },
+        "negative": {
+          "R_min": -0.48025239389191643,
+          "R_max": 0.028634066468162092
+        },
+        "banding": {
+          "R_min": -0.20631320124794844,
+          "R_max": 0.5898792567925487
+        }
+      },
+      "forehead": {
+        "positive": {
+          "R_min": 0.7030997079210678,
+          "R_max": 0.8204444714465737
+        },
+        "negative": {
+          "R_min": -0.06944586673330891,
+          "R_max": 0.5239937851334436
+        },
+        "banding": {
+          "R_min": -0.07576833760729597,
+          "R_max": 0.6886671102678812
+        }
+      },
+      "jaw": {
+        "positive": {
+          "R_min": 0.8104617594367992,
+          "R_max": 0.9286762373516629
+        },
+        "negative": {
+          "R_min": -0.8537535720216325,
+          "R_max": 0.4409684088534493
+        },
+        "banding": {
+          "R_min": -0.267969450477067,
+          "R_max": 0.788000551490285
+        }
+      },
+      "brow": {
+        "positive": {
+          "R_min": 0.7196406826733535,
+          "R_max": 0.8248808370720337
+        },
+        "negative": {
+          "R_min": -0.08291393687711889,
+          "R_max": 0.23613107060626393
+        },
+        "banding": {
+          "R_min": -0.25625928825547056,
+          "R_max": 0.5952755286744877
+        }
+      },
+      "chin": {
+        "positive": {
+          "R_min": 0.5353430264577409,
+          "R_max": 0.8753808225448275
+        },
+        "negative": {
+          "R_min": -0.5281987004349419,
+          "R_max": 0.4262111610065379
+        },
+        "banding": {
+          "R_min": -0.8835852203058576,
+          "R_max": 0.7635550050632192
+        }
+      },
+      "nose": {
+        "positive": {
+          "R_min": 0.6679180165138698,
+          "R_max": 0.6952504386060441
+        },
+        "negative": {
+          "R_min": 0.09202431025309446,
+          "R_max": 0.12518122770994308
+        },
+        "banding": {
+          "R_min": -0.06543044914507032,
+          "R_max": 0.4299322753956234
+        }
+      },
+      "lips": {
+        "positive": {
+          "R_min": 0.46621956502794915,
+          "R_max": 0.7132376302371588
+        },
+        "negative": {
+          "R_min": -0.32501972952429453,
+          "R_max": -0.012914095901624451
+        },
+        "banding": {
+          "R_min": -0.2066290817514435,
+          "R_max": 0.3380753352748609
+        }
+      }
+    },
+    "flag_threshold": {
+      "cheeks": null,
+      "forehead": null,
+      "jaw": null,
+      "brow": null,
+      "chin": null,
+      "nose": null,
+      "lips": null
+    }
+  }
+}

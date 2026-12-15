@@ -1,0 +1,310 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "depth_banding",
+  "script": "tools/depth_banding.py",
+  "run_id": "20261215T021215_9bf1",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T02:12:15",
+  "wall_clock_s": 71.474,
+  "git": {
+    "sha": "8bf42014b47bf3151d5a0770cff42192d80a1cb5",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "hp_sigma_px": 6.0,
+    "wavelength_px_range": [
+      3.0,
+      24.0
+    ],
+    "permutations": 100,
+    "views": {
+      "front": {
+        "mm_per_px": 0.8122748018897288,
+        "regions": {
+          "forehead": {
+            "wavelength_px": 11.39185048294361,
+            "orientation_deg": 20.854458039578347,
+            "prominence": 10.97032605395062,
+            "peak_share": 0.014167021055262487,
+            "n_pixels": 2642,
+            "hp_rms_mm": 1.5539287432513071,
+            "max_wavelength_px": 11.600000000000001,
+            "null_prominence_p99": 16.384124454311426,
+            "above_null": false,
+            "wavelength_mm_at_face": 9.253313094190432
+          },
+          "cheek_a": {
+            "wavelength_px": 17.8798155717012,
+            "orientation_deg": 77.9052429229879,
+            "prominence": 15.070322788064177,
+            "peak_share": 0.04901095950840603,
+            "n_pixels": 1898,
+            "hp_rms_mm": 1.8295312633750993,
+            "max_wavelength_px": 18.0,
+            "null_prominence_p99": 19.502848371958923,
+            "above_null": false,
+            "wavelength_mm_at_face": 14.52332365132848
+          },
+          "cheek_b": {
+            "wavelength_px": 16.9169561716503,
+            "orientation_deg": 7.594643368591445,
+            "prominence": 4.315211663345787,
+            "peak_share": 0.021649052106217006,
+            "n_pixels": 2017,
+            "hp_rms_mm": 1.6338636649288258,
+            "max_wavelength_px": 19.200000000000003,
+            "null_prominence_p99": 17.47704208190644,
+            "above_null": false,
+            "wavelength_mm_at_face": 13.74121722290447
+          },
+          "nose": {
+            "wavelength_px": 14.200325023365865,
+            "orientation_deg": 176.82016988013575,
+            "prominence": 3.2856980332840635,
+            "peak_share": 0.012372275400609456,
+            "n_pixels": 1037,
+            "hp_rms_mm": 1.8689694245426003,
+            "max_wavelength_px": 14.4,
+            "null_prominence_p99": 15.827014588381365,
+            "above_null": false,
+            "wavelength_mm_at_face": 11.534566195124267
+          },
+          "face": {
+            "wavelength_px": 22.62741699796952,
+            "orientation_deg": 135.0,
+            "prominence": 4.607757805687125,
+            "peak_share": 0.02409376623905458,
+            "n_pixels": 25608,
+            "hp_rms_mm": 2.0146400636773882,
+            "max_wavelength_px": 24.0,
+            "null_prominence_p99": 20.874913830304923,
+            "above_null": false,
+            "wavelength_mm_at_face": 18.37968065930197
+          },
+          "wall": {
+            "wavelength_px": 14.658517358435027,
+            "orientation_deg": 156.3706222693432,
+            "prominence": 6.513656397067071,
+            "peak_share": 0.02742113693116971,
+            "n_pixels": 2304,
+            "hp_rms_mm": 359.8814999023751,
+            "max_wavelength_px": 19.200000000000003,
+            "null_prominence_p99": 17.690618763858012,
+            "above_null": false,
+            "wavelength_mm_at_face": 11.906744283319963
+          }
+        },
+        "detection_limit_mm": {
+          "forehead": {
+            "6px columns": 0.5,
+            "6px rows": 0.5,
+            "10px columns": 1.0,
+            "10px rows": 1.0,
+            "14px columns": null,
+            "14px rows": null,
+            "20px columns": null,
+            "20px rows": null
+          },
+          "cheek_a": {
+            "6px columns": null,
+            "6px rows": null,
+            "10px columns": null,
+            "10px rows": null,
+            "14px columns": null,
+            "14px rows": null,
+            "20px columns": null,
+            "20px rows": 0.3
+          },
+          "cheek_b": {
+            "6px columns": 1.0,
+            "6px rows": 1.0,
+            "10px columns": 1.0,
+            "10px rows": 1.0,
+            "14px columns": null,
+            "14px rows": 1.0,
+            "20px columns": null,
+            "20px rows": null
+          },
+          "face": {
+            "6px columns": 0.5,
+            "6px rows": 0.5,
+            "10px columns": 0.5,
+            "10px rows": 0.5,
+            "14px columns": 0.3,
+            "14px rows": 0.5,
+            "20px columns": 1.0,
+            "20px rows": 1.0
+          }
+        }
+      },
+      "left": {
+        "mm_per_px": 0.7948969420839445,
+        "regions": {
+          "forehead": {
+            "wavelength_px": 6.625368849442176,
+            "orientation_deg": 79.56252464888182,
+            "prominence": 14.042976034948866,
+            "peak_share": 0.00994462048891871,
+            "n_pixels": 1325,
+            "hp_rms_mm": 1.9328261435804102,
+            "max_wavelength_px": 8.0,
+            "null_prominence_p99": 14.99991096993038,
+            "above_null": false,
+            "wavelength_mm_at_face": 5.2664854385998074
+          },
+          "cheek_a": {
+            "wavelength_px": 17.2204235263056,
+            "orientation_deg": 19.65382405805331,
+            "prominence": 11.309903501003886,
+            "peak_share": 0.029259116253614416,
+            "n_pixels": 2473,
+            "hp_rms_mm": 1.1825277231158762,
+            "max_wavelength_px": 22.400000000000002,
+            "null_prominence_p99": 16.22838463127906,
+            "above_null": false,
+            "wavelength_mm_at_face": 13.688462002450736
+          },
+          "nose": null,
+          "face": {
+            "wavelength_px": 23.177150986884744,
+            "orientation_deg": 84.8055710922652,
+            "prominence": 8.880724374117625,
+            "peak_share": 0.023008575176680642,
+            "n_pixels": 20079,
+            "hp_rms_mm": 1.6632922179131486,
+            "max_wavelength_px": 24.0,
+            "null_prominence_p99": 19.721778879717025,
+            "above_null": false,
+            "wavelength_mm_at_face": 18.42344644569256
+          },
+          "wall": {
+            "wavelength_px": 17.028866694086126,
+            "orientation_deg": 93.81407483429037,
+            "prominence": 8.236465174691814,
+            "peak_share": 0.02953971781572342,
+            "n_pixels": 2304,
+            "hp_rms_mm": 375.17759010636036,
+            "max_wavelength_px": 19.200000000000003,
+            "null_prominence_p99": 19.770629442376915,
+            "above_null": false,
+            "wavelength_mm_at_face": 13.53619406228419
+          }
+        },
+        "detection_limit_mm": {
+          "forehead": {
+            "6px columns": 0.05,
+            "6px rows": 0.05,
+            "10px columns": 1.0,
+            "10px rows": null,
+            "14px columns": null,
+            "14px rows": null,
+            "20px columns": null,
+            "20px rows": null
+          },
+          "cheek_a": {
+            "6px columns": 1.0,
+            "6px rows": 1.0,
+            "10px columns": 1.0,
+            "10px rows": 1.0,
+            "14px columns": null,
+            "14px rows": 1.0,
+            "20px columns": 1.0,
+            "20px rows": null
+          },
+          "face": {
+            "6px columns": 0.5,
+            "6px rows": 0.5,
+            "10px columns": 0.5,
+            "10px rows": 0.5,
+            "14px columns": 0.3,
+            "14px rows": 0.5,
+            "20px columns": 0.5,
+            "20px rows": 1.0
+          }
+        }
+      },
+      "right": {
+        "mm_per_px": 0.7831248435058324,
+        "regions": {
+          "forehead": {
+            "wavelength_px": 8.765273054693129,
+            "orientation_deg": 38.04704253182609,
+            "prominence": 12.91505991747684,
+            "peak_share": 0.01209503070966558,
+            "n_pixels": 1424,
+            "hp_rms_mm": 1.5782861261545518,
+            "max_wavelength_px": 8.8,
+            "null_prominence_p99": 17.914956188775104,
+            "above_null": false,
+            "wavelength_mm_at_face": 6.864303089242447
+          },
+          "cheek_b": {
+            "wavelength_px": 20.23857702507763,
+            "orientation_deg": 71.56505117707799,
+            "prominence": 3.680821348244703,
+            "peak_share": 0.020208277905742224,
+            "n_pixels": 2576,
+            "hp_rms_mm": 1.200056930132073,
+            "max_wavelength_px": 22.400000000000002,
+            "null_prominence_p99": 17.430156930187884,
+            "above_null": false,
+            "wavelength_mm_at_face": 15.849332465544654
+          },
+          "face": {
+            "wavelength_px": 17.2204235263056,
+            "orientation_deg": 19.65382405805331,
+            "prominence": 7.791014175479349,
+            "peak_share": 0.014150883196270482,
+            "n_pixels": 21882,
+            "hp_rms_mm": 1.5974175383373976,
+            "max_wavelength_px": 24.0,
+            "null_prominence_p99": 19.875605298180684,
+            "above_null": false,
+            "wavelength_mm_at_face": 13.485741479142227
+          }
+        },
+        "detection_limit_mm": {
+          "forehead": {
+            "6px columns": 1.0,
+            "6px rows": 0.5,
+            "10px columns": 0.2,
+            "10px rows": null,
+            "14px columns": null,
+            "14px rows": null,
+            "20px columns": null,
+            "20px rows": null
+          },
+          "cheek_b": {
+            "6px columns": 1.0,
+            "6px rows": 1.0,
+            "10px columns": 1.0,
+            "10px rows": 1.0,
+            "14px columns": null,
+            "14px rows": null,
+            "20px columns": null,
+            "20px rows": null
+          },
+          "face": {
+            "6px columns": 0.3,
+            "6px rows": 0.3,
+            "10px columns": 0.5,
+            "10px rows": 0.3,
+            "14px columns": 0.5,
+            "14px rows": 0.3,
+            "20px columns": 1.0,
+            "20px rows": 1.0
+          }
+        }
+      }
+    }
+  }
+}

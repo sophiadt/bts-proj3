@@ -1,0 +1,300 @@
+{
+  "subject": "s01_20261030T170049Z_guided",
+  "pathway": "regional_gain",
+  "script": "tools/regional_gain.py reliability",
+  "run_id": "20261215T021133_7537",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T02:11:33",
+  "wall_clock_s": 23.336,
+  "git": {
+    "sha": "8bf42014b47bf3151d5a0770cff42192d80a1cb5",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261030T170049Z_guided",
+    "controls_run": "20261215T020320_2c22",
+    "seed": 0,
+    "detail_gain": 0.8,
+    "denoise_k": 16,
+    "denoise_k_half": 8,
+    "caveat": "R bounds random error only: both halves share the session's sensor and pose, so a systematic artefact (banding) raises it. It can lower a gain, never raise or defend one.",
+    "coverage_floor": 0.6,
+    "reliability": {
+      "cheeks": {
+        "R_half": {
+          "value": 0.9498354663673688,
+          "coverage": 0.8464912280701754,
+          "n_seen": 386,
+          "n_total": 456,
+          "status": "ok"
+        },
+        "r": 0.9044634778150302,
+        "n": 386,
+        "detail_rms_mm": 0.44371199728035804,
+        "banding": {
+          "coherence": 0.29369197779010575,
+          "orientation_deg": -84.46865057000696,
+          "dominant_wavelength_mm": 17.210430800308778,
+          "peak_power_frac": 0.7115196904424258,
+          "hp_rms_mm": 0.14543005800928835,
+          "n_grid": 4480
+        },
+        "R_half_hf": {
+          "value": 0.9161842766130887,
+          "coverage": 0.8464912280701754,
+          "n_seen": 386,
+          "n_total": 456,
+          "status": "ok"
+        },
+        "detail_hf_rms_mm": 0.18130404948342357
+      },
+      "forehead": {
+        "R_half": {
+          "value": 0.8247818172708318,
+          "coverage": 0.3732590529247911,
+          "n_seen": 134,
+          "n_total": 359,
+          "status": "insufficient"
+        },
+        "r": 0.7018116545435586,
+        "n": 134,
+        "detail_rms_mm": 0.4017348651122199,
+        "banding": {
+          "coherence": 0.3415134764611947,
+          "orientation_deg": -27.572885755675394,
+          "dominant_wavelength_mm": 15.21880025455748,
+          "peak_power_frac": 0.5285680715721235,
+          "hp_rms_mm": 0.1950997754699747,
+          "n_grid": 235
+        },
+        "R_half_hf": {
+          "value": 0.7236798013133154,
+          "coverage": 0.3732590529247911,
+          "n_seen": 134,
+          "n_total": 359,
+          "status": "insufficient"
+        },
+        "detail_hf_rms_mm": 0.13844314909189095
+      },
+      "jaw": {
+        "R_half": {
+          "value": 0.8759725563777745,
+          "coverage": 0.1276595744680851,
+          "n_seen": 150,
+          "n_total": 1175,
+          "status": "insufficient"
+        },
+        "r": 0.7793159867653375,
+        "n": 150,
+        "detail_rms_mm": 0.35619815640969027,
+        "banding": {
+          "coherence": 0.4960648683562436,
+          "orientation_deg": -88.73825233008142,
+          "dominant_wavelength_mm": 18.983133466110893,
+          "peak_power_frac": 0.7263952895803475,
+          "hp_rms_mm": 0.06592066851438588,
+          "n_grid": 1740
+        },
+        "R_half_hf": {
+          "value": 0.7244472510599205,
+          "coverage": 0.1276595744680851,
+          "n_seen": 150,
+          "n_total": 1175,
+          "status": "insufficient"
+        },
+        "detail_hf_rms_mm": 0.1490908225343692
+      },
+      "brow": {
+        "R_half": {
+          "value": 0.9239912845409779,
+          "coverage": 0.6658053402239449,
+          "n_seen": 773,
+          "n_total": 1161,
+          "status": "ok"
+        },
+        "r": 0.8587210040829512,
+        "n": 773,
+        "detail_rms_mm": 0.4236233140311229,
+        "banding": {
+          "coherence": 0.22492978600492444,
+          "orientation_deg": 61.85530820790401,
+          "dominant_wavelength_mm": 21.74466789235219,
+          "peak_power_frac": 0.28637202035288944,
+          "hp_rms_mm": 0.2162470891682199,
+          "n_grid": 2311
+        },
+        "R_half_hf": {
+          "value": 0.879085821782032,
+          "coverage": 0.6658053402239449,
+          "n_seen": 773,
+          "n_total": 1161,
+          "status": "ok"
+        },
+        "detail_hf_rms_mm": 0.16267276700570357
+      },
+      "chin": {
+        "R_half": {
+          "value": 0.9507447589313693,
+          "coverage": 0.5609195402298851,
+          "n_seen": 244,
+          "n_total": 435,
+          "status": "insufficient"
+        },
+        "r": 0.9061139003347444,
+        "n": 244,
+        "detail_rms_mm": 0.3366818598891364,
+        "banding": {
+          "coherence": 0.2462870676259427,
+          "orientation_deg": -62.584529988229086,
+          "dominant_wavelength_mm": 14.0,
+          "peak_power_frac": 0.6597976847007094,
+          "hp_rms_mm": 0.1208354982974617,
+          "n_grid": 572
+        },
+        "R_half_hf": {
+          "value": 0.9504141834721999,
+          "coverage": 0.5609195402298851,
+          "n_seen": 244,
+          "n_total": 435,
+          "status": "insufficient"
+        },
+        "detail_hf_rms_mm": 0.13740464516560916
+      },
+      "nose": {
+        "R_half": {
+          "value": 0.7894368838382635,
+          "coverage": 0.9072847682119205,
+          "n_seen": 1918,
+          "n_total": 2114,
+          "status": "ok"
+        },
+        "r": 0.6521236879753003,
+        "n": 1918,
+        "detail_rms_mm": 0.3280818329041282,
+        "banding": {
+          "coherence": 0.46177051900235316,
+          "orientation_deg": 27.162184106777147,
+          "dominant_wavelength_mm": 21.5,
+          "peak_power_frac": 0.27050815914971316,
+          "hp_rms_mm": 0.2360949987891502,
+          "n_grid": 1301
+        },
+        "R_half_hf": {
+          "value": 0.7334071852057875,
+          "coverage": 0.9072847682119205,
+          "n_seen": 1918,
+          "n_total": 2114,
+          "status": "ok"
+        },
+        "detail_hf_rms_mm": 0.11070452568542458
+      },
+      "lips": {
+        "R_half": {
+          "value": 0.9066179747721845,
+          "coverage": 0.6577540106951871,
+          "n_seen": 1230,
+          "n_total": 1870,
+          "status": "ok"
+        },
+        "r": 0.8291868293548021,
+        "n": 1230,
+        "detail_rms_mm": 0.2616758121929875,
+        "banding": {
+          "coherence": 0.23975839066468563,
+          "orientation_deg": -78.44672789195555,
+          "dominant_wavelength_mm": 18.128922332386086,
+          "peak_power_frac": 0.28160826715689263,
+          "hp_rms_mm": 0.12844696315864024,
+          "n_grid": 1086
+        },
+        "R_half_hf": {
+          "value": 0.8797962199490477,
+          "coverage": 0.6577540106951871,
+          "n_seen": 1230,
+          "n_total": 1870,
+          "status": "ok"
+        },
+        "detail_hf_rms_mm": 0.10891056528216796
+      }
+    },
+    "cross_session": {
+      "cheeks": {
+        "r_cross": 0.49811184180551815,
+        "n": 409
+      },
+      "forehead": {
+        "r_cross": 0.0698421839484622,
+        "n": 163
+      },
+      "jaw": {
+        "r_cross": 0.5795953555725546,
+        "n": 162
+      },
+      "brow": {
+        "r_cross": 0.52651293399225,
+        "n": 843
+      },
+      "chin": {
+        "r_cross": 0.7420605290942599,
+        "n": 256
+      },
+      "nose": {
+        "r_cross": 0.6403928054395466,
+        "n": 2114
+      },
+      "lips": {
+        "r_cross": 0.29289128736151626,
+        "n": 1264
+      }
+    },
+    "cross_against": "s01_20261110T212937Z_burst",
+    "flag_threshold": {
+      "cheeks": null,
+      "forehead": null,
+      "jaw": null,
+      "brow": null,
+      "chin": null,
+      "nose": null,
+      "lips": null
+    },
+    "decision": {
+      "R_nose": 0.7894368838382635,
+      "positive_control_R_nose_min": 0.885526936714231,
+      "negative_control_R_nose_max": 0.32390622113440604,
+      "test_valid": false,
+      "gains": null,
+      "kept": {},
+      "flagged": {},
+      "caveat": "R bounds random error only: both halves share the session's sensor and pose, so a systematic artefact (banding) raises it. It can lower a gain, never raise or defend one.",
+      "case": "R_nose below 0.7 or controls invalid: the ratio rule is not applied",
+      "reading": "test invalid: check the controls first"
+    },
+    "against_controls": {
+      "cheeks": "as reproducible as a real relief, and stripes alone reach 0.61 here",
+      "forehead": "between noise (<= 0.11) and a real relief (>= 0.89); stripes alone reach 0.76",
+      "jaw": "as reproducible as a real relief, and stripes alone reach 0.74 here",
+      "brow": "as reproducible as a real relief, and stripes alone reach 0.75 here",
+      "chin": "as reproducible as a real relief, and stripes alone reach 0.82 here",
+      "nose": "between noise (<= 0.32) and a real relief (>= 0.89); stripes alone reach 0.63",
+      "lips": "as reproducible as a real relief, and stripes alone reach 0.37 here"
+    },
+    "against_controls_hf": {
+      "cheeks": "as reproducible as a real relief, and stripes alone reach 0.59 here",
+      "forehead": "as reproducible as a real relief, and stripes alone reach 0.69 here",
+      "jaw": "between noise (<= 0.44) and a real relief (>= 0.81); stripes alone reach 0.79",
+      "brow": "as reproducible as a real relief, and stripes alone reach 0.60 here",
+      "chin": "as reproducible as a real relief, and stripes alone reach 0.76 here",
+      "nose": "as reproducible as a real relief, and stripes alone reach 0.43 here",
+      "lips": "as reproducible as a real relief, and stripes alone reach 0.34 here"
+    },
+    "wall_s": 17.1
+  }
+}
