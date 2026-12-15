@@ -5,13 +5,22 @@ struct ContentView: View {
     @State private var recordMode = false          // false = photo, true = record
     @State private var flash = false
     @State private var recordStartedAt: Date?
+    @State private var cloudPose = "front"
+    @State private var showCloud = false          // UNTESTED (written without Xcode): see docs/app_capture_ux.md
     @AppStorage("subjectID") private var subjectID = "s01"   // anonymous code, kept between launches
 
     var body: some View {
         VStack(spacing: 0) {
             preview
+            DistanceBand(distanceMM: camera.distanceMM)
+                .padding(.top, 8)
+                .padding(.bottom, 14)
             Spacer(minLength: 0)
             infoText
+            if camera.isCapturing || !camera.coverage.isEmpty {
+                CoverageStrip(coverage: camera.coverage)
+            }
+            SessionPanel(camera: camera, showCloud: { cloudPose = $0; showCloud = true })
             subjectField
                 .padding(.top, 8)
             modeSelector
@@ -22,6 +31,9 @@ struct ContentView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .onAppear { camera.start() }
+        .sheet(isPresented: $showCloud) {
+            CloudPreviewScreen(clouds: camera.clouds, edges: camera.meshEdges, pose: cloudPose)
+        }
     }
 
     // MARK: - Viewfinder (3:4, full width, like the Camera app)
@@ -39,6 +51,7 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
         .aspectRatio(3.0 / 4.0, contentMode: .fit)
         .clipped()
+        .overlay { GhostHead(pose: camera.currentPose, active: camera.isCapturing) }
         .overlay(alignment: .topLeading) {
             Button { camera.showRGB.toggle() } label: {
                 HStack(spacing: 5) {
