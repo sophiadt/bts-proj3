@@ -82,6 +82,22 @@ UNSEEN_MODE = "tether"     # "tether" (unseen skin held at the start shape), "af
                            # low-order model of the seen skin's displacement (unseen_targets); off by default
 UNSEEN_CAP = 1.5           # the model's displacement is capped at this multiple of the largest seen displacement
 DETAIL_GAIN_REGIONS = None   # dict region -> gain (nose, brow, lips, chin, cheeks, jaw, forehead); None = DETAIL_GAIN everywhere
+# Regional gain, measured 2026-12-15 (both s01 captures; evidence in docs/error_budget.md), NOT adopted. The gate was
+# reproducibility: a region's gain is lowered only where the detail pass is mostly noise (split-half R on the real scan).
+#   - Every region is reproducible within a session (R_half 0.79-0.97, burst nose 0.87), so the pre-registered rule would
+#     keep 0.8 everywhere. R bounds random error only: both halves share session, sensor and pose.
+#   - The negative control (smooth truth + noise) read R_nose up to 0.32 against the 0.3 limit set in advance, so the test
+#     is counted invalid at the nose and the ratio rule was not applied. The banding control is high in several regions
+#     and its coherence flag does not separate it from the others, so the flag is uncalibrated.
+#   - Raw depth (tools/depth_banding.py): no periodic pattern above chance at detectable amplitudes, but the check cannot
+#     see stripes under ~0.5 mm or wider than ~15 mm.
+#   - Cross-session r (burst against guided) is 0.07 at the forehead: reproducible inside a session, not across, so an
+#     artefact and an expression difference cannot be told apart yet.
+#   - Lowering a gain is a price, not a free change: forehead 0.8 -> 0.4 keeps lumpiness 5.44x -> 3.81x (seen skin, burst)
+#     and costs 0.12 mm to the scan there; cheeks 0.8 -> 0.4 2.82x -> 2.35x for 0.08 mm. Setting all seven regions to 0.8
+#     reproduces the default byte for byte (tests/test_regional_gain.py, both captures).
+# "forehead" is only the thin upper strip near the hairline, "brow" the band below it, and "cheeks" two narrow lateral
+# strips: the seven named regions cover 48% of the mesh (71% of seen skin); the rest takes the global gain.
 DENOISE_SIGMA_N = None   # set (radians) for the edge-preserving denoise instead of the isotropic one; off by default
 # Openings and importance (first real capture): pulling the eye and mouth holes
 # onto the eyelid and inner-lip contours took them from 4.6 mm to 0.19 mm off;

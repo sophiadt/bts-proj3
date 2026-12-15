@@ -171,7 +171,9 @@ held-out and bump tools keep the old settings in their `detail` / `current` rows
   lumpiness 1.17 / 1.25 / 1.39 / 1.47 / 1.56x, forehead 3.65 / 3.75 / 5.79 / 6.38 / 7.21x, folds 160 / 157 / 171 / 187 / 204;
   fraction of a 2 mm bump kept (1 mm noise) at 8 mm wide 0.22 / 0.35 / 0.47 / 0.53 / 0.59, at 16 mm 0.46 / 0.63 / 0.80 / 0.89 / 0.97.
   0.8 is the knee for the nose; wide-feature recovery keeps rising and the forehead pays most. `tools/detail_tradeoff.py` draws it.
-  A gain that varies by region (low on the forehead) is the obvious next step and is not built.
+  A gain that varies by region (low on the forehead) is now built as a switch (`DETAIL_GAIN_REGIONS`) and measured on seen skin
+  only: not adopted, see "Regional detail gain" below. (The forehead figures in this paragraph include unseen skin, so they are
+  larger than the seen-only ones there.)
 - **Sub-9 mm realism will not come from geometry.** At this floor the fix for the sculpture look is photo-derived normal maps
   on the existing texture bake, not a finer fit. Not done.
 
@@ -189,13 +191,62 @@ start head 1.00x lumpiness, nose 2.22 mm from the scan; landmarks only 1.37x, 0.
 Held-out landmark median, burst / guided: none 1.96 / 1.90 mm; p = 1 1.85 / 1.79; p = 2 1.74 / 1.75; p = 3 1.69 / 1.77. Guided folds
 273 / 292 / 309 for none / p2 / p3. Whether it lands as a default is decided after the rig checks below.
 
-### Regional detail gain (`DETAIL_GAIN_REGIONS`, off)
-A per-region gain field blended over 8 neighbour averages; a per-region value equal to the default reproduces the global result
-exactly. Forehead and cheeks at 0.4 (nose, brow, lips, chin at 0.8): forehead lumpiness 5.79x -> 4.67x (burst), 9.35x -> 8.48x
-(guided); cheeks 2.86x -> 2.34x and 2.99x -> 2.30x; whole-skin 1.39x -> 1.36x; nose, brow, lips, chin and folds unchanged; cheek distance
-to the scan +0.08 mm (0.77 -> 0.85, guided 0.97 -> 1.02). Taking nose, brow and lips to 1.0 as well buys 0.02 mm on the nose and costs 9%
-more folds and more brow lumpiness (1.96x -> 2.18x): the nose is already at its knee. A modest gain, as the numbers say.
-The forehead ratio is against a nearly flat lab forehead (curvature close to zero), so read it as a direction, not a magnitude.
+### Regional detail gain (`DETAIL_GAIN_REGIONS`, off): measured 15 Dec 2026, not adopted
+A per-region gain field blended over 8 neighbour averages (`detail.gain_field`). All seven regions at 0.8 reproduce the default skin
+byte for byte on both captures (`tests/test_regional_gain.py`). Every region number below is over **seen** skin only
+(`pipeline/region_metrics.py`: scanned and not tethered), printed with its coverage; under 60% seen it is marked `insufficient`
+(`REGION_COVERAGE_FLOOR`). That replaces the earlier whole-region figures (forehead 5.79x, cheeks 2.86x), which counted tethered
+template skin, and is why `jaw` no longer reads 1.02x the lab skin: 14% of it is seen.
+
+- **The regions are smaller than their names.** `forehead` is the thin strip at the hairline, `brow` the band under it, `cheeks` two
+  narrow lateral strips; the seven named regions (`detail.PRIORITY`: cheeks > forehead > jaw > brow > chin > nose > lips, disjoint)
+  cover 48% of the mesh and 71% of seen skin (burst: nose 27%, lips 16%, brow 13%, cheeks 6%, forehead 3%, chin 3%, jaw 2%; the rest,
+  29%, takes the global gain). A regional gain can only change those. `runs/<capture>/regional_gain_sweep/regions_map_*.png`.
+- **One region at a time** (others 0.8; burst, guided in brackets; `tools/regional_gain.py sweep`). Gain 0.8 -> 0.4:
+  forehead lumpiness 5.44x -> 3.81x (guided 10.76x -> 7.15x, but the guided forehead is 49% seen: insufficient), distance to the scan
+  0.84 -> 0.96 mm (1.08 -> 1.15); cheeks 2.82x -> 2.35x (3.23x -> 2.56x), 0.77 -> 0.85 mm (0.97 -> 1.02); nose 0.42 -> 0.49 mm (0.48 -> 0.55),
+  nose folds 33 -> 19 (50 -> 34) and whole-skin folds 171 -> 157 (273 -> 257); brow 0.69 -> 0.77 mm; lips lumpiness unchanged on the burst
+  (1.57x) but 1.90x -> 1.68x on the guided. Held-out landmark error moves by at most 0.014 mm (burst) and 0.010 mm (guided) for a
+  change in any region but the nose; the nose moves it more (burst 1.964 -> 1.985 at gain 0, 1.954 at 1.0; guided 1.896 -> 1.930 and 1.856).
+- **Combining.** Forehead 0.4 + cheeks 0.4: RMS 1.07 -> 1.08, folds 171 -> 171, held-out 1.96 -> 1.97 (guided 1.90 -> 1.91). The combined effect
+  equals the sum of the single effects (gap 0.0%, regions do not touch). A touching combination (cheeks, nose, lips at 0.4): gaps 0.05% /
+  0.2% / 8% (the lips' own effect is 0.001 mm, so the 8% is of nothing). No seam step: the p99 slope of the (combination - global)
+  displacement along mesh edges is 0.043 (0.051) mm per mm, `…e01b/views/seam_check.png`.
+- **What a lower gain costs in recovered features** (simulated: 2 mm bumps on the lab skin, 1 mm noise, 3 seeds, one region's gain varied;
+  `tools/synthetic_bumps.py --regions`, run `runs/synthetic_bumps/region_gain/20261215T025502_f14d`). Going 0.8 -> 0.4, share of a
+  16 mm / 8 mm bump kept: nose 0.91 -> 0.77 / 0.69 -> 0.51, cheeks 0.74 -> 0.64 / 0.50 -> 0.42, brow 0.82 -> 0.68 / 0.55 -> 0.43,
+  chin 0.87 -> 0.79 / 0.43 -> 0.38, **forehead 1.03 -> 0.93 / 0.52 -> 0.50**, lips 0.79 -> 0.75 / 0.88 -> 0.80; error against a smooth
+  truth falls with it (nose 0.30 -> 0.22 mm, forehead 0.17 -> 0.13). The earlier reading that recovery falls in step with gain in every region
+  holds for the nose, brow and cheeks, not for the forehead, where an 8 mm bump is 0.48 at gain 0 and 0.52 at 0.8. The jaw panel (14% seen) is
+  not a measurement.
+- **The gate: is the detail there signal or noise?** (`tools/regional_gain.py reliability`; the user's choice of gate.) Split the scan into two
+  interleaved halves, fit each with and without the detail pass, correlate the detail displacement along the normals, Spearman-Brown to
+  the full scan. R_half, burst / guided: nose 0.87 / 0.79, lips 0.86 / 0.91, brow 0.96 / 0.92, cheeks 0.97 / 0.95, forehead 0.96 / 0.82
+  (the guided forehead is 37% seen: insufficient); jaw (13% seen) and chin (50% / 56% seen) are insufficient on both. Fine-scale part
+  (the displacement minus 6 neighbour-average passes, added after the first result and not gating): 0.82-0.95 on the burst, 0.72-0.95 on the
+  guided. The pre-registered rule would give g = min(0.8, 0.8 R_r / R_nose) = 0.8 everywhere (every region's R is above the nose's, within rounding of
+  it (burst lips 0.86 against 0.87), or insufficient): **nothing to lower**.
+- **Why that does not prove the detail is real.** R bounds random error only: both halves come from one session, sensor and pose, so a
+  systematic pattern (the forehead banding in the renders is the candidate) is reproduced by both and raises R. Three synthetic controls
+  (3 seeds, same code, `…/regional_gain_controls/20261215T020320_2c22`): positive (real bumps) R 0.79-0.97 (nose 0.89-0.92); negative
+  (smooth truth, noise only) R -0.60 to 0.57 (nose 0.10-0.32); banding (stripes along the rays, no structure) R up to 0.6-0.8 in several
+  regions (forehead -0.57 to 0.76, nose 0.08 to 0.63). **The test is counted invalid at the nose**: its negative control reads up to
+  0.32 against the 0.3 limit set in advance, so the rule's ratio was not applied. The banding flag (gradient-orientation coherence)
+  did not separate the banding control from the other controls in any region, so it has no threshold: no flag raised means nothing.
+- **Across sessions.** The same detail displacement from the burst and the guided fit, vertex by vertex: nose 0.64, chin 0.74, jaw 0.58,
+  brow 0.53, cheeks 0.50, lips 0.29, **forehead 0.07**. The sessions differ in expression, so this is a lower bound, but the forehead
+  is reproducible inside a session and not across them: an artefact tied to a session and a real expression difference cannot be told apart yet.
+- **Raw depth, for banding** (`tools/depth_banding.py`: quadratic detrend, high-pass at 6 px, 2D FFT against a permuted-values null, wall patch as
+  a control). Burst: 0 of 11 face windows above the null; guided: 1 of 13 (right view, nose, 4.3 mm wavelength, in no other view). The
+  detection limit is poor: the whole-face window sees injected stripes of about 0.3-1 mm at 6-20 px, the forehead window (it only fits wavelengths under
+  9-13 px) sees 0.5-1 mm at up to 10 px and nothing at 14-20 px, and the wall patch controls the pattern, not the amplitude (depth noise
+  rises with distance squared). So no periodic pattern above chance at detectable amplitudes; faint, or wide (15 mm and more), banding is not excluded.
+  The band-stop switch of the plan (`detail.BAND_STOP`) is not built because nothing flagged.
+- **Decision.** Not adopted; `DETAIL_GAIN_REGIONS` stays `None`. The gate finds nothing to lower, the test is not valid at the nose, and the
+  forehead's cross-session figure is unresolved. No default changed, so the rig checks (Track C) were not rerun. **Open, the lab's call:** the
+  price list says forehead 0.4 is the cheap one (lumpiness -30%, +0.12 mm to the scan, a 16 mm bump 0.10 lower, an 8 mm bump 0.02 lower); that is
+  an argument about appearance, not reproducibility, and the lab forehead is nearly flat (curvature close to zero), so its ratio is a direction.
+  What would settle the forehead: a capture from a different day and pose, to turn the cross-session 0.07 into a clean answer.
 
 ### Union of the burst and guided sessions (`tools/merge_captures.py`, `tools/coverage_map.py`)
 The sessions are different expressions: blendshape vectors differ by L2 0.46 with 7 of 52 scores moving more than 0.1 (jawOpen
