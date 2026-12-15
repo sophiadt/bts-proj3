@@ -59,6 +59,7 @@ SETTINGS = {
     "default": ({}, 16, 40),
     "default+angle1": ({}, 16, 40, {"angle_power": 1.0}),
     "default+angle2": ({}, 16, 40, {"angle_power": 2.0}),
+    "regional:fh+cheeks0.4,face1.0": ({}, 16, 40, {"detail_gain_regions": {"forehead": 0.4, "cheeks": 0.4, "nose": 1.0, "brow": 1.0, "lips": 1.0}}),
     "default+gain0": ({}, 16, 40, {"detail_gain": 0.0}),
     "default+gain1.0": ({}, 16, 40, {"detail_gain": 1.0}),
     "default+gain0.4": ({}, 16, 40, {"detail_gain": 0.4}),

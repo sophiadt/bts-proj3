@@ -77,6 +77,7 @@ SMOOTH_SKIN_ITERS = 40
 ANGLE_POWER = 0.0      # > 0: weight each scan point by cos(view angle) ** this in the fit and the detail pass
 LM_PATCH_RINGS = 0     # > 0: constrain the mean of each landmark's vertex patch (vertex + this many rings), not one vertex
 DETAIL_GAIN = detail_mod.GAIN
+DETAIL_GAIN_REGIONS = None   # dict region -> gain (nose, brow, lips, chin, cheeks, jaw, forehead); None = DETAIL_GAIN everywhere
 DENOISE_SIGMA_N = None   # set (radians) for the edge-preserving denoise instead of the isotropic one; off by default
 # Openings and importance (first real capture): pulling the eye and mouth holes
 # onto the eyelid and inner-lip contours took them from 4.6 mm to 0.19 mm off;
@@ -176,16 +177,17 @@ def view_angle_weights(mv, power):
 
 @contextlib.contextmanager
 def overrides(denoise_k=None, sigma_n=None, nonrigid=None, angle_power=None, patch_rings=None, detail_gain=None,
-              lm_weight=None, hole_weight=None):
+              lm_weight=None, hole_weight=None, detail_gain_regions=None):
     """Set the fit's module-level settings for a block and restore them after (the studies in tools/ use it)."""
     g = globals()
     names = {"DENOISE_K": denoise_k, "DENOISE_SIGMA_N": sigma_n, "ANGLE_POWER": angle_power,
-             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain, "LM_WEIGHT": lm_weight, "HOLE_WEIGHT": hole_weight}
+             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain, "LM_WEIGHT": lm_weight, "HOLE_WEIGHT": hole_weight,
+             "DETAIL_GAIN_REGIONS": detail_gain_regions}
     saved = {k: g[k] for k in names}
     saved_nr = dict(g["NONRIGID"])
     try:
         for k, v in names.items():
-            if v is not None or k == "DENOISE_SIGMA_N":
+            if v is not None or k in ("DENOISE_SIGMA_N", "DETAIL_GAIN_REGIONS"):
                 g[k] = v
         if nonrigid:
             g["NONRIGID"] = dict(saved_nr, **nonrigid)
@@ -231,7 +233,7 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
     M["landmarks_used"] = li.tolist()
     M["settings"] = {"denoise_k": DENOISE_K if DENOISE_SIGMA_N is None else None, "denoise_sigma_n": DENOISE_SIGMA_N,
                      "smooth_skin_iters": int(smooth_skin), "angle_power": ANGLE_POWER, "landmark_patch_rings": LM_PATCH_RINGS,
-                     "detail_gain": DETAIL_GAIN}
+                     "detail_gain": DETAIL_GAIN, "detail_gain_regions": DETAIL_GAIN_REGIONS}
     X0 = s * V
     cloud_s = (nonrigid.denoise_cloud(mv["cloud"], DENOISE_K) if DENOISE_SIGMA_N is None else
                nonrigid.denoise_cloud_bilateral(mv["cloud"], DENOISE_K, DENOISE_SIGMA_N))
@@ -317,7 +319,9 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
         seen = data_mask & (cKDTree(cloud_s).query(X, distance_upper_bound=COVERAGE_MM)[0] < np.inf) \
             if len(cloud_s) else np.zeros(len(X), dtype=bool)
         X_fit = X
-        X, M["detail"] = detail_mod.detail_pass(X, F, cloud_s, cloud_n, seen, rim_dist=rim_dist, gain=DETAIL_GAIN, cloud_w=cloud_w)
+        X, M["detail"] = detail_mod.detail_pass(X, F, cloud_s, cloud_n, seen, rim_dist=rim_dist, cloud_w=cloud_w,
+                                                gain=DETAIL_GAIN if not DETAIL_GAIN_REGIONS else
+                                                detail_mod.gain_field(len(V), F, fregions, DETAIL_GAIN, DETAIL_GAIN_REGIONS))
         M["detail"]["features_before"] = detail_mod.feature_metric(X_fit, F, cloud_raw, fregions)
     if smooth_skin > 0:
         X, M["smooth_skin"] = detail_mod.smooth_skin(X, F, rim_dist=rim_dist, iters=smooth_skin)
@@ -717,6 +721,7 @@ def fit(capture_dir, subject_id, out_root=None, do_relabel=False, force=False, u
 
 
 def main():
+    global ANGLE_POWER
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("capture", help="capture id (s01_20261110T212937Z_burst) or folder")
     ap.add_argument("--id", default=None, help="subject output name (default: the capture id)")
@@ -742,7 +747,11 @@ def main():
     ap.add_argument("--smooth-skin", nargs="?", type=int, const=SMOOTH_SKIN_ITERS, default=SMOOTH_SKIN_ITERS, metavar="N",
                     help="N Taubin smoothing iterations on the skin after the fit (default and bare flag: {0}; 0 turns it off): "
                          "flattens scan-noise lumps, keeps size and features, leaves the eye and mouth lines alone".format(SMOOTH_SKIN_ITERS))
+    ap.add_argument("--angle-power", type=float, default=None, metavar="P",
+                    help="weight each scan point by cos(view angle)^P (default: the pipeline's ANGLE_POWER, 0 = off)")
     args = ap.parse_args()
+    if args.angle_power is not None:
+        ANGLE_POWER = args.angle_power
     base = args.base
     capture = cap.resolve_capture(args.capture)
     manifest = cap.read_manifest(capture) or {}

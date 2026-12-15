@@ -207,3 +207,77 @@ def test_smooth_shading_hides_the_mesh_that_flat_shading_shows():
     smooth, mask2, _ = rp.render(P, F, cam, smooth=True)
     assert mask.any() and np.array_equal(mask, mask2)
     assert shading_check.texture_energy(smooth, mask) < 0.6 * shading_check.texture_energy(flat, mask)
+
+
+def test_raster_screen_interpolates_and_respects_depth():
+    import render_fit as rf
+    # two overlapping triangles: the nearer one (smaller depth) must win where they overlap
+    xy = np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 10.0], [0.0, 0.0], [10.0, 0.0], [0.0, 10.0]])
+    depth = np.array([5.0, 5.0, 5.0, 2.0, 2.0, 2.0])
+    F = np.array([[0, 1, 2], [3, 4, 5]])
+    fid, bary = rf.raster_screen(xy, depth, F, 21, 21, np.array([0.0, 0.0]), np.array([10.0, 10.0]))
+    assert (fid[fid >= 0] == 1).all() and (fid >= 0).sum() > 100
+    # a linear attribute is reproduced exactly: value = x on the single triangle
+    xy1 = np.array([[0.0, 0.0], [10.0, 0.0], [0.0, 10.0]])
+    fid, bary = rf.raster_screen(xy1, np.zeros(3), np.array([[0, 1, 2]]), 21, 21, np.array([0.0, 0.0]), np.array([10.0, 10.0]))
+    hit = fid >= 0
+    xs = np.tile(np.linspace(0, 10, 21), (21, 1))
+    got = bary[hit] @ xy1[:, 0]
+    assert np.allclose(got, xs[hit], atol=1e-9)
+
+
+def test_smooth_draw_has_less_mesh_texture_than_flat():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import render_fit as rf
+    from scipy.spatial import ConvexHull
+    rng = np.random.default_rng(5)
+    P = rng.normal(size=(500, 3))
+    P = 40.0 * P / np.linalg.norm(P, axis=1, keepdims=True)
+    P[:, 2] -= 60.0                                                     # a ball in front of a viewer at -Z
+    F = ConvexHull(P).simplices
+    out = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    flip = (out * (P[F].mean(axis=1) - P.mean(axis=0))).sum(axis=1) < 0
+    F[flip] = F[flip][:, ::-1]
+    energy = {}
+    for smooth in (False, True):
+        fig, ax = plt.subplots(figsize=(4, 4), dpi=80)
+        rf.draw(ax, P, F, "front", smooth=smooth)
+        fig.canvas.draw()
+        img = np.asarray(fig.canvas.buffer_rgba())[..., :3]
+        plt.close(fig)
+        from scipy.ndimage import gaussian_filter
+        lum = img.astype(float).mean(axis=2)
+        hp = lum - gaussian_filter(lum, 2.0)
+        from scipy.ndimage import binary_erosion
+        inner = binary_erosion(lum < 250, iterations=12)             # the interior, away from the silhouette
+        energy[smooth] = float(np.sqrt(np.mean(hp[inner] ** 2)))
+    assert energy[True] < 0.7 * energy[False]
+
+
+def test_gain_field_is_exactly_uniform_when_uniform_and_smooth_otherwise():
+    from pipeline import detail
+    V, F = _grid_mesh(21)
+    regions = {"a": np.arange(0, 100), "b": np.arange(300, 441)}
+    g = detail.gain_field(len(V), F, regions, 0.8, {"a": 0.8, "b": 0.8})
+    assert np.array_equal(g, np.full(len(V), 0.8))                       # same value everywhere: returned untouched
+    h = detail.gain_field(len(V), F, regions, 0.8, {"b": 0.2})
+    assert h.min() >= 0.2 - 1e-12 and h.max() <= 0.8 + 1e-12
+    assert h[regions["b"]].mean() < 0.5 < h[regions["a"]].mean()         # lowered where asked, blended at the edge
+    assert len(np.unique(np.round(h, 3))) > 5                            # a ramp, not a step
+    with pytest.raises(KeyError):
+        detail.gain_field(len(V), F, regions, 0.8, {"nose": 1.0})
+
+
+def test_detail_pass_with_a_uniform_gain_array_equals_the_scalar():
+    from pipeline import detail
+    V, F = _grid_mesh(21)
+    cloud = np.c_[V[:, :2], np.full(len(V), 1.5)]
+    cn = np.tile([0.0, 0.0, -1.0], (len(V), 1))
+    seen = np.ones(len(V), dtype=bool)
+    a, _ = detail.detail_pass(V, F, cloud, cn, seen, gain=0.8)
+    b, _ = detail.detail_pass(V, F, cloud, cn, seen, gain=np.full(len(V), 0.8))
+    assert np.array_equal(a, b)
+    c, _ = detail.detail_pass(V, F, cloud, cn, seen, gain=np.where(V[:, 0] > 0, 0.8, 0.2))
+    assert not np.array_equal(a, c)

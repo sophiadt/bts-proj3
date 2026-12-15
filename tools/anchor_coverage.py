@@ -93,6 +93,33 @@ def coverage(anchor_lists, st):
     return out
 
 
+def analyse(X, X0, ctx):
+    """Anchor coverage of one fit: -> (metrics dict, status per skin vertex, anchors by body, per body, by class, all)."""
+    st = status(ctx["unseen_ramp"])
+    with open(WEIGHTS, encoding="utf-8") as fh:
+        attachments = json.load(fh)
+    anchors = anchors_on_skin(attachments)
+    per = {body: coverage(lists, st) for body, lists in anchors.items()}
+    allv = coverage([a for lists in anchors.values() for a in lists], st)
+    by_class = {}
+    for cls in ("muscle", "fat", "bone"):
+        lists = [a for body, ls in anchors.items() if body_class(body) == cls for a in ls]
+        if lists:
+            by_class[cls] = coverage(lists, st)
+    moved = np.linalg.norm(X - X0, axis=1)
+    unseen_anchor = np.unique(np.concatenate([a[0][a[1] > 0] for lists in anchors.values() for a in lists]))
+    unseen_anchor = unseen_anchor[st[unseen_anchor] == 2]
+    m = {"skin_vertices": int(len(st)),
+         "skin_status_frac": {"seen": float((st == 0).mean()), "band": float((st == 1).mean()), "unseen": float((st == 2).mean())},
+         "all_anchors": allv, "by_class": by_class, "by_body": per,
+         "unseen_anchor_vertices": int(len(unseen_anchor)),
+         "unseen_anchor_moved_from_start_mm": {
+             "median": float(np.median(moved[unseen_anchor])) if len(unseen_anchor) else None,
+             "max": float(moved[unseen_anchor].max()) if len(unseen_anchor) else None},
+         "note": "expected error on unseen anchors = the start head's landmark distance (tools/heldout.py, ~5.4 mm median)"}
+    return m, st, anchors, per, by_class, allv
+
+
 def run(capture_arg):
     folder = cap.resolve_capture(capture_arg)
     cid = cap.capture_id(folder)
@@ -106,31 +133,8 @@ def run(capture_arg):
     s = mv["scale"]
     with cio.RunDir(cid, "anchor_coverage", "tools/anchor_coverage.py") as run_:
         X, X0, ctx = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=s * lab, verbose=False)
-        ramp = ctx["unseen_ramp"]
-        st = status(ramp)
-        with open(WEIGHTS, encoding="utf-8") as fh:
-            attachments = json.load(fh)
-        anchors = anchors_on_skin(attachments)
-        per = {body: coverage(lists, st) for body, lists in anchors.items()}
-        allv = coverage([a for lists in anchors.values() for a in lists], st)
-        by_class = {}
-        for cls in ("muscle", "fat", "bone"):
-            lists = [a for body, ls in anchors.items() if body_class(body) == cls for a in ls]
-            if lists:
-                by_class[cls] = coverage(lists, st)
-        moved = np.linalg.norm(X - X0, axis=1)
-        # the unseen anchors: how far the fit moved them from the similarity-only start
-        unseen_anchor = np.unique(np.concatenate([a[0][a[1] > 0] for lists in anchors.values() for a in lists]))
-        unseen_anchor = unseen_anchor[st[unseen_anchor] == 2]
-        run_.metrics.update({
-            "capture": cid, "scale": float(s), "skin_vertices": int(len(st)),
-            "skin_status_frac": {"seen": float((st == 0).mean()), "band": float((st == 1).mean()), "unseen": float((st == 2).mean())},
-            "all_anchors": allv, "by_class": by_class, "by_body": per,
-            "unseen_anchor_vertices": int(len(unseen_anchor)),
-            "unseen_anchor_moved_from_start_mm": {
-                "median": float(np.median(moved[unseen_anchor])) if len(unseen_anchor) else None,
-                "max": float(moved[unseen_anchor].max()) if len(unseen_anchor) else None},
-            "note": "expected error on unseen anchors = the start head's landmark distance (tools/heldout.py, ~5.4 mm median)"})
+        m, st, anchors, per, by_class, allv = analyse(X, X0, ctx)
+        run_.metrics.update(dict(m, capture=cid, scale=float(s)))
         for cls, c in by_class.items():
             print("  {0:<7} anchors ({1} vertices): seen {2:.0%}, band {3:.0%}, unseen {4:.0%} (weighted)".format(
                 cls, c["n"], c["seen_weighted_frac"], c["band_weighted_frac"], c["unseen_weighted_frac"]))
