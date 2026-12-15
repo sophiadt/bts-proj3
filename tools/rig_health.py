@@ -14,6 +14,7 @@ plus the overall verdict, the warn / fail list and the mouth (a secondary line: 
 passes). A regression is any figure worse than the reference (first id) by more than 10% relative. The direct measure of
 inverted tets needs Maya (rig/probe_scene.py --tets, rig/tet_health.py).
 """
+import glob
 import json
 import sys
 from pathlib import Path
@@ -36,6 +37,15 @@ def checks(rep):
         {c["name"]: c for c in rep["verify"]["checks"]}
 
 
+def latest_metrics(subject, pathway):
+    """The newest runs/<subject>/<pathway>/*/metrics.json as a dict, or None (the Maya steps have not been run)."""
+    found = sorted(glob.glob(str(ROOT / "runs" / subject / pathway / "*" / "metrics.json")))
+    if not found:
+        return None
+    m = json.load(open(found[-1], encoding="utf-8"))
+    return m.get("metrics", m)
+
+
 def figures(subject):
     """-> {label: number} for the table, and the extras."""
     rep = load(subject)
@@ -56,6 +66,20 @@ def figures(subject):
     out["zAttachment39 off"] = att.get("off", 0) / n if att else 0.0
     out["zAttachment39 far"] = att.get("far", 0) / n if att else 0.0
     out["zAttachment39 worst mm"] = att.get("worst_mm", 0.0)
+    th = latest_metrics(subject, "tet_health")
+    if th:
+        out["tets in the rig (all tissues)"] = th["total_tets"]
+        out["inverted tets"] = th["total_inverted"]
+        out["sliver tets"] = th["total_slivers"]
+        for b in BODIES:
+            t = th["bodies"].get(b, {})
+            out["{0} tets / inverted".format(b.split("_", 1)[1])] = "{0} / {1}".format(t.get("tets", "n/a"), t.get("inverted", "n/a"))
+    sc = latest_metrics(subject, "sim_check")
+    if sc:
+        out["sim_check pass"] = bool(sc.get("pass"))
+        ratios = sc.get("speed_ratio_vs_template") or {}
+        out["worst speed ratio vs the lab head"] = max(ratios.values()) if ratios else None
+        out["bodies over the speed limit"] = len(sc.get("speed_ratio_over_max") or [])
     extras = {"verdict": rep["verify"]["verdict"], "warned": rep["verify"].get("warned"), "failed": rep["verify"].get("failed"),
               "attachment_bodies": (att.get("source"), att.get("target")),
               "mouth_speech_ratio": rep["metrics"].get("mouth", {}).get("speech_ratio"),
@@ -65,16 +89,21 @@ def figures(subject):
 
 def table(ids):
     data = {i: figures(i) for i in ids}
-    labels = list(next(iter(data.values()))[0])
+    labels = []
+    for i in ids:
+        for lab in data[i][0]:
+            if lab not in labels:
+                labels.append(lab)
     ref = ids[0]
     print("{0:<46}".format("") + "".join("{0:>38}".format(i[-34:]) for i in ids))
     regress = []
     for lab in labels:
         row = "{0:<46}".format(lab)
         for i in ids:
-            v = data[i][0][lab]
-            r = data[ref][0][lab]
-            worse = i != ref and v is not None and r is not None and v > r * (1 + REGRESSION) + 1e-9 and (v - r) > 1e-3
+            v = data[i][0].get(lab)
+            r = data[ref][0].get(lab)
+            numeric = isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(r, (int, float)) and not isinstance(r, bool)
+            worse = i != ref and numeric and v > r * (1 + REGRESSION) + 1e-9 and (v - r) > 1e-3
             if worse:
                 regress.append((i, lab, r, v))
             row += "{0:>38}".format("n/a" if v is None else ("%.4f" % v if isinstance(v, float) else str(v)) + ("  <-- worse" if worse else ""))

@@ -251,7 +251,13 @@ def open_lip_muscle(P, skin, parts, ref_P, ref_skin, upper=None, min_ratio=0.7, 
     return P, dict(info, moved=True, push_max_mm=float(short.max()), gap_median_after_mm=g1["median"])
 
 
-AFFINE_FALLBACK_FLIPS = 0.05      # a tissue with more of its triangles inverted gets its warp's best affine map
+# A tissue with more than this share of its surface triangles inverted gets its warp's best affine map. Lowered from 0.05 to 0.02
+# (2026-12-14) on both s01 captures: DepressorLabiiInferioris sat at 2.4-4.0% folded, just under the old limit, and takes the
+# affine map now (folded triangles 2.4% / 3.5% / 4.0% -> 0, volume ratio against the lab head 0.46 -> 0.61, the verify `elements`
+# WARN gone). It is the only body that changes (the rest are below 2%): no other folded fraction, volume or penetration moves.
+# Checked in Maya on the written scenes (rig/tet_health.py, rig/sim_check.py): 0 inverted and 0 sliver tets, sim_check PASS,
+# speed ratios unchanged (burst 3.24, guided 2.26). tools/rig_health.py; docs/error_budget.md.
+AFFINE_FALLBACK_FLIPS = 0.02
 
 
 def affine_fallback(rest, warped):

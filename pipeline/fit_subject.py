@@ -767,7 +767,7 @@ def fit(capture_dir, subject_id, out_root=None, do_relabel=False, force=False, u
 
 
 def main():
-    global ANGLE_POWER
+    global ANGLE_POWER, PUSH_MAX_LAB_OVERLAP
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("capture", help="capture id (s01_20261110T212937Z_burst) or folder")
     ap.add_argument("--id", default=None, help="subject output name (default: the capture id)")
@@ -795,9 +795,18 @@ def main():
                          "flattens scan-noise lumps, keeps size and features, leaves the eye and mouth lines alone".format(SMOOTH_SKIN_ITERS))
     ap.add_argument("--angle-power", type=float, default=None, metavar="P",
                     help="weight each scan point by cos(view angle)^P (default: the pipeline's ANGLE_POWER, 0 = off)")
+    ap.add_argument("--affine-fallback", type=float, default=None, metavar="FRAC",
+                    help="a tissue with more than this share of its triangles folded takes its warp's best affine map "
+                         "(default volumetric.AFFINE_FALLBACK_FLIPS = {0})".format(volumetric.AFFINE_FALLBACK_FLIPS))
+    ap.add_argument("--push-lab-overlap", type=float, default=None, metavar="FRAC",
+                    help="push tissue out of bone only if under this share of it overlaps bone on the lab head (default {0})".format(PUSH_MAX_LAB_OVERLAP))
     args = ap.parse_args()
     if args.angle_power is not None:
         ANGLE_POWER = args.angle_power
+    if args.affine_fallback is not None:
+        volumetric.AFFINE_FALLBACK_FLIPS = args.affine_fallback
+    if args.push_lab_overlap is not None:
+        PUSH_MAX_LAB_OVERLAP = args.push_lab_overlap
     base = args.base
     capture = cap.resolve_capture(args.capture)
     manifest = cap.read_manifest(capture) or {}

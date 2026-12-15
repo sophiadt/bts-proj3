@@ -121,3 +121,28 @@ otherwise `guided`.
 Captures are ordinary git files (about 7 MB per pose), not Git LFS. The free LFS quota is 1 GB, and the lab
 scene already uses 432 MB of it. If the repo grows too large, move `captures/**/*.jpg` and `*.bin` to LFS
 together.
+
+## Extra poses for the skin the front poses never reach
+
+Coverage is an angle problem, not a distance one. On the s01 captures 12% of the skin mesh was never seen
+(`tools/coverage_map.py`): the underside of the jaw and neck, and the sides of the face beyond the cheeks. A second
+front session barely helps (burst plus guided: 12.4% -> 11.5% unseen, the jaw attachments 56% -> 51%), because it looks
+from the same angles. New poses are needed, and they are taken by hand with the existing app:
+
+1. **Up-angle (under the jaw):** the phone held lower, the head tilted back about 20 degrees, still 30 to 38 cm from the
+   face (the band the s01 captures sat in: nose 322 to 349 mm), the whole face in the frame so MediaPipe can place its
+   landmarks. Lips together, a neutral face.
+2. **Down-angle (forehead and brow):** the head tipped forward about 15 degrees, same distance.
+3. **Two three-quarter turns** (about 45 degrees, further than the guided 30) if `coverage_map.py` still shows red on the
+   cheeks' outer sides.
+
+Take each as a photo or a guided burst, AirDrop the zip, file it with `tools/ingest_capture.py`, then
+`mayapy tools/coverage_map.py <first id> <new id>` shows what turned from red to blue, and
+`mayapy tools/merge_captures.py <first id> <new id>` measures what the union costs the front face (scan RMS, held-out
+landmark error, folds) against what it gains underneath. Sessions of one subject can differ in expression: the merge
+reports the jaw mismatch after registering on the upper face only, and `tools/blendshape_compare.py` compares the
+sessions' blendshape vectors first.
+
+New captures from the app branch `app-capture-ux` (untested) also carry `meta.json["qa"]` and
+`<pose>_landmarks_burst_2d.json`; the pipeline reads the second when present
+(`pipeline/capture.py: View._use_burst_landmarks`) and ignores both when absent.
