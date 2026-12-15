@@ -1,0 +1,77 @@
+{
+  "subject": "synthetic_bumps",
+  "pathway": "width_sweep",
+  "script": "tools/synthetic_bumps.py --widths",
+  "run_id": "20261215T025121_be32",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T02:51:21",
+  "wall_clock_s": 36.781,
+  "git": {
+    "sha": "93f63412eedebdc7fb67d11f264ecf5d4d33367e",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "scale": 0.739,
+    "height_mm": 2.0,
+    "widths_mm": [
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0
+    ],
+    "sigmas_mm": [
+      1.0
+    ],
+    "seeds": 3,
+    "settings": {
+      "dense": [
+        {},
+        32,
+        0,
+        {
+          "detail_gain": 0.0
+        }
+      ],
+      "default": [
+        {},
+        16,
+        40
+      ]
+    },
+    "results": {
+      "dense": {
+        "1.0": {
+          "recovered": {
+            "2.0": 0.030842317579537492,
+            "4.0": 0.038060762650263286,
+            "8.0": 0.21030648486160186,
+            "16.0": 0.433037525839616,
+            "32.0": 0.5507411334701285
+          },
+          "placebo_abs_mm": 0.04371007505107196
+        }
+      },
+      "default": {
+        "1.0": {
+          "recovered": {
+            "2.0": 0.03560559732887689,
+            "4.0": 0.09090358876967586,
+            "8.0": 0.469750360027305,
+            "16.0": 0.8027760172660129,
+            "32.0": 0.8642744204656934
+          },
+          "placebo_abs_mm": 0.06169483902196671
+        }
+      }
+    }
+  }
+}

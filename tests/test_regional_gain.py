@@ -138,3 +138,21 @@ def test_flag_threshold_exists_only_where_the_banding_controls_separate_from_the
     assert abs(thr["nose"] - 0.55) < 1e-9                                   # midway between 0.3 and 0.8
     ctrl["banding v16"][0]["forehead"]["banding"]["coherence"] = 0.2        # now below the controls
     assert rg.calibrate_flag(ctrl)["forehead"] is None                      # not separable: not calibrated, the flag means nothing
+
+
+def _row(**lumpiness):
+    from pipeline import region_metrics as rm
+    idx, seen = np.arange(100), np.ones(100, dtype=bool)
+    return {"regions": {r: {"lumpiness_vs_lab": rm.entry(v, idx, seen)} for r, v in lumpiness.items()}}
+
+
+def test_interaction_is_the_gap_between_the_single_effect_and_the_combined_effect():
+    import regional_gain as rg
+    base = _row(forehead=5.0, cheeks=3.0)
+    singles = {("forehead", 0.4): _row(forehead=4.0, cheeks=3.0), ("cheeks", 0.4): _row(forehead=5.0, cheeks=2.5)}
+    combo = _row(forehead=4.05, cheeks=2.5)                              # the forehead moved 5 % less than alone
+    out = rg.interaction(base, singles, combo, {"forehead": 0.4, "cheeks": 0.4})
+    assert abs(out["forehead"]["gap"] - 0.05) < 1e-9 and not out["forehead"]["flag"]
+    assert out["cheeks"]["gap"] == 0 and not out["cheeks"]["flag"]
+    leaky = rg.interaction(base, singles, _row(forehead=4.4, cheeks=2.5), {"forehead": 0.4, "cheeks": 0.4})
+    assert leaky["forehead"]["flag"]                                       # 40 % of its own effect lost in the blend

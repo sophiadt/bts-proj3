@@ -33,6 +33,7 @@ from scipy.spatial import cKDTree                                # noqa: E402
 import config                                                    # noqa: E402
 from core import geometry as geo                                 # noqa: E402
 from core import io as cio                                       # noqa: E402
+from pipeline import detail as detail_mod                        # noqa: E402
 from pipeline import fit_subject as fs                           # noqa: E402
 from pipeline import fixture as fx                               # noqa: E402
 from pipeline import mouth, nonrigid, smoothness                 # noqa: E402
@@ -60,6 +61,7 @@ SETTINGS = {
     "default+angle1": ({}, 16, 40, {"angle_power": 1.0}),
     "default+angle2": ({}, 16, 40, {"angle_power": 2.0}),
     "regional:fh+cheeks0.4,face1.0": ({}, 16, 40, {"detail_gain_regions": {"forehead": 0.4, "cheeks": 0.4, "nose": 1.0, "brow": 1.0, "lips": 1.0}}),
+    "dense": ({}, LEGACY_K, 0, {"detail_gain": 0.0}),                    # stage 3 of the stage sheet: dense scan term, no detail pass, no Taubin
     "default+gain0": ({}, 16, 40, {"detail_gain": 0.0}),
     "default+gain1.0": ({}, 16, 40, {"detail_gain": 1.0}),
     "default+gain0.4": ({}, 16, 40, {"detail_gain": 0.4}),
@@ -306,6 +308,161 @@ def simulate_widths(scale, sigmas, seeds, settings, widths=WIDTHS_MM, height=WID
     return out
 
 
+# --- per-region pricing of the detail gain ------------------------------------------------------------------------------------
+
+REGION_WIDTHS_MM = (4.0, 8.0, 16.0, 32.0)
+REGION_GAINS = (0.0, 0.2, 0.4, 0.8, 1.0)
+# facing the camera and away from the holes, as pick_features does; the chin and jaw turn away from the camera sooner, and the nose
+# and lips sit next to the holes, so those limits are looser (stated in the report)
+SITE_RULES = {"cheeks": (-0.85, 12.0), "forehead": (-0.85, 12.0), "brow": (-0.85, 6.0), "nose": (-0.85, 4.0), "lips": (-0.85, 4.0),
+              "chin": (-0.5, 6.0), "jaw": (-0.5, 6.0)}
+SITE_INSIDE_FRACTION = 0.9      # of the vertices within half a bump's width of its centre, the share that must be in the region
+
+
+def pick_region_sites(V, F, rim_dist, s, fregions, widths=REGION_WIDTHS_MM):
+    """Bump sites inside each feature region. A bump of full width w fits at a vertex when 90 % of the vertices within w/2 of it
+    belong to the region (detail.partition, so no vertex is in two); sites in one region are at least the sum of their half widths
+    apart; one placebo site per region at least a bump's width plus 4 mm from every bump (None when the region has no such room). -> {region: {"bumps": {width: centre or None}, "placebo": centre or
+    None, "reason": {width: why not}}}. A width with None did not fit: the report says so rather than moving the bump out of the region."""
+    P = s * V
+    n = geo.vertex_normals(P, F) * nonrigid.outward_sign(P, F)
+    part = {k: v for k, v in detail_mod.partition(fregions, len(P)).items() if k != "rest"}
+    tree = cKDTree(P)
+    out = {}
+    for name, idx in part.items():
+        nz, rim = SITE_RULES.get(name, (-0.85, 12.0))
+        inside = np.zeros(len(P), dtype=bool)
+        inside[idx] = True
+        cand = idx[(n[idx, 2] < nz) & (rim_dist[idx] > rim)]
+        res = {"bumps": {}, "placebo": None, "reason": {}}
+        chosen = []                                                  # (centre, width)
+        for w in sorted(widths, reverse=True):
+            ok = []
+            for c in cand:
+                near = tree.query_ball_point(P[c], w / 2.0)
+                if inside[near].mean() < SITE_INSIDE_FRACTION:
+                    continue
+                if all(np.linalg.norm(P[c] - q) >= (w + qw) / 2.0 for q, qw in chosen):
+                    ok.append(c)
+            if not ok:
+                res["bumps"][w] = None
+                res["reason"][w] = "region narrower than the bump" if not any(
+                    inside[tree.query_ball_point(P[c], w / 2.0)].mean() >= SITE_INSIDE_FRACTION for c in cand) else "no room beside the others"
+                continue
+            ok = np.array(ok)
+            if chosen:
+                d = cKDTree(np.array([q for q, _ in chosen])).query(P[ok])[0]
+                pick = ok[np.argmax(d)]
+            else:
+                pick = ok[np.argmin(((P[ok] - P[idx].mean(axis=0)) ** 2).sum(axis=1))]       # the region's middle
+            chosen.append((P[pick], w))
+            res["bumps"][w] = P[pick]
+        # a placebo is only a placebo outside every bump's reach: at least one full width plus 4 mm from each centre
+        far = [c for c in cand if all(np.linalg.norm(P[c] - q) >= qw + 4.0 for q, qw in chosen)
+               and inside[tree.query_ball_point(P[c], 2.0)].mean() >= SITE_INSIDE_FRACTION]
+        if far:
+            far = np.array(far)
+            res["placebo"] = P[far[np.argmax(cKDTree(np.array([q for q, _ in chosen])).query(P[far])[0])]] if chosen else P[far[0]]
+        out[name] = res
+    return out
+
+
+def simulate_regions(scale, sigmas, seeds, gains=REGION_GAINS, widths=REGION_WIDTHS_MM, height=WIDTH_HEIGHT_MM, only=None, setting="default"):
+    """What each region's detail gain buys and costs, on synthetic truth. One truth per region (the lab skin plus that region's bumps
+    of `widths` at `height`), a control without them; for each gain g, region r is fitted with detail_gain_regions={r: g} and the rest
+    at the global gain, both truths scanned with the same noise. Per region, width and gain: recovered share (fit with - fit without,
+    along the normal, over the bump), the effective gain at the bump (the blended gain field there, so leakage over the region's border
+    shows), the placebo floor, and the control fit's error against the truth over the region's seen skin (noise amplification).
+    -> {region: {"sites": {...}, "results": {str(g): {str(sigma): {...}}}}}."""
+    lab, F = mouth.load_lab_mesh(fx.SKIN)
+    fixture = fx.load_fixture()
+    sk = fx.skin_regions(lab, F)
+    rim_dist = sk[1]
+    fregions = detail_mod.feature_regions(lab, sk)
+    s = scale
+    T0 = s * lab
+    nrm = geo.vertex_normals(T0, F) * nonrigid.outward_sign(T0, F)
+    part = {k: v for k, v in detail_mod.partition(fregions, len(T0)).items() if k != "rest"}
+    sites = pick_region_sites(lab, F, rim_dist, s, fregions, widths)
+    centre = T0.mean(axis=0) * np.array([1, 1, 0]) + np.array([0, 0, T0[:, 2].min() - DISTANCE_MM])
+    origin, dirs = make_rays(centre, 0.5 * np.ptp(T0[:, 0]) + 5, 0.5 * np.ptp(T0[:, 1]) + 5)
+    cache_c = Path(config.REPO_ROOT) / "cache" / "synthetic_bumps_v4_{0:.3f}.npz".format(s)
+    if cache_c.exists():
+        z = np.load(cache_c)
+        pts_c, idx_c = z["pts_c"], z["idx_c"]
+    else:
+        pts_c, idx_c = cast(T0, F, origin, dirs)
+    iters = SETTINGS[setting][2]
+    out = {}
+    for r, site in sites.items():
+        if only and r not in only:
+            continue
+        have = {w: c for w, c in site["bumps"].items() if c is not None}
+        info = {"bumps": {("%g" % w): (None if c is None else [float(x) for x in c]) for w, c in site["bumps"].items()},
+                "not_placed": {("%g" % w): why for w, why in site["reason"].items()}}
+        out[r] = {"sites": info, "results": {}}
+        if not have:
+            print("  %-9s no bump fits" % r)
+            continue
+        Tb, own_sites = T0.copy(), {}
+        for w, c in have.items():
+            sg = w / FWHM_PER_SIGMA
+            own = height * np.exp(-((T0 - c) ** 2).sum(axis=1) / (2 * sg ** 2))
+            Tb = Tb + own[:, None] * nrm
+            own_sites[w] = (own > 0.5 * height, own)
+        plc = None if site["placebo"] is None else np.exp(-((T0 - site["placebo"]) ** 2).sum(axis=1) / (2 * (4.0 / FWHM_PER_SIGMA) ** 2)) > 0.5
+        cache = Path(config.REPO_ROOT) / "cache" / "synthetic_region_{0}_{1:.3f}_{2}.npz".format(r, s, "_".join("%g" % w for w in have))
+        if cache.exists():
+            z = np.load(cache)
+            pts_b, idx_b = z["pts"], z["idx"]
+        else:
+            t0 = time.perf_counter()
+            pts_b, idx_b = cast(Tb, F, origin, dirs)
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(cache, pts=pts_b, idx=idx_b)
+            print("  %-9s ray cast %.0f s" % (r, time.perf_counter() - t0), flush=True)
+        for g in gains:
+            res = {}
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(fs.overrides(**dict(setting_overrides(setting), detail_gain_regions={r: g})))
+                gfield = detail_mod.gain_field(len(T0), F, fregions, fs.DETAIL_GAIN, {r: g})
+                for sg in sigmas:
+                    acc = {w: [] for w in have}
+                    pl, noise, cov = [], [], []
+                    for seed in range(seeds if sg > 0 else 1):
+                        fits = []
+                        for pts, idx in ((pts_b, idx_b), (pts_c, idx_c)):
+                            cl, cn = scan(pts, idx, dirs, origin, sg, seed)
+                            X, _x0, ctx = fs.fit_skin(lab, F, make_mv(cl, cn, T0, fixture, s, origin), fixture, s, gap_ref=s * lab,
+                                                      verbose=False, detail=True, smooth_skin=iters)
+                            fits.append(X)
+                        for w, (mask, own) in own_sites.items():
+                            acc[w].append(recovery(fits[0], fits[1], nrm, own, mask))
+                        diff = ((fits[0] - fits[1]) * nrm).sum(axis=1)
+                        if plc is not None:
+                            pl.append(abs(diff[plc].mean()))
+                        sn = (ctx["face_region"] & np.isfinite(ctx["near"]) & (ctx["unseen_ramp"] == 0))
+                        m = np.zeros(len(T0), dtype=bool)
+                        m[part[r]] = True
+                        m &= sn
+                        cov.append(float(m.sum() / max(len(part[r]), 1)))
+                        if m.sum():
+                            noise.append(float(np.sqrt(np.mean(((fits[1] - T0)[m] * nrm[m]).sum(axis=1) ** 2))))
+                    res[str(sg)] = {"recovered": {("%g" % w): float(np.nanmean(a)) for w, a in acc.items()},
+                                    "effective_gain": {("%g" % w): float(gfield[own_sites[w][0]].mean()) for w in have},
+                                    "placebo_abs_mm": None if not pl else float(np.mean(pl)),
+                                    "region_error_mm": None if not noise else float(np.mean(noise)),
+                                    "region_seen_share": float(np.mean(cov))}
+            out[r]["results"]["%g" % g] = res
+            last = res[str(sigmas[-1])]
+            print("  %-9s gain %.1f sigma %g: " % (r, g, sigmas[-1]) + "  ".join(
+                "%s mm %.2f (g_eff %.2f)" % (w, last["recovered"][w], last["effective_gain"][w]) for w in last["recovered"]) +
+                "  | placebo %s, error %s mm, seen %.0f%%" % (
+                    "n/a" if last["placebo_abs_mm"] is None else "%.2f" % last["placebo_abs_mm"],
+                    "n/a" if last["region_error_mm"] is None else "%.2f" % last["region_error_mm"], 100 * last["region_seen_share"]), flush=True)
+    return out
+
+
 def figure_widths(path, out, widths, sigma, nose=None):
     import matplotlib
     matplotlib.use("Agg")
@@ -430,6 +587,9 @@ def main(argv=None):
     ap.add_argument("--settings", nargs="*", default=list(SETTINGS), choices=list(SETTINGS))
     ap.add_argument("--widths", nargs="*", type=float, default=None,
                     help="width sweep instead of the height sweep: bump widths in mm (e.g. 2 4 8 16 32), fixed height")
+    ap.add_argument("--regions", action="store_true", help="per-region pricing of the detail gain (REGION_GAINS x REGION_WIDTHS_MM)")
+    ap.add_argument("--only", nargs="*", default=None, help="with --regions: just these regions")
+    ap.add_argument("--gains", nargs="*", type=float, default=list(REGION_GAINS), help="with --regions")
     ap.add_argument("--replot", metavar="RUN_DIR", default=None,
                     help="redraw the report figure and print the half-recovery widths from a finished width sweep's metrics.json")
     args = ap.parse_args(argv)
@@ -443,6 +603,15 @@ def main(argv=None):
             print("{0}: half of a feature kept at {1} mm wide; recovered {2}".format(
                 k, None if v["half_width_mm"] is None else round(v["half_width_mm"], 1), {w: round(r, 2) for w, r in v["recovered"].items()}))
         print("figure:", Path(args.replot) / "views" / "width_report.png")
+        return
+    if args.regions:
+        sigmas = [x for x in args.sigmas if x in (0.0, 1.0)] or [1.0]
+        with cio.RunDir("synthetic_bumps", "region_gain", "tools/synthetic_bumps.py --regions") as rd:
+            rd.metrics.update({"scale": args.scale, "height_mm": WIDTH_HEIGHT_MM, "widths_mm": list(REGION_WIDTHS_MM), "gains": args.gains,
+                               "sigmas_mm": sigmas, "seeds": args.seeds, "global_gain": fs.DETAIL_GAIN, "site_rules": SITE_RULES,
+                               "site_inside_fraction": SITE_INSIDE_FRACTION})
+            rd.metrics["regions"] = simulate_regions(args.scale, sigmas, args.seeds, tuple(args.gains), only=args.only)
+            print("run:", rd.path)
         return
     if args.widths is not None:
         sigmas = [x for x in args.sigmas if x in (0.0, 1.0)] or [1.0]

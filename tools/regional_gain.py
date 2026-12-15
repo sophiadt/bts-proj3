@@ -2,7 +2,7 @@
 
     $MP tools/regional_gain.py controls                      # synthetic positive, negative and banding controls
     $MP tools/regional_gain.py reliability CAPTURE [--cross OTHER] [--controls RUN_DIR]
-    $MP tools/regional_gain.py sweep CAPTURE                 # one region at a time (written in a later step)
+    $MP tools/regional_gain.py sweep CAPTURE [--combo forehead=0.4,cheeks=0.4] [--no-heldout]
 
 reliability: the scan is split at random into two halves; each half is fitted at the pipeline's detail gain and at gain 0
 (everything else identical, the denoise window halved to match the halved density), and the detail displacement
@@ -30,6 +30,13 @@ scan), which both halves reproduce, and lumpiness is the fine-scale part. So R i
 neighbour averaging (features narrower than roughly 10 mm), against its own controls: a positive control with fine-scale relief
 (FINE_RELIEF_RMS_MM, FINE_RELIEF_ITERS passes of smoothing), and the same noise and stripe controls. It is read the same way: a region
 whose fine-scale R sits inside the noise-only range has fine detail that is not reproducible; stripes make it higher, not lower.
+
+sweep: each region at SWEEP_GAINS with every other region at the global gain (a sparse `detail_gain_regions`, so no new ablation rows),
+each row measured per region over seen skin only (lumpiness against the lab skin, scan-to-skin median, folds; coverage and status with
+every value) and globally (RMS, folds, 5-fold held-out landmark error). Then one combination (default: forehead and cheeks at 0.4, the
+earlier test) is fitted and compared with what adding the single-region effects predicts: a gap above INTERACTION_FLAG (10 % of the
+single-region effect) means the blend between regions leaks and `blend_iters` is revisited. A seam picture of the gain field and of
+the (combination - global) displacement is saved.
 
 The pre-registered rule for a region's gain (written before any number existed, tools/regional_gain.decide):
   R_nose >= 0.7 and the controls valid:  g = min(0.8, 0.8 R_region / R_nose) rounded to 0.1; regions with insufficient
@@ -66,6 +73,9 @@ CAVEAT = ("R bounds random error only: both halves share the session's sensor an
 BAND_PERIODS_PX = (8.0, 16.0, 32.0)      # stripe periods of the banding controls, in depth pixels (a ray sample is 2 px)
 BAND_AMP_MM = 0.5
 RELIEF_RMS_MM, RELIEF_SMOOTH_ITERS = 1.5, 60
+SWEEP_GAINS = (0.0, 0.2, 0.4, 1.0)
+DEFAULT_COMBO = {"forehead": 0.4, "cheeks": 0.4}
+INTERACTION_FLAG = 0.10
 FINE_RELIEF_RMS_MM, FINE_RELIEF_ITERS = 1.0, 8
 HF_SMOOTH_ITERS = 6
 
@@ -319,6 +329,143 @@ def decide(rel, ctrl, flag_threshold, nose="nose", detail_gain=None):
     return out
 
 
+# --- the one-region-at-a-time sweep ---------------------------------------------------------------------------------------------
+
+def held_out_global(lab, F, fixture, mv, s, folds=5, seed=0):
+    """5-fold landmark hold-out under the current overrides (tools/heldout.py's method, without its run folders)."""
+    import heldout
+    X_all, _x0, ctx = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=s * lab, verbose=False)
+    used = np.array(ctx["metrics"]["landmarks_used"])
+    order = np.random.default_rng(seed).permutation(len(used))
+    d = []
+    for k in range(folds):
+        fold = used[order[k::folds]]
+        X_k, _a, _b = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=s * lab, verbose=False, skip_landmarks=fold)
+        d.append(heldout.distances(X_k, fixture, mv["landmarks"], fold))
+    return heldout.summary(np.concatenate(d))
+
+
+def fit_row(lab, F, fixture, mv, s, fregions, gains, do_heldout=True):
+    """One fit with `detail_gain_regions=gains`, measured. -> (row dict, X, seen mask)."""
+    lab_scaled = s * lab
+    with fs.overrides(detail_gain_regions=gains):
+        X, X0, ctx = fs.fit_skin(lab, F, mv, fixture, s, gap_ref=lab_scaled, verbose=False)
+        seen = rm.seen_mask(ctx)
+        cd = nonrigid.cloud_to_mesh_distance(mv["cloud"], X, F)
+        ok = np.isfinite(cd)
+        row = {"gains": dict(gains), "rms_mm": float(np.sqrt(np.mean(cd[ok] ** 2))),
+               "folds": int(geo.flipped_faces(X0, X, F, min_area_ratio=0.05).sum()),
+               "regions": rm.table(X, X0, F, lab_scaled, fregions, seen, mv["cloud"])}
+        if do_heldout:
+            row["held_out"] = held_out_global(lab, F, fixture, mv, s)
+    return row, X, seen
+
+
+def _value(row, region, key):
+    e = row["regions"][region][key]
+    return None if e["value"] is None else float(e["value"])
+
+
+def interaction(base, singles, combo, combo_gains):
+    """Per region in the combination: the effect on that region's lumpiness of its own single-region row (what adding the one-at-a-time
+    effects predicts for it, since the others do not touch it) against the effect in the combined fit. `gap` is the difference as a
+    share of the single effect; above INTERACTION_FLAG the blend leaks between regions."""
+    out = {}
+    for r, g in combo_gains.items():
+        b, one, both = (_value(x, r, "lumpiness_vs_lab") for x in (base, singles[(r, g)], combo))
+        if None in (b, one, both):
+            out[r] = None
+            continue
+        single, together = one - b, both - b
+        out[r] = {"single_effect": single, "combined_effect": together,
+                  "gap": None if not single else abs(together - single) / abs(single)}
+        out[r]["flag"] = bool(out[r]["gap"] is not None and out[r]["gap"] > INTERACTION_FLAG)
+    return out
+
+
+def seam_picture(path, lab, F, fregions, X_base, X_combo, combo_gains, seen):
+    """Front view of the gain field and of the (combination - global) displacement along the normals."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    g = detail_mod.gain_field(len(lab), F, fregions, fs.DETAIL_GAIN, combo_gains)
+    vn = geo.vertex_normals(X_base, F) * nonrigid.outward_sign(X_base, F)
+    delta = ((X_combo - X_base) * vn).sum(axis=1)
+    front = X_base[:, 2] < np.median(X_base[:, 2])
+    fig, axs = plt.subplots(1, 2, figsize=(9, 5.2))
+    for ax, v, title, cmap, lim in ((axs[0], g, "detail gain field", "viridis", None),
+                                    (axs[1], delta, "combination - global, along the normals (mm)", "RdBu", np.abs(delta).max())):
+        kw = {"vmin": -lim, "vmax": lim} if lim else {}
+        im = ax.scatter(X_base[front, 0], X_base[front, 1], c=v[front], s=1.5, cmap=cmap, **kw)
+        ax.set_aspect("equal")
+        ax.set_title(title, fontsize=9)
+        ax.axis("off")
+        fig.colorbar(im, ax=ax, shrink=0.7)
+    fig.suptitle("seam check: regions at " + ", ".join("%s %.1f" % kv for kv in combo_gains.items()) + ", others %.1f" % fs.DETAIL_GAIN, fontsize=10)
+    fig.savefig(path, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    ed = geo.edges(F)
+    jump = np.abs(delta[ed[:, 0]] - delta[ed[:, 1]]) / np.maximum(np.linalg.norm(X_base[ed[:, 0]] - X_base[ed[:, 1]], axis=1), 1e-9)
+    return {"delta_rms_mm": float(np.sqrt(np.mean(delta[seen] ** 2))), "delta_max_abs_mm": float(np.abs(delta).max()),
+            "edge_slope_p99_mm_per_mm": float(np.percentile(jump[seen[ed[:, 0]] & seen[ed[:, 1]]], 99))}
+
+
+def print_sweep(cid, rows, base_key):
+    base = rows[base_key]
+    names = list(base["regions"])
+    print("\n== {0}: one region at a time (others at {1}); every region value over seen skin only".format(cid, fs.DETAIL_GAIN))
+    print("baseline: rms %.2f mm, folds %d%s" % (base["rms_mm"], base["folds"],
+          "" if "held_out" not in base else ", held-out median %.2f mm" % base["held_out"]["median_mm"]))
+    for r in names:
+        print("-- %s" % r)
+        for g in sorted({0.0, 0.2, 0.4, fs.DETAIL_GAIN, 1.0}):
+            key = base_key if g == fs.DETAIL_GAIN else "%s=%g" % (r, g)
+            row = rows.get(key)
+            if row is None:
+                continue
+            e = row["regions"][r]
+            print("   gain %.1f  lumpiness %-34s scan-to-skin %-36s folds %-26s global: rms %.2f folds %d%s" % (
+                g, rm.fmt(e["lumpiness_vs_lab"], "x"), rm.fmt(e["scan_to_skin_median_mm"], " mm"), rm.fmt(e["folds"]),
+                row["rms_mm"], row["folds"], "" if "held_out" not in row else " held-out %.2f" % row["held_out"]["median_mm"]))
+
+
+def run_sweep(args):
+    cid, lab, F, fixture, mv = _load_capture(args.capture)
+    s = mv["scale"]
+    fregions = detail_mod.feature_regions(lab, fx.skin_regions(lab, F))
+    combo = dict(DEFAULT_COMBO)
+    if args.combo:
+        combo = {k: float(v) for k, v in (kv.split("=") for kv in args.combo.split(","))}
+    with cio.RunDir(cid, "regional_gain_sweep", "tools/regional_gain.py sweep") as run_:
+        rows, singles, t0 = {}, {}, time.perf_counter()
+        base_key = "all=%g" % fs.DETAIL_GAIN
+        rows[base_key], X_base, seen = fit_row(lab, F, fixture, mv, s, fregions, {}, not args.no_heldout)
+        for r in detail_mod.REGIONS:
+            for g in SWEEP_GAINS:
+                rows["%s=%g" % (r, g)], _x, _s = fit_row(lab, F, fixture, mv, s, fregions, {r: g}, not args.no_heldout)
+                singles[(r, g)] = rows["%s=%g" % (r, g)]
+                print("  %s=%g done (%.0f s)" % (r, g, time.perf_counter() - t0), flush=True)
+        ckey = "combo " + ",".join("%s=%g" % kv for kv in combo.items())
+        rows[ckey], X_combo, _s = fit_row(lab, F, fixture, mv, s, fregions, combo, not args.no_heldout)
+        for kv in combo.items():
+            if kv not in singles:
+                singles[kv] = fit_row(lab, F, fixture, mv, s, fregions, {kv[0]: kv[1]}, False)[0]
+        inter = interaction(rows[base_key], singles, rows[ckey], combo)
+        seam = seam_picture(run_.path / "views" / "seam_check.png", lab, F, fregions, X_base, X_combo, combo, seen)
+        run_.metrics.update({"capture": cid, "global_gain": fs.DETAIL_GAIN, "sweep_gains": list(SWEEP_GAINS), "coverage_floor": rm.REGION_COVERAGE_FLOOR,
+                             "baseline": base_key, "combo": combo, "rows": rows, "interaction": inter, "seam": seam,
+                             "wall_s": round(time.perf_counter() - t0, 1)})
+        print_sweep(cid, rows, base_key)
+        print("\ncombination", combo, ": rms %.2f folds %d%s" % (rows[ckey]["rms_mm"], rows[ckey]["folds"],
+              "" if "held_out" not in rows[ckey] else ", held-out median %.2f mm" % rows[ckey]["held_out"]["median_mm"]))
+        for r, v in inter.items():
+            print("  interaction %-9s %s" % (r, "n/a" if v is None else "single %+.3f, combined %+.3f, gap %.0f%%%s" % (
+                v["single_effect"], v["combined_effect"], 100 * (v["gap"] or 0), "  FLAG: the blend leaks" if v["flag"] else "")))
+        print("  seam:", seam, "->", run_.path / "views" / "seam_check.png")
+        print("run:", run_.path)
+        return run_.metrics
+
+
 # --- command line --------------------------------------------------------------------------------------------------------------
 
 def _load_capture(arg):
@@ -433,8 +580,12 @@ def main(argv=None):
     r.add_argument("--cross", default=None, help="another session of the same subject, for the cross-session figure")
     r.add_argument("--controls", default=None, help="a controls run folder (default: the latest)")
     r.add_argument("--seed", type=int, default=0)
+    w = sub.add_parser("sweep")
+    w.add_argument("capture")
+    w.add_argument("--combo", default=None, help="region=gain,... (default forehead=0.4,cheeks=0.4)")
+    w.add_argument("--no-heldout", action="store_true")
     args = ap.parse_args(argv)
-    {"controls": run_controls, "reliability": run_reliability}[args.cmd](args)
+    {"controls": run_controls, "reliability": run_reliability, "sweep": run_sweep}[args.cmd](args)
 
 
 if __name__ == "__main__":

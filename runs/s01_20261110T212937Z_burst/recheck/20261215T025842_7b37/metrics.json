@@ -1,0 +1,395 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "recheck",
+  "script": "tools/recheck.py",
+  "run_id": "20261215T025842_7b37",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T02:58:42",
+  "wall_clock_s": 27.18,
+  "git": {
+    "sha": "93f63412eedebdc7fb67d11f264ecf5d4d33367e",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "specs": [
+      "s01_20261110T212937Z_burst:front,left,right"
+    ],
+    "views": [
+      "front",
+      "left",
+      "right"
+    ],
+    "scale": 0.7385535058634822,
+    "cloud_points": 8485,
+    "regions": {
+      "cheeks": {
+        "lumpiness_vs_lab": {
+          "value": 2.8181913881585405,
+          "coverage": 0.9539473684210527,
+          "n_seen": 435,
+          "n_total": 456,
+          "status": "ok"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.7672443175474104,
+          "coverage": 0.9539473684210527,
+          "n_seen": 435,
+          "n_total": 456,
+          "status": "ok"
+        },
+        "folds": {
+          "value": 0,
+          "coverage": 0.9539473684210527,
+          "n_seen": 435,
+          "n_total": 456,
+          "status": "ok"
+        }
+      },
+      "forehead": {
+        "lumpiness_vs_lab": {
+          "value": 5.436367057597853,
+          "coverage": 0.7186629526462396,
+          "n_seen": 258,
+          "n_total": 359,
+          "status": "ok"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.8385478310852603,
+          "coverage": 0.7186629526462396,
+          "n_seen": 258,
+          "n_total": 359,
+          "status": "ok"
+        },
+        "folds": {
+          "value": 0,
+          "coverage": 0.7186629526462396,
+          "n_seen": 258,
+          "n_total": 359,
+          "status": "ok"
+        }
+      },
+      "jaw": {
+        "lumpiness_vs_lab": {
+          "value": 4.4412517355209715,
+          "coverage": 0.13787234042553193,
+          "n_seen": 162,
+          "n_total": 1175,
+          "status": "insufficient"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.42525781923823097,
+          "coverage": 0.13787234042553193,
+          "n_seen": 162,
+          "n_total": 1175,
+          "status": "insufficient"
+        },
+        "folds": {
+          "value": 0,
+          "coverage": 0.13787234042553193,
+          "n_seen": 162,
+          "n_total": 1175,
+          "status": "insufficient"
+        }
+      },
+      "brow": {
+        "lumpiness_vs_lab": {
+          "value": 0.8630539305999196,
+          "coverage": 0.8587424633936261,
+          "n_seen": 997,
+          "n_total": 1161,
+          "status": "ok"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.6920492687110966,
+          "coverage": 0.8587424633936261,
+          "n_seen": 997,
+          "n_total": 1161,
+          "status": "ok"
+        },
+        "folds": {
+          "value": 0,
+          "coverage": 0.8587424633936261,
+          "n_seen": 997,
+          "n_total": 1161,
+          "status": "ok"
+        }
+      },
+      "chin": {
+        "lumpiness_vs_lab": {
+          "value": 1.4747354723586112,
+          "coverage": 0.5885057471264368,
+          "n_seen": 256,
+          "n_total": 435,
+          "status": "insufficient"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.9027272307163318,
+          "coverage": 0.5885057471264368,
+          "n_seen": 256,
+          "n_total": 435,
+          "status": "insufficient"
+        },
+        "folds": {
+          "value": 0,
+          "coverage": 0.5885057471264368,
+          "n_seen": 256,
+          "n_total": 435,
+          "status": "insufficient"
+        }
+      },
+      "nose": {
+        "lumpiness_vs_lab": {
+          "value": 1.5025414145358944,
+          "coverage": 1.0,
+          "n_seen": 2114,
+          "n_total": 2114,
+          "status": "ok"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.41967479815978087,
+          "coverage": 1.0,
+          "n_seen": 2114,
+          "n_total": 2114,
+          "status": "ok"
+        },
+        "folds": {
+          "value": 33,
+          "coverage": 1.0,
+          "n_seen": 2114,
+          "n_total": 2114,
+          "status": "ok"
+        }
+      },
+      "lips": {
+        "lumpiness_vs_lab": {
+          "value": 1.5717687404538156,
+          "coverage": 0.6759358288770053,
+          "n_seen": 1264,
+          "n_total": 1870,
+          "status": "ok"
+        },
+        "scan_to_skin_median_mm": {
+          "value": 0.49939713970236965,
+          "coverage": 0.6759358288770053,
+          "n_seen": 1264,
+          "n_total": 1870,
+          "status": "ok"
+        },
+        "folds": {
+          "value": 0,
+          "coverage": 0.6759358288770053,
+          "n_seen": 1264,
+          "n_total": 1870,
+          "status": "ok"
+        }
+      }
+    },
+    "unseen_skin_frac": 0.12436340773341717,
+    "seen_skin_frac": 0.8137692549512732,
+    "anchor_unseen_by_class": {
+      "muscle": 0.0006107679299592425,
+      "fat": 0.3627166085198063,
+      "bone": 0.31896901987918247
+    },
+    "region_coverage_floor": 0.6,
+    "held_out": {
+      "n": 261,
+      "median_mm": 1.964364238248136,
+      "p90_mm": 4.203234834072752,
+      "rms_mm": 2.8397760776912473
+    },
+    "label": "s01_20261110T212937Z_burst:front,left,right",
+    "against": "C:\\Users\\syd3\\bts-proj3\\runs\\s01_20261110T212937Z_burst\\recheck\\20261215T025815_d6f7",
+    "diff": {
+      "regions": {
+        "cheeks": {
+          "coverage": [
+            0.9539473684210527,
+            0.9539473684210527
+          ],
+          "status": [
+            "ok",
+            "ok"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 2.8367326561455535,
+            "b": 2.8181913881585405,
+            "rel": -0.00653613513661387,
+            "coverage": 0.9539473684210527,
+            "status": "ok"
+          },
+          "lumpiness_full": [
+            2.8367326561455535,
+            2.8181913881585405
+          ],
+          "flag_intersection_moved": false
+        },
+        "forehead": {
+          "coverage": [
+            0.7186629526462396,
+            0.7186629526462396
+          ],
+          "status": [
+            "ok",
+            "ok"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 5.435199488134276,
+            "b": 5.436367057597853,
+            "rel": 0.00021481630363821486,
+            "coverage": 0.7186629526462396,
+            "status": "ok"
+          },
+          "lumpiness_full": [
+            5.435199488134276,
+            5.436367057597853
+          ],
+          "flag_intersection_moved": false
+        },
+        "jaw": {
+          "coverage": [
+            0.13787234042553193,
+            0.13787234042553193
+          ],
+          "status": [
+            "insufficient",
+            "insufficient"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 4.534808960551259,
+            "b": 4.4412517355209715,
+            "rel": -0.020630907684127543,
+            "coverage": 0.13787234042553193,
+            "status": "insufficient"
+          },
+          "lumpiness_full": [
+            4.534808960551259,
+            4.4412517355209715
+          ],
+          "flag_intersection_moved": false
+        },
+        "brow": {
+          "coverage": [
+            0.8587424633936261,
+            0.8587424633936261
+          ],
+          "status": [
+            "ok",
+            "ok"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 0.8629905269773255,
+            "b": 0.8630539305999196,
+            "rel": 7.346966231047194e-05,
+            "coverage": 0.8587424633936261,
+            "status": "ok"
+          },
+          "lumpiness_full": [
+            0.8629905269773255,
+            0.8630539305999196
+          ],
+          "flag_intersection_moved": false
+        },
+        "chin": {
+          "coverage": [
+            0.5885057471264368,
+            0.5885057471264368
+          ],
+          "status": [
+            "insufficient",
+            "insufficient"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 1.4740686818261672,
+            "b": 1.4747354723586112,
+            "rel": 0.0004523469907914635,
+            "coverage": 0.5885057471264368,
+            "status": "insufficient"
+          },
+          "lumpiness_full": [
+            1.4740686818261672,
+            1.4747354723586112
+          ],
+          "flag_intersection_moved": false
+        },
+        "nose": {
+          "coverage": [
+            1.0,
+            1.0
+          ],
+          "status": [
+            "ok",
+            "ok"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 1.5116676239534712,
+            "b": 1.5025414145358944,
+            "rel": -0.006037179915058964,
+            "coverage": 1.0,
+            "status": "ok"
+          },
+          "lumpiness_full": [
+            1.5116676239534712,
+            1.5025414145358944
+          ],
+          "flag_intersection_moved": false
+        },
+        "lips": {
+          "coverage": [
+            0.6759358288770053,
+            0.6759358288770053
+          ],
+          "status": [
+            "ok",
+            "ok"
+          ],
+          "status_change": false,
+          "coverage_fell": false,
+          "lumpiness_intersection": {
+            "a": 1.570510830058297,
+            "b": 1.5717687404538156,
+            "rel": 0.0008009562057409676,
+            "coverage": 0.6759358288770053,
+            "status": "ok"
+          },
+          "lumpiness_full": [
+            1.570510830058297,
+            1.5717687404538156
+          ],
+          "flag_intersection_moved": false
+        }
+      },
+      "unseen_skin_frac": [
+        0.16416221314052185,
+        0.12436340773341717
+      ],
+      "held_out_median_mm": [
+        1.9656219742124863,
+        1.964364238248136
+      ],
+      "status_changed": [],
+      "coverage_fell": []
+    },
+    "invariants_broken": []
+  }
+}
