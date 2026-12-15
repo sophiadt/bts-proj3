@@ -38,6 +38,56 @@ EDGE_WIN = 2               # (silhouette landmarks 234/454/132/361 measured 13-3
 FACE_OUTLINE_SHRINK = 0.03 # cloud kept inside the face-oval outline, pulled 3% inward
 
 
+def sample_depth(depth, u, v, windows=(1, 3)):
+    """Median depth (m) around pixel (u, v), as the app's sampleDepth does: the 3x3 neighbourhood, widened to 7x7 if it
+    has no reading. `depth` has NaN where there is none. -> float or None."""
+    h, w = depth.shape
+    if not (np.isfinite(u) and np.isfinite(v)):
+        return None
+    iu, iv = int(round(u)), int(round(v))
+    if not (0 <= iu < w and 0 <= iv < h):
+        return None
+    for r in windows:
+        win = depth[max(iv - r, 0):iv + r + 1, max(iu - r, 0):iu + r + 1]
+        win = win[np.isfinite(win) & (win > 0)]
+        if win.size:
+            return float(np.median(win))
+    return None
+
+
+def lift_pixels(depth, K, uv):
+    """Camera-frame points (mm) for depth pixels `uv` (N,2) against the merged depth map, NaN where no depth.
+    K: {"fx","fy","cx","cy"} at the depth map's size (View.K)."""
+    out = np.full((len(uv), 3), np.nan)
+    for i, (u, v) in enumerate(uv):
+        z = sample_depth(depth, u, v)
+        if z is not None:
+            out[i] = [(u - K["cx"]) * z / K["fx"] * 1000.0, (v - K["cy"]) * z / K["fy"] * 1000.0, z * 1000.0]
+    return out
+
+
+def burst_landmark_pixels(frames, dw, dh):
+    """Per-frame MediaPipe landmarks (F,478,2), normalised x, y as the app gets them -> depth pixels (F,478,2), by the app's
+    mapping: column = lm.y * width, row = (1 - lm.x) * height. Frames with no face (null) are NaN."""
+    arr = np.full((len(frames), mp.N_LANDMARKS, 2), np.nan)
+    for k, fr in enumerate(frames):
+        if fr is None:
+            continue
+        a = np.array([p if p is not None else [np.nan, np.nan] for p in fr], dtype=np.float64)
+        arr[k, :, 0] = a[:, 1] * dw
+        arr[k, :, 1] = (1.0 - a[:, 0]) * dh
+    return arr
+
+
+def average_pixels(px, mode="median"):
+    """The burst's landmark pixel positions combined across frames (NaN-aware): the jitter is random per frame, the true
+    position is not. -> (478,2), and the per-landmark spread (478,) = std of the frames, pixels."""
+    with np.errstate(all="ignore"):
+        centre = np.nanmedian(px, axis=0) if mode == "median" else np.nanmean(px, axis=0)
+        spread = np.sqrt(np.nanmean(np.nansum((px - centre) ** 2, axis=2) * np.isfinite(px[..., 0]), axis=0))
+    return centre, spread
+
+
 class View(object):
     def __init__(self, folder, prefix):
         self.folder, self.prefix = Path(folder), prefix
@@ -51,7 +101,31 @@ class View(object):
             self.meta = json.load(fh)
         self.depth = self._load_depth()
         self.K = self._intrinsics()
+        self.landmarks_source = "single frame"
+        self._use_burst_landmarks()
         self.unreliable = self._depth_outliers()
+
+    def _use_burst_landmarks(self):
+        """If the app saved the burst's per-frame 2D landmarks (`<prefix>landmarks_burst_2d.json`), replace the single-frame
+        landmarks by the median over the frames, lifted once against the merged depth. Landmarks the burst has no
+        usable frame for keep their single-frame position. Format: {"landmarks_2d": [frame, ...]} with each frame a list of
+        478 [x, y] (MediaPipe normalised, as the app reads them) or null."""
+        path = self.folder / (self.prefix + "landmarks_burst_2d.json")
+        if not path.exists() or self.depth is None or self.K is None:
+            return
+        with open(path, encoding="utf-8") as fh:
+            frames = json.load(fh).get("landmarks_2d") or []
+        if len(frames) < 3:
+            return
+        dh, dw = self.depth.shape
+        px = burst_landmark_pixels(frames, dw, dh)
+        centre, spread = average_pixels(px)
+        lifted = lift_pixels(self.depth, self.K, centre)
+        have = np.isfinite(lifted).all(axis=1)
+        self.landmarks_single_frame = self.landmarks.copy()
+        self.landmarks = np.where(have[:, None], lifted, self.landmarks)
+        self.landmark_spread_px = spread
+        self.landmarks_source = "median of {0} burst frames".format(int((np.isfinite(px[..., 0]).any(axis=1)).sum()))
 
     @property
     def valid(self):

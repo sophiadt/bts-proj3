@@ -77,6 +77,8 @@ ROWS = {
                                        {"detail_gain_regions": {"forehead": 0.4, "cheeks": 0.4, "nose": 1.0, "brow": 1.0, "lips": 1.0}}),
     "regional:fh0.2,cheeks0.4,face1.2": (dict(detail=True, smooth_skin=40), {}, 16,
                                           {"detail_gain_regions": {"forehead": 0.2, "cheeks": 0.4, "nose": 1.2, "brow": 1.0, "lips": 1.0, "chin": 1.0}}),
+    "default+unseen_affine": (dict(detail=True, smooth_skin=40), {}, 16, {"unseen_mode": "affine"}),
+    "default+unseen_quadratic": (dict(detail=True, smooth_skin=40), {}, 16, {"unseen_mode": "quadratic"}),
     "default+gain0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.0}),
     "default+gain0.4": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.4}),
     "default+gain1.0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 1.0}),

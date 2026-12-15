@@ -281,3 +281,58 @@ def test_detail_pass_with_a_uniform_gain_array_equals_the_scalar():
     assert np.array_equal(a, b)
     c, _ = detail.detail_pass(V, F, cloud, cn, seen, gain=np.where(V[:, 0] > 0, 0.8, 0.2))
     assert not np.array_equal(a, c)
+
+
+def test_unseen_targets_recover_a_known_deformation_and_are_capped():
+    from pipeline import fit_subject as fs
+    rng = np.random.default_rng(7)
+    X0 = rng.uniform(-60, 60, size=(600, 3))
+    A = np.array([[0.05, 0.01, 0.0], [0.0, -0.03, 0.02], [0.01, 0.0, 0.04]])
+    b = np.array([2.0, -1.0, 0.5])
+    seen = X0[:, 1] > -10                                                # the "front"; the rest is unseen
+    X = X0 + X0 @ A.T + b
+    tgt = fs.unseen_targets(X0, X, seen, "affine", ridge=0.0)
+    assert np.allclose(tgt, X, atol=1e-6)                                # an affine deformation is extrapolated exactly
+    q = rng.normal(0, 1e-3, size=(3,))
+    Xq = X0 + np.c_[q[0] * X0[:, 0] ** 2, q[1] * X0[:, 1] * X0[:, 2], q[2] * X0[:, 2] ** 2]
+    tq = fs.unseen_targets(X0, Xq, seen, "quadratic", ridge=0.0)
+    assert np.allclose(tq, Xq, atol=1e-5)
+    # cap: a model far outside the data cannot exceed cap x the largest seen displacement
+    Xw = X0 + np.c_[np.zeros(600), np.zeros(600), 0.0001 * X0[:, 0] ** 2 * (X0[:, 1] > -10)]
+    tw = fs.unseen_targets(X0, Xw, seen, "quadratic", ridge=0.0, cap=1.5)
+    limit = 1.5 * np.linalg.norm((Xw - X0)[seen], axis=1).max()
+    assert np.linalg.norm(tw - X0, axis=1).max() <= limit + 1e-9
+    assert fs.UNSEEN_MODE == "tether"                                    # off by default
+
+
+def test_burst_landmarks_average_jitter_and_relift_against_the_merged_depth():
+    from pipeline import capture as cap
+    dh, dw = 120, 160
+    depth = np.full((dh, dw), 0.35)                                      # a flat wall at 350 mm
+    K = {"fx": 400.0, "fy": 400.0, "cx": 80.0, "cy": 60.0}
+    rng = np.random.default_rng(11)
+    truth_px = np.stack([rng.uniform(40, 120, 478), rng.uniform(30, 90, 478)], axis=1)     # (column, row)
+    # MediaPipe normalised coordinates for those pixels: column = y*dw, row = (1 - x)*dh
+    norm = np.stack([1.0 - truth_px[:, 1] / dh, truth_px[:, 0] / dw], axis=1)
+    jitter_px = 1.0
+    frames = []
+    for _ in range(16):
+        j = rng.normal(0, jitter_px, size=(478, 2))
+        frames.append([[float(1.0 - (truth_px[i, 1] + j[i, 1]) / dh), float((truth_px[i, 0] + j[i, 0]) / dw)] for i in range(478)])
+    px = cap.burst_landmark_pixels(frames, dw, dh)
+    single = px[0]
+    avg, spread = cap.average_pixels(px)
+    err_single = np.linalg.norm(single - truth_px, axis=1).mean()
+    err_avg = np.linalg.norm(avg - truth_px, axis=1).mean()
+    assert err_avg < 0.5 * err_single                                    # 16 frames: ~4x less jitter in theory, > 2x in practice
+    assert abs(np.median(spread) - jitter_px * np.sqrt(2)) < 0.25        # the measured spread recovers the jitter
+    lifted = cap.lift_pixels(depth, K, avg)
+    assert np.allclose(lifted[:, 2], 350.0)                              # depth read at the averaged pixel
+    expect_x = (avg[:, 0] - K["cx"]) * 350.0 / K["fx"]
+    assert np.allclose(lifted[:, 0], expect_x)
+    nan_frames = frames[:2] + [None] + frames[3:]
+    assert np.isfinite(cap.average_pixels(cap.burst_landmark_pixels(nan_frames, dw, dh))[0]).all()   # a missed frame is skipped
+    hole = depth.copy()
+    hole[50:70, 70:90] = np.nan
+    assert cap.sample_depth(hole, 80.0, 60.0, windows=(1, 3)) is None    # the window is all holes: no reading
+    assert cap.sample_depth(hole, 71.0, 60.0, windows=(1, 3)) == 0.35    # the wider window reaches valid pixels

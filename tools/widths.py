@@ -141,6 +141,42 @@ def measure_fit(X, F, cam, lm_px, lm_valid, fixture, z0, ramp_status=None):
     return out, mask
 
 
+def capture_setup(capture_arg, view_name="front", scale=0.5):
+    """What a width measurement of any fit of this capture needs: the capture camera (as tools/reproject.py builds it), the
+    photo's landmark pixels and the views. -> dict."""
+    folder = cap.resolve_capture(capture_arg)
+    cid = cap.capture_id(folder)
+    manifest = cap.read_manifest(folder) or {}
+    views = cap.load_capture(folder)
+    if manifest.get("labels") == "swapped":
+        fs.relabel(views)
+    view = views[view_name]
+    lab, F = mouth.load_lab_mesh(fx.SKIN)
+    fixture = fx.load_fixture()
+    photo = Image.open(folder / (view.prefix + "rgb.jpg")).convert("RGB")
+    W0, H0 = photo.size
+    W, H = int(round(W0 * scale)), int(round(H0 * scale))
+    al = rigid.align(lab, fixture, cap.to_template(view.landmarks), view.valid)
+    cam = rp.camera_from_alignment(al["R"], al["t"], rp.photo_K(view.meta, W), W, H)
+    lm = view.landmarks
+    lm_valid = np.isfinite(lm).all(axis=1)
+    lm_px = np.full((478, 2), np.nan)
+    lm_px[lm_valid] = np.stack([cam.K[0, 0] * lm[lm_valid, 0] / lm[lm_valid, 2] + cam.K[0, 2],
+                                cam.K[1, 1] * lm[lm_valid, 1] / lm[lm_valid, 2] + cam.K[1, 2]], axis=1)
+    return {"cid": cid, "folder": folder, "views": views, "view": view, "lab": lab, "F": F, "fixture": fixture, "photo": photo,
+            "cam": cam, "lm_px": lm_px, "lm_valid": lm_valid, "scale": scale}
+
+
+def measure_setup(setup, X, st=None):
+    """measure_fit for a fit X of the capture in `setup`. -> (result dict, render mask)."""
+    lab, F = setup["lab"], setup["F"]
+    loops = fx.skin_regions(lab, F)[2]["loops"]
+    z0 = float(np.median(setup["cam"].to_cam(X[np.asarray(loops["mouth"])])[:, 2]))
+    res, mask = measure_fit(X, F, setup["cam"], setup["lm_px"], setup["lm_valid"], setup["fixture"], z0, st)
+    res["face_distance_mm"] = z0
+    return res, mask
+
+
 def run(capture_arg, view_name="front"):
     folder = cap.resolve_capture(capture_arg)
     cid = cap.capture_id(folder)
