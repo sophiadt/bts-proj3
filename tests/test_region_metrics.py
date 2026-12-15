@@ -124,3 +124,36 @@ def test_feature_metric_with_seen_adds_coverage_and_status_to_every_region():
     assert out["nose"]["status"] == "ok" and out["nose"]["coverage"] == 1.0
     assert out["chin"]["status"] == "insufficient" and out["chin"]["coverage"] == 0.0
     assert "coverage" not in detail.feature_metric(V, F, cloud, fr)["nose"]          # unchanged when seen is not given
+
+
+def test_split_half_reads_agreement_and_none_when_there_is_nothing_to_compare():
+    rng = np.random.default_rng(0)
+    sig = rng.normal(0, 1.0, 400)
+    a, b = sig + rng.normal(0, 0.3, 400), sig + rng.normal(0, 0.3, 400)
+    s = rm.split_half(a, b, np.ones(400, dtype=bool))
+    assert s["r"] > 0.85 and s["R_half"] > s["r"]                           # Spearman-Brown raises the half-vs-half r
+    n = rm.split_half(rng.normal(0, 1, 400), rng.normal(0, 1, 400), np.ones(400, dtype=bool))
+    assert abs(n["r"]) < 0.2                                                # independent noise: no agreement
+    assert rm.split_half(a, b, np.arange(400) < 10)["R_half"] is None       # too few vertices
+    assert rm.split_half(np.zeros(400), b, np.ones(400, dtype=bool))["r"] is None   # no variance
+
+
+def _plane_points(step=1.0, n=70, seed=0):
+    rng = np.random.default_rng(seed)
+    xs, ys = np.meshgrid(np.arange(n) * step, np.arange(n) * step)
+    P = np.c_[xs.ravel(), ys.ravel(), np.zeros(n * n)] + rng.normal(0, 0.05, (n * n, 3)) * [1, 1, 0]
+    return P
+
+
+def test_banding_sees_stripes_and_their_wavelength_and_not_noise():
+    P = _plane_points()
+    stripes = 0.4 * np.sin(2 * np.pi * (P[:, 0] * np.cos(0.3) + P[:, 1] * np.sin(0.3)) / 7.0)
+    b = rm.banding(P, stripes, np.arange(len(P)))
+    assert b["coherence"] > 0.9 and b["peak_power_frac"] > 0.3
+    assert b["dominant_wavelength_mm"] == pytest.approx(7.0, rel=0.2)
+    noise = np.random.default_rng(1).normal(0, 0.4, len(P))
+    q = rm.banding(P, noise, np.arange(len(P)))
+    assert q["coherence"] < 0.35 and q["peak_power_frac"] < b["peak_power_frac"]
+    blobs = 0.4 * np.sin(P[:, 0] / 3.0) * np.sin(P[:, 1] / 3.0)             # no single direction
+    assert rm.banding(P, blobs, np.arange(len(P)))["coherence"] < b["coherence"]
+    assert rm.banding(P, stripes, np.arange(8)) is None                     # a region too small to say

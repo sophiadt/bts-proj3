@@ -111,3 +111,86 @@ def compare(X_a, seen_a, lab_a, X_b, seen_b, lab_b, F, fregions, floor=None):
         out[name] = {"intersection": inter, "full": {"a": full_a, "b": full_b},
                      "status_change": full_a["status"] != full_b["status"]}
     return out
+
+
+# --- reliability of the detail displacement: is it reproducible, and does it look like banding? ---------------------------------
+
+MIN_RELIABILITY_VERTICES = 30
+
+
+def split_half(d_a, d_b, mask):
+    """How well two independent half-scan fits agree on a displacement field, over the vertices in `mask`.
+    -> {"r": Pearson r, "R_half": 2r / (1 + r) (Spearman-Brown: the reliability of the full scan), "rms_a_mm", "rms_b_mm", "n"};
+    r and R_half are None when fewer than MIN_RELIABILITY_VERTICES or a field has no variance.
+    R bounds RANDOM error only: both halves come from one session, sensor and pose, so a systematic artefact (banding) they
+    share raises it. See tools/regional_gain.py."""
+    m = np.asarray(mask, dtype=bool) & np.isfinite(d_a) & np.isfinite(d_b)
+    out = {"r": None, "R_half": None, "n": int(m.sum()),
+           "rms_a_mm": float(np.sqrt(np.mean(d_a[m] ** 2))) if m.any() else None,
+           "rms_b_mm": float(np.sqrt(np.mean(d_b[m] ** 2))) if m.any() else None}
+    if m.sum() < MIN_RELIABILITY_VERTICES or np.std(d_a[m]) < 1e-12 or np.std(d_b[m]) < 1e-12:
+        return out
+    r = float(np.corrcoef(d_a[m], d_b[m])[0, 1])
+    out["r"] = r
+    out["R_half"] = float(2 * r / (1 + r)) if r > -0.999 else None
+    return out
+
+
+def banding(X, d, idx, grid_mm=1.0, highpass_mm=4.0, min_wavelength_mm=2.5, max_wavelength_mm=25.0):
+    """Does the displacement field `d` (one number per vertex, mm) over the region `idx` look like stripes?
+
+    The region is flattened onto its best-fit plane and `d` resampled onto a regular grid; the broad relief is removed with a
+    Gaussian high-pass (sigma `highpass_mm`) so the question is about fine structure. Reports
+      coherence            orientation coherence of the gradient structure tensor over the region interior: 1 = the fine
+                           structure runs one way (stripes), 0 = no preferred direction (noise or blobs)
+      orientation_deg      the stripes' direction in the plane's own axes (not tied to the sensor; see the depth-map check)
+      dominant_wavelength_mm, peak_power_frac
+                           the strongest spatial frequency between the two wavelength limits and the share of the fine-structure
+                           power inside a small neighbourhood of it (a stripe pattern concentrates power; noise spreads it)
+      hp_rms_mm            the high-passed field's RMS (how much fine structure there is at all)
+    A warning light, not proof: the controls in tools/regional_gain.py calibrate where it fires. -> dict, or None when the
+    region is too small."""
+    from scipy.ndimage import binary_erosion, gaussian_filter
+    from scipy.interpolate import griddata
+    idx = np.asarray(idx, dtype=np.int64)
+    ok = np.isfinite(d[idx])
+    idx = idx[ok]
+    if len(idx) < MIN_RELIABILITY_VERTICES:
+        return None
+    P = np.asarray(X, dtype=np.float64)[idx]
+    c = P.mean(axis=0)
+    _u, _s, vt = np.linalg.svd(P - c, full_matrices=False)
+    uv = (P - c) @ vt[:2].T
+    lo, hi = uv.min(axis=0), uv.max(axis=0)
+    nx, ny = int((hi[0] - lo[0]) / grid_mm) + 1, int((hi[1] - lo[1]) / grid_mm) + 1
+    if nx < 12 or ny < 12:
+        return None
+    gx, gy = np.meshgrid(lo[0] + grid_mm * np.arange(nx), lo[1] + grid_mm * np.arange(ny))
+    val = griddata(uv, np.asarray(d)[idx], (gx, gy), method="linear")
+    inside = np.isfinite(val)
+    if inside.sum() < 100:
+        return None
+    filled = np.where(inside, val, np.nanmean(val))
+    hp = filled - gaussian_filter(filled, highpass_mm / grid_mm)
+    core = binary_erosion(inside, iterations=max(1, int(round(highpass_mm / grid_mm))))
+    if core.sum() < 50:
+        return None
+    gy_, gx_ = np.gradient(hp)
+    jxx, jyy, jxy = (gx_[core] ** 2).mean(), (gy_[core] ** 2).mean(), (gx_[core] * gy_[core]).mean()
+    tr = jxx + jyy
+    coherence = float(np.sqrt((jxx - jyy) ** 2 + 4 * jxy ** 2) / tr) if tr > 1e-18 else 0.0
+    orient = float(np.degrees(0.5 * np.arctan2(2 * jxy, jxx - jyy)))
+    win = np.outer(np.hanning(ny), np.hanning(nx)) * core
+    spec = np.abs(np.fft.fftshift(np.fft.fft2((hp - hp[core].mean()) * win))) ** 2
+    fy = np.fft.fftshift(np.fft.fftfreq(ny, grid_mm))[:, None]
+    fx = np.fft.fftshift(np.fft.fftfreq(nx, grid_mm))[None, :]
+    f = np.hypot(fx, fy)
+    band = (f > 1.0 / max_wavelength_mm) & (f < 1.0 / min_wavelength_mm)
+    if not band.any() or spec[band].sum() <= 0:
+        return None
+    pk = np.unravel_index(np.argmax(np.where(band, spec, 0.0)), spec.shape)
+    near = (np.abs(np.arange(ny)[:, None] - pk[0]) <= 1) & (np.abs(np.arange(nx)[None, :] - pk[1]) <= 1)
+    mirror = (np.abs(np.arange(ny)[:, None] - (ny - pk[0])) <= 1) & (np.abs(np.arange(nx)[None, :] - (nx - pk[1])) <= 1)
+    frac = float(spec[(near | mirror) & band].sum() / spec[band].sum())
+    return {"coherence": coherence, "orientation_deg": orient, "dominant_wavelength_mm": float(1.0 / f[pk]),
+            "peak_power_frac": frac, "hp_rms_mm": float(np.sqrt(np.mean(hp[core] ** 2))), "n_grid": int(core.sum())}
