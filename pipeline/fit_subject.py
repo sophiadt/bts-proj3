@@ -77,6 +77,10 @@ SMOOTH_SKIN_ITERS = 40
 ANGLE_POWER = 0.0      # > 0: weight each scan point by cos(view angle) ** this in the fit and the detail pass
 LM_PATCH_RINGS = 0     # > 0: constrain the mean of each landmark's vertex patch (vertex + this many rings), not one vertex
 DETAIL_GAIN = detail_mod.GAIN
+UNSEEN_MODE = "tether"     # "tether" (unseen skin held at the start shape), "affine" or "quadratic": unseen skin follows a
+                           # low-order model of the seen skin's displacement (unseen_targets); off by default
+UNSEEN_CAP = 1.5           # the model's displacement is capped at this multiple of the largest seen displacement
+DETAIL_GAIN_REGIONS = None   # dict region -> gain (nose, brow, lips, chin, cheeks, jaw, forehead); None = DETAIL_GAIN everywhere
 DENOISE_SIGMA_N = None   # set (radians) for the edge-preserving denoise instead of the isotropic one; off by default
 # Openings and importance (first real capture): pulling the eye and mouth holes
 # onto the eyelid and inner-lip contours took them from 4.6 mm to 0.19 mm off;
@@ -164,6 +168,35 @@ def relabel(views):
         v.unreliable = v.unreliable[perm]
 
 
+def _poly_basis(P, mode, centre, scale=50.0):
+    q = (np.asarray(P, dtype=np.float64) - centre) / scale
+    cols = [np.ones(len(q)), q[:, 0], q[:, 1], q[:, 2]]
+    if mode == "quadratic":
+        cols += [q[:, 0] ** 2, q[:, 1] ** 2, q[:, 2] ** 2, q[:, 0] * q[:, 1], q[:, 0] * q[:, 2], q[:, 1] * q[:, 2]]
+    return np.stack(cols, axis=1)
+
+
+def unseen_targets(X0, X, seen, mode, ridge=1e-3, cap=UNSEEN_CAP):
+    """Where unseen skin should go: the start positions plus a low-order model of the SEEN skin's displacement.
+
+    Fits d = X - X0 on the seen vertices (least squares, affine = 12 parameters or quadratic = 30, a small ridge on
+    the non-constant terms) and evaluates it at every vertex. Extrapolated displacement is capped at `cap` times the
+    largest seen displacement, so a quadratic cannot run away outside the data. -> (N,3) target positions."""
+    seen = np.asarray(seen, dtype=bool)
+    centre = X0[seen].mean(axis=0)
+    B = _poly_basis(X0, mode, centre)
+    d = X - X0
+    A = B[seen]
+    reg = ridge * np.eye(A.shape[1])
+    reg[0, 0] = 0.0
+    coef = np.linalg.solve(A.T @ A + reg * len(A), A.T @ d[seen])
+    pred = B @ coef
+    limit = cap * np.linalg.norm(d[seen], axis=1).max()
+    norm = np.linalg.norm(pred, axis=1)
+    pred = pred * np.minimum(1.0, limit / np.maximum(norm, 1e-12))[:, None]
+    return X0 + pred
+
+
 def view_angle_weights(mv, power):
     """nonrigid.angle_weights for a merged capture: each scan point against the camera it came from
     (mv['per_view'][view]['camera_centre']); None if the capture does not carry its cameras."""
@@ -176,16 +209,17 @@ def view_angle_weights(mv, power):
 
 @contextlib.contextmanager
 def overrides(denoise_k=None, sigma_n=None, nonrigid=None, angle_power=None, patch_rings=None, detail_gain=None,
-              lm_weight=None, hole_weight=None):
+              lm_weight=None, hole_weight=None, detail_gain_regions=None, unseen_mode=None):
     """Set the fit's module-level settings for a block and restore them after (the studies in tools/ use it)."""
     g = globals()
     names = {"DENOISE_K": denoise_k, "DENOISE_SIGMA_N": sigma_n, "ANGLE_POWER": angle_power,
-             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain, "LM_WEIGHT": lm_weight, "HOLE_WEIGHT": hole_weight}
+             "LM_PATCH_RINGS": patch_rings, "DETAIL_GAIN": detail_gain, "LM_WEIGHT": lm_weight, "HOLE_WEIGHT": hole_weight,
+             "DETAIL_GAIN_REGIONS": detail_gain_regions, "UNSEEN_MODE": unseen_mode}
     saved = {k: g[k] for k in names}
     saved_nr = dict(g["NONRIGID"])
     try:
         for k, v in names.items():
-            if v is not None or k == "DENOISE_SIGMA_N":
+            if v is not None or k in ("DENOISE_SIGMA_N", "DETAIL_GAIN_REGIONS"):
                 g[k] = v
         if nonrigid:
             g["NONRIGID"] = dict(saved_nr, **nonrigid)
@@ -231,7 +265,8 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
     M["landmarks_used"] = li.tolist()
     M["settings"] = {"denoise_k": DENOISE_K if DENOISE_SIGMA_N is None else None, "denoise_sigma_n": DENOISE_SIGMA_N,
                      "smooth_skin_iters": int(smooth_skin), "angle_power": ANGLE_POWER, "landmark_patch_rings": LM_PATCH_RINGS,
-                     "detail_gain": DETAIL_GAIN}
+                     "detail_gain": DETAIL_GAIN, "detail_gain_regions": DETAIL_GAIN_REGIONS,
+                     "unseen_mode": UNSEEN_MODE}
     X0 = s * V
     cloud_s = (nonrigid.denoise_cloud(mv["cloud"], DENOISE_K) if DENOISE_SIGMA_N is None else
                nonrigid.denoise_cloud_bilateral(mv["cloud"], DENOISE_K, DENOISE_SIGMA_N))
@@ -307,9 +342,22 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
     if LM_PATCH_RINGS > 0:
         rings = nonrigid.vertex_rings(len(V), F, LM_PATCH_RINGS)
         lm_patch = [rings[int(v)] for v in vi] + [None] * (len(lm_i) - len(vi))
-    X, nr = nonrigid.fit(X0, F, lm_idx=lm_i, lm_pts=lm_p, lm_w=lm_w,
+    def _nr_fit(targets):
+        return nonrigid.fit(X0, F, lm_idx=lm_i, lm_pts=targets, lm_w=lm_w,
                          cloud=cloud_s, cloud_n=cloud_n, oriented=True,
                          data_mask=data_mask, data_w=data_w, reg_w=reg_w, verbose=False, cloud_w=cloud_w, lm_patch=lm_patch, **NONRIGID)
+
+    X, nr = _nr_fit(lm_p)
+    if UNSEEN_MODE != "tether" and len(tether):
+        # second pass: unseen skin follows the seen skin's broad displacement instead of staying at the start shape
+        seen_fit = data_mask & (ramp == 0)
+        tgt = unseen_targets(X0, X, seen_fit, UNSEEN_MODE)
+        lm_p2 = lm_p.copy()
+        lm_p2[len(lm_p) - len(tether):] = tgt[tether]
+        pull = np.linalg.norm(tgt[tether] - X0[tether], axis=1)
+        X, nr = _nr_fit(lm_p2)
+        M["unseen_mode"] = {"mode": UNSEEN_MODE, "n_tethered": int(len(tether)), "n_seen_fit": int(seen_fit.sum()),
+                            "target_shift_median_mm": float(np.median(pull)), "target_shift_max_mm": float(pull.max())}
     fregions = detail_mod.feature_regions(V, regions)
     if detail:
         # The stiff fit keeps the start head's local shape; bring the person's
@@ -317,7 +365,9 @@ def fit_skin(V, F, mv, fixture, s, gap_ref=None, base_mode=False, use_anchors=Fa
         seen = data_mask & (cKDTree(cloud_s).query(X, distance_upper_bound=COVERAGE_MM)[0] < np.inf) \
             if len(cloud_s) else np.zeros(len(X), dtype=bool)
         X_fit = X
-        X, M["detail"] = detail_mod.detail_pass(X, F, cloud_s, cloud_n, seen, rim_dist=rim_dist, gain=DETAIL_GAIN, cloud_w=cloud_w)
+        X, M["detail"] = detail_mod.detail_pass(X, F, cloud_s, cloud_n, seen, rim_dist=rim_dist, cloud_w=cloud_w,
+                                                gain=DETAIL_GAIN if not DETAIL_GAIN_REGIONS else
+                                                detail_mod.gain_field(len(V), F, fregions, DETAIL_GAIN, DETAIL_GAIN_REGIONS))
         M["detail"]["features_before"] = detail_mod.feature_metric(X_fit, F, cloud_raw, fregions)
     if smooth_skin > 0:
         X, M["smooth_skin"] = detail_mod.smooth_skin(X, F, rim_dist=rim_dist, iters=smooth_skin)
@@ -717,6 +767,7 @@ def fit(capture_dir, subject_id, out_root=None, do_relabel=False, force=False, u
 
 
 def main():
+    global ANGLE_POWER, PUSH_MAX_LAB_OVERLAP
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("capture", help="capture id (s01_20261110T212937Z_burst) or folder")
     ap.add_argument("--id", default=None, help="subject output name (default: the capture id)")
@@ -742,7 +793,20 @@ def main():
     ap.add_argument("--smooth-skin", nargs="?", type=int, const=SMOOTH_SKIN_ITERS, default=SMOOTH_SKIN_ITERS, metavar="N",
                     help="N Taubin smoothing iterations on the skin after the fit (default and bare flag: {0}; 0 turns it off): "
                          "flattens scan-noise lumps, keeps size and features, leaves the eye and mouth lines alone".format(SMOOTH_SKIN_ITERS))
+    ap.add_argument("--angle-power", type=float, default=None, metavar="P",
+                    help="weight each scan point by cos(view angle)^P (default: the pipeline's ANGLE_POWER, 0 = off)")
+    ap.add_argument("--affine-fallback", type=float, default=None, metavar="FRAC",
+                    help="a tissue with more than this share of its triangles folded takes its warp's best affine map "
+                         "(default volumetric.AFFINE_FALLBACK_FLIPS = {0})".format(volumetric.AFFINE_FALLBACK_FLIPS))
+    ap.add_argument("--push-lab-overlap", type=float, default=None, metavar="FRAC",
+                    help="push tissue out of bone only if under this share of it overlaps bone on the lab head (default {0})".format(PUSH_MAX_LAB_OVERLAP))
     args = ap.parse_args()
+    if args.angle_power is not None:
+        ANGLE_POWER = args.angle_power
+    if args.affine_fallback is not None:
+        volumetric.AFFINE_FALLBACK_FLIPS = args.affine_fallback
+    if args.push_lab_overlap is not None:
+        PUSH_MAX_LAB_OVERLAP = args.push_lab_overlap
     base = args.base
     capture = cap.resolve_capture(args.capture)
     manifest = cap.read_manifest(capture) or {}

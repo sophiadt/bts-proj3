@@ -1,0 +1,363 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "coverage_map",
+  "script": "tools/coverage_map.py",
+  "run_id": "20261214T225517_5303",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T22:55:17",
+  "wall_clock_s": 16.843,
+  "git": {
+    "sha": "6259dfbf2c49c9462266bd7524a162bd1e228903",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "skin_vertices": 15905,
+    "skin_status_frac": {
+      "seen": 0.8214397988054071,
+      "band": 0.06312480352090538,
+      "unseen": 0.11543539767368752
+    },
+    "all_anchors": {
+      "n": 13521,
+      "weight_sum": 5517.910195571374,
+      "seen_frac": 0.7899563641742474,
+      "seen_weighted_frac": 0.7411407832086848,
+      "band_frac": 0.06996523925745138,
+      "band_weighted_frac": 0.09052927730606947,
+      "unseen_frac": 0.14007839656830115,
+      "unseen_weighted_frac": 0.16832993948524574,
+      "strong_n": 4244,
+      "strong_unseen_frac": 0.1998114985862394
+    },
+    "by_class": {
+      "muscle": {
+        "n": 6302,
+        "weight_sum": 2429.8603264419944,
+        "seen_frac": 0.9635036496350365,
+        "seen_weighted_frac": 0.9739062909685176,
+        "band_frac": 0.035544271659790544,
+        "band_weighted_frac": 0.025482941101523226,
+        "unseen_frac": 0.000952078705172961,
+        "unseen_weighted_frac": 0.0006107679299592425,
+        "strong_n": 1993,
+        "strong_unseen_frac": 0.0
+      },
+      "fat": {
+        "n": 865,
+        "weight_sum": 534.9862050956581,
+        "seen_frac": 0.6219653179190752,
+        "seen_weighted_frac": 0.5264476368828811,
+        "band_frac": 0.11560693641618497,
+        "band_weighted_frac": 0.12137826151924447,
+        "unseen_frac": 0.26242774566473986,
+        "unseen_weighted_frac": 0.35217410159787443,
+        "strong_n": 412,
+        "strong_unseen_frac": 0.42475728155339804
+      },
+      "bone": {
+        "n": 6354,
+        "weight_sum": 2553.0636640337216,
+        "seen_frac": 0.6406987724268177,
+        "seen_weighted_frac": 0.5645961057662418,
+        "band_frac": 0.09789109222536985,
+        "band_weighted_frac": 0.1459723642618135,
+        "unseen_frac": 0.2614101353478124,
+        "unseen_weighted_frac": 0.28943152997194477,
+        "strong_n": 1839,
+        "strong_unseen_frac": 0.36595976073953235
+      }
+    },
+    "by_body": {
+      "middleres_skull": {
+        "n": 2627,
+        "weight_sum": 1492.1813000328839,
+        "seen_frac": 0.7917776931861439,
+        "seen_weighted_frac": 0.6709361344781102,
+        "band_frac": 0.1328511610201751,
+        "band_weighted_frac": 0.19637221471803876,
+        "unseen_frac": 0.07537114579368101,
+        "unseen_weighted_frac": 0.1326916508038511,
+        "strong_n": 1236,
+        "strong_unseen_frac": 0.16019417475728157
+      },
+      "polySurface6": {
+        "n": 233,
+        "weight_sum": 155.41788035072386,
+        "seen_frac": 0.33476394849785407,
+        "seen_weighted_frac": 0.193727652241288,
+        "band_frac": 0.2703862660944206,
+        "band_weighted_frac": 0.3026891311070464,
+        "unseen_frac": 0.3948497854077253,
+        "unseen_weighted_frac": 0.5035832166516656,
+        "strong_n": 115,
+        "strong_unseen_frac": 0.6260869565217392
+      },
+      "polySurface5": {
+        "n": 317,
+        "weight_sum": 167.92783267516643,
+        "seen_frac": 0.45741324921135645,
+        "seen_weighted_frac": 0.23756032371528424,
+        "band_frac": 0.1167192429022082,
+        "band_weighted_frac": 0.10654810500674912,
+        "unseen_frac": 0.42586750788643535,
+        "unseen_weighted_frac": 0.6558915712779666,
+        "strong_n": 118,
+        "strong_unseen_frac": 0.8728813559322034
+      },
+      "middleres_Jaw": {
+        "n": 3727,
+        "weight_sum": 1060.8823640008377,
+        "seen_frac": 0.5342098202307486,
+        "seen_weighted_frac": 0.41502381794877286,
+        "band_frac": 0.07324926214113228,
+        "band_weighted_frac": 0.07508258710347274,
+        "unseen_frac": 0.39254091762811916,
+        "unseen_weighted_frac": 0.5098935949477544,
+        "strong_n": 603,
+        "strong_unseen_frac": 0.7877280265339967
+      },
+      "middleres_Frontalis": {
+        "n": 949,
+        "weight_sum": 344.64105185179505,
+        "seen_frac": 0.8250790305584826,
+        "seen_weighted_frac": 0.8773155660728552,
+        "band_frac": 0.16859852476290832,
+        "band_weighted_frac": 0.11837827030067909,
+        "unseen_frac": 0.006322444678609062,
+        "unseen_weighted_frac": 0.004306163626465662,
+        "strong_n": 238,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_OrbicularisOculi_l": {
+        "n": 1207,
+        "weight_sum": 419.4191584086511,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 304,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_OrbicularisOculi_r": {
+        "n": 1120,
+        "weight_sum": 460.7287513175979,
+        "seen_frac": 0.9928571428571429,
+        "seen_weighted_frac": 0.9972217926545033,
+        "band_frac": 0.007142857142857143,
+        "band_weighted_frac": 0.002778207345496743,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 458,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_Procerus": {
+        "n": 34,
+        "weight_sum": 34.0,
+        "seen_frac": 0.6764705882352942,
+        "seen_weighted_frac": 0.6764705882352942,
+        "band_frac": 0.3235294117647059,
+        "band_weighted_frac": 0.3235294117647059,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 34,
+        "strong_unseen_frac": 0.0
+      },
+      "polySurface13": {
+        "n": 119,
+        "weight_sum": 119.0,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 119,
+        "strong_unseen_frac": 0.0
+      },
+      "polySurface14": {
+        "n": 57,
+        "weight_sum": 57.0,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 57,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_NasalisTransverse": {
+        "n": 100,
+        "weight_sum": 100.0,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 100,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_AlarCartidge": {
+        "n": 17,
+        "weight_sum": 17.0,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 17,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_NostrilWing": {
+        "n": 411,
+        "weight_sum": 411.0,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 411,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_LevatorLabiiSuperioris_l": {
+        "n": 150,
+        "weight_sum": 25.737336515448987,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 0,
+        "strong_unseen_frac": null
+      },
+      "middleres_ZygomaticusMinor_l": {
+        "n": 38,
+        "weight_sum": 6.733705669641495,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 0,
+        "strong_unseen_frac": null
+      },
+      "middleres_ZygomaticusMajor_l": {
+        "n": 34,
+        "weight_sum": 8.000000029802322,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 6,
+        "strong_unseen_frac": 0.0
+      },
+      "polySurface4": {
+        "n": 86,
+        "weight_sum": 19.895298476563767,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 0,
+        "strong_unseen_frac": null
+      },
+      "middleres_LevatorLabiiSuperioris_r": {
+        "n": 30,
+        "weight_sum": 6.0000001192092896,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 4,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_ZygomaticusMinor_r": {
+        "n": 40,
+        "weight_sum": 9.09777795523405,
+        "seen_frac": 0.95,
+        "seen_weighted_frac": 0.9824132876553388,
+        "band_frac": 0.05,
+        "band_weighted_frac": 0.017586712344661276,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 6,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_ZygomaticusMajor_r": {
+        "n": 34,
+        "weight_sum": 8.000000029802322,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 6,
+        "strong_unseen_frac": 0.0
+      },
+      "polySurface3": {
+        "n": 53,
+        "weight_sum": 15.745193593204021,
+        "seen_frac": 1.0,
+        "seen_weighted_frac": 1.0,
+        "band_frac": 0.0,
+        "band_weighted_frac": 0.0,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 3,
+        "strong_unseen_frac": 0.0
+      },
+      "middleres_OrbicularisOris": {
+        "n": 2138,
+        "weight_sum": 579.5025445448118,
+        "seen_frac": 0.979887745556595,
+        "seen_weighted_frac": 0.985018226291689,
+        "band_frac": 0.020112254443405052,
+        "band_weighted_frac": 0.014981773708311025,
+        "unseen_frac": 0.0,
+        "unseen_weighted_frac": 0.0,
+        "strong_n": 409,
+        "strong_unseen_frac": 0.0
+      }
+    },
+    "unseen_anchor_vertices": 1712,
+    "unseen_anchor_moved_from_start_mm": {
+      "median": 0.41212677419551436,
+      "max": 8.627011722873416
+    },
+    "note": "expected error on unseen anchors = the start head's landmark distance (tools/heldout.py, ~5.4 mm median)",
+    "captures": [
+      "s01_20261110T212937Z_burst",
+      "s01_20261030T170049Z_guided"
+    ],
+    "views": [
+      "front",
+      "left",
+      "right",
+      "g1_front",
+      "g1_left",
+      "g1_right"
+    ]
+  }
+}

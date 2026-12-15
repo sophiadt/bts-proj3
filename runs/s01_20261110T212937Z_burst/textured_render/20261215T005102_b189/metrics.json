@@ -1,0 +1,52 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "textured_render",
+  "script": "tools/textured_render.py",
+  "run_id": "20261215T005102_b189",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T00:51:02",
+  "wall_clock_s": 26.039,
+  "git": {
+    "sha": "117e8ca0409d02d776f64132d9ef6a1d2dbb40bc",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "fit": "s01_20261110T212937Z_burst_k16t40",
+    "front_camera_fit_mm": {
+      "landmarks_used": 238,
+      "of": 389,
+      "median": 1.063418298500003,
+      "p90": 1.6139322444194237
+    },
+    "left_camera_fit_mm": {
+      "landmarks_used": 209,
+      "of": 342,
+      "median": 3.4411662214414998,
+      "p90": 5.3629622326594895
+    },
+    "right_camera_fit_mm": {
+      "landmarks_used": 185,
+      "of": 301,
+      "median": 2.660852638413415,
+      "p90": 4.015189008616879
+    },
+    "vertices_reached_by_a_photo": 0.7508959446714869,
+    "front_vertices_reached": 0.6118201823325998,
+    "left_vertices_reached": 0.32568374724929267,
+    "right_vertices_reached": 0.3558000628733103,
+    "fill_rgb": [
+      194.93305969932905,
+      142.04536829590586,
+      125.9289786444155
+    ]
+  }
+}

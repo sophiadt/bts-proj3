@@ -72,9 +72,14 @@ def bend_onto(pts, front, front_n, front_tree=None, seed=0):
                          "shift_max_mm": float(np.linalg.norm(shift, axis=1).max())}
 
 
-def merge(views, fixture, template_skin, stride=2):
+def merge(views, fixture, template_skin, stride=2, icp_above_mouth=False):
     """-> dict(scale, landmarks (478,3) fit frame, valid (478,), cloud (M,3),
-    cloud_view (M,), per_view {...})."""
+    cloud_view (M,), per_view {...}).
+
+    icp_above_mouth: register the turned views onto the front using only points above the mouth line (landmark 13),
+    so an opening jaw (a different expression, as between two capture sessions) cannot bias the rigid fit. The offset
+    of each view to the front at the overlap is reported separately above and below the mouth
+    (per_view[name]["overlap_offset_upper_mm"], ["overlap_offset_lower_mm"]): their difference is the jaw mismatch."""
     prim = cap.primary(views)
     per = {}
     clouds, labels = [], []
@@ -97,7 +102,13 @@ def merge(views, fixture, template_skin, stride=2):
     for k, name in enumerate(labels):
         if name == prim.name or not len(clouds[k]) or not len(base):
             continue
-        R, t, rms, frac = icp(clouds[k], base)
+        if icp_above_mouth and np.isfinite(lm_fit[prim.name][13]).all():
+            y_cut = lm_fit[prim.name][13][1]
+            src_sel = clouds[k][:, 1] > y_cut
+            dst_sel = base[:, 1] > y_cut
+            R, t, rms, frac = icp(clouds[k][src_sel], base[dst_sel]) if src_sel.sum() > 100 and dst_sel.sum() > 100 else icp(clouds[k], base)
+        else:
+            R, t, rms, frac = icp(clouds[k], base)
         clouds[k] = clouds[k] @ R.T + t
         lm_fit[name] = lm_fit[name] @ R.T + t
         per[name]["camera_centre"] = per[name]["camera_centre"] @ R.T + t
@@ -119,8 +130,16 @@ def merge(views, fixture, template_skin, stride=2):
         front_tree = cKDTree(clouds[kp])
         front_n = nonrigid.orient_toward(clouds[kp], nonrigid.cloud_normals(clouds[kp]),
                                          per[prim.name]["camera_centre"])
+        y_mouth = lm_fit[prim.name][13][1] if np.isfinite(lm_fit[prim.name][13]).all() else None
         for k, name in enumerate(labels):
             if k != kp and len(clouds[k]):
+                if y_mouth is not None:           # the offset to the front where the two overlap, above and below the mouth
+                    d0, j0 = front_tree.query(clouds[k])
+                    ov = d0 < BEND_OVERLAP_MM
+                    off0 = ((clouds[kp][j0] - clouds[k]) * front_n[j0]).sum(axis=1)
+                    for tag, sel in (("upper", ov & (clouds[k][:, 1] > y_mouth)), ("lower", ov & (clouds[k][:, 1] <= y_mouth))):
+                        per[name]["overlap_offset_{0}_mm".format(tag)] = float(np.median(off0[sel])) if sel.sum() >= 30 else None
+                        per[name]["overlap_n_{0}".format(tag)] = int(sel.sum())
                 clouds[k], per[name]["bend"] = bend_onto(clouds[k], clouds[kp], front_n, front_tree)
         for k in range(len(clouds)):
             if k != kp and len(clouds[k]):

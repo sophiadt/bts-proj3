@@ -1,0 +1,64 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "stage_sheet",
+  "script": "tools/stage_sheet.py",
+  "run_id": "20261214T223224_090d",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T22:32:24",
+  "wall_clock_s": 34.564,
+  "git": {
+    "sha": "6259dfbf2c49c9462266bd7524a162bd1e228903",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "camera_mm": 350.0,
+    "ablation_runs": {
+      "lm_only": "20261214T223149_d369",
+      "dense": "20261214T223149_d369",
+      "detail": "20261214T223149_d369",
+      "denoise16": "20261214T223149_d369",
+      "default": "20261214T223149_d369"
+    },
+    "stages": [
+      {
+        "label": "start head (lab skin at this size)",
+        "lumpiness_vs_lab": 1.0,
+        "nose_to_scan_mm": 2.222736599442163
+      },
+      {
+        "label": "landmarks only",
+        "lumpiness_vs_lab": 1.3703138146294318,
+        "nose_to_scan_mm": 0.6731490722111291
+      },
+      {
+        "label": "+ dense scan",
+        "lumpiness_vs_lab": 1.2395465523313103,
+        "nose_to_scan_mm": 0.6087430297662245
+      },
+      {
+        "label": "+ detail pass (k=32)",
+        "lumpiness_vs_lab": 1.399137073802408,
+        "nose_to_scan_mm": 0.5620604130097406
+      },
+      {
+        "label": "+ scan denoise k=16",
+        "lumpiness_vs_lab": 1.5908420938738799,
+        "nose_to_scan_mm": 0.43545409973541893
+      },
+      {
+        "label": "+ Taubin 40 (default)",
+        "lumpiness_vs_lab": 1.386729278040124,
+        "nose_to_scan_mm": 0.41967479815978087
+      }
+    ]
+  }
+}

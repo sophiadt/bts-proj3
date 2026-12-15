@@ -88,7 +88,7 @@ def _run(cid, lab, F, fixture, mv, s, region_of, folds, seed, row, kw):
         run_.metrics["in_sample_in_fold_fits"] = summary(np.concatenate(ins_same))
         run_.metrics["start_head"] = summary(distances(X0, fixture, mv["landmarks"], used))
         by_region = {}
-        for name in ("nose", "brow", "cheeks", "chin", "lips"):
+        for name in ("nose", "brow", "cheeks", "chin", "lips", "jaw"):
             sel = np.array([region_of.get(int(fixture["vertex"][i]), "") == name for i in order_all])
             if sel.sum() >= 5:
                 by_region[name] = summary(hd[sel])

@@ -26,7 +26,7 @@ SMOOTH_ITERS = 4
 SEARCH_MM = 6.0
 HOLE_FADE_MM = (3.0, 8.0)          # no detail within 3 mm of a hole, full beyond 8 mm
 SEEN_SMOOTH_ITERS = 6              # how far detail fades in from unseen skin (in rings of vertices)
-REGIONS = ("nose", "brow", "cheeks", "chin", "lips")
+REGIONS = ("nose", "brow", "cheeks", "chin", "lips", "jaw")
 
 
 def _neighbour_mean(n, faces):
@@ -39,13 +39,30 @@ def _neighbour_mean(n, faces):
     return sp.diags(1.0 / np.maximum(deg, 1)) @ A
 
 
+def gain_field(n, faces, regions, default, per_region, blend_iters=8):
+    """Per-vertex detail gain: `default` everywhere, `per_region[name]` on that region's vertices, blended smoothly over
+    `blend_iters` neighbour averages so no seam shows at a region boundary. A uniform field is returned exactly as it
+    is (no blending), so a per-region setting equal to the default reproduces the global result."""
+    g = np.full(n, float(default))
+    for name, value in (per_region or {}).items():
+        if name not in regions:
+            raise KeyError("unknown region {0!r}; have {1}".format(name, sorted(regions)))
+        g[regions[name]] = float(value)
+    if np.all(g == g[0]):
+        return g
+    W = _neighbour_mean(n, faces)
+    for _ in range(int(blend_iters)):
+        g = W @ g
+    return g
+
+
 def detail_pass(X, faces, cloud, cloud_n, seen, rim_dist=None, gain=GAIN, clamp_mm=CLAMP_MM,
                 smooth_iters=SMOOTH_ITERS, search_mm=SEARCH_MM, cloud_w=None):
     """X moved along its outward normals toward the scan.
 
     cloud, cloud_n: denoised scan and its normals (any sign); seen: (N,) bool,
     skin the scan covers (the fit's data mask and coverage); rim_dist: geodesic
-    mm to the nearest hole, for the fade near openings. cloud_w: optional per-scan-point weight (view angle);
+    mm to the nearest hole, for the fade near openings. gain: a number or a per-vertex array (gain_field). cloud_w: optional per-scan-point weight (view angle);
     it weights the smoothed distance, so grazing samples count less. -> (X', info)."""
     X = np.asarray(X, dtype=np.float64)
     n = len(X)
@@ -83,7 +100,8 @@ def detail_pass(X, faces, cloud, cloud_n, seen, rim_dist=None, gain=GAIN, clamp_
     step = gain * w * ds
     Xn = X + step[:, None] * vn
     moved = np.abs(step) > 1e-6
-    return Xn, {"gain": gain, "clamp_mm": clamp_mm, "n_moved": int(moved.sum()),
+    return Xn, {"gain": float(np.mean(gain)) if np.ndim(gain) else gain, "gain_min": float(np.min(gain)), "gain_max": float(np.max(gain)),
+                "clamp_mm": clamp_mm, "n_moved": int(moved.sum()),
                 "move_median_mm": float(np.median(np.abs(step[moved]))) if moved.any() else 0.0,
                 "move_max_mm": float(np.abs(step).max())}
 
@@ -141,6 +159,13 @@ def feature_regions(V, regions):
     out["chin"] = np.flatnonzero((np.linalg.norm(V - an["gn"], axis=1) < 0.4 * eye_dx) & front)
     out["brow"] = np.flatnonzero((V[:, 1] > eye_top + 3.0) & (V[:, 1] < eye_top + 0.5 * eye_dx) &
                                  (np.abs(V[:, 0] - x0) < 1.0 * eye_dx) & front & (label == "face"))
+    mouth_bot = V[loops["mouth"]][:, 1].min()
+    # the jaw: the lower face outside the chin, from under the mouth corners down to the jawline and its angle
+    out["jaw"] = np.flatnonzero((V[:, 1] < mouth_bot + 5.0) & (np.abs(V[:, 0] - x0) > 0.4 * eye_dx) &
+                                (V[:, 2] < np.percentile(V[:, 2], 88)) &
+                                (np.linalg.norm(V - an["gn"], axis=1) >= 0.4 * eye_dx) & (label == "face"))
+    out["forehead"] = np.flatnonzero((V[:, 1] > eye_top + 0.5 * eye_dx) & (np.abs(V[:, 0] - x0) < 1.2 * eye_dx) &
+                                     front & (label == "face"))
     out["cheeks"] = np.flatnonzero((V[:, 1] < eye_bot - 3.0) & (V[:, 1] > mouth_top) &
                                    (np.abs(V[:, 0] - x0) > 0.45 * eye_dx) & (np.abs(V[:, 0] - x0) < 1.1 * eye_dx) &
                                    front & (label == "face"))

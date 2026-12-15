@@ -68,6 +68,13 @@ def figure(path, data):
         ax.plot(x, y, marker="o", color=col, label="{0} (nose)".format("burst" if "burst" in cap else "guided"))
         for g, xi, yi in zip(gs, x, y):
             ax.annotate("%g" % g, (xi, yi), textcoords="offset points", xytext=(5, 4), fontsize=8, color=col, fontweight="bold" if g == 0.8 else "normal")
+    for cap, col in zip(CAPTURES, ("#1d5fa8", "#b5651d")):                      # Taubin 40: free gain, a short arrow to the left
+        a, _ = latest_row(cap, "denoise16")
+        b, _ = latest_row(cap, "default")
+        if a and b:
+            ax.annotate("", xy=(b["curv_ratio_vs_lab"], b["region_median_mm"]["nose"]), xytext=(a["curv_ratio_vs_lab"], a["region_median_mm"]["nose"]),
+                        arrowprops=dict(arrowstyle="->", color=col, lw=1.4, linestyle="--"))
+            ax.text(0.5 * (a["curv_ratio_vs_lab"] + b["curv_ratio_vs_lab"]), a["region_median_mm"]["nose"] - 0.025, "Taubin 40 (0.8)", fontsize=7, color=col, ha="center")
     ax.set_xlabel("lumpiness of the whole skin (x the lab skin; 1 = as smooth)")
     ax.set_ylabel("nose distance to the scan (mm)")
     ax.set_title("Detail pass gain: what it buys on the nose, what it costs", fontsize=10)

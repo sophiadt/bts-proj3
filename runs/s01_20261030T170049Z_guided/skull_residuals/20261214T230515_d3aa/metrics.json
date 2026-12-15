@@ -1,0 +1,88 @@
+{
+  "subject": "s01_20261030T170049Z_guided",
+  "pathway": "skull_residuals",
+  "script": "tools/skull_residuals.py",
+  "run_id": "20261214T230515_d3aa",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T23:05:15",
+  "wall_clock_s": 7.53,
+  "git": {
+    "sha": "af40f6a442cc88ecb75ec5a599cc9d40d96fcc83",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261030T170049Z_guided",
+    "pairs": 2104,
+    "extra_scale": 1.02233954666836,
+    "rot_deg": 2.781623036839566,
+    "residual_mm": {
+      "mean": 6.676650003468444,
+      "std": 2.9719226814363426,
+      "percentiles": {
+        "5": 2.3684186117348864,
+        "25": 4.420111593300585,
+        "50": 6.547468317846128,
+        "75": 8.425992482785366,
+        "90": 10.64879363089559,
+        "95": 12.168108989191175
+      },
+      "iqr_over_median": 0.6118213475834834
+    },
+    "by_region": {
+      "brow": {
+        "n": 358,
+        "median_mm": 7.283254971675538
+      },
+      "cheeks": {
+        "n": 103,
+        "median_mm": 8.866076763806054
+      },
+      "chin": {
+        "n": 126,
+        "median_mm": 4.875673616105068
+      },
+      "forehead": {
+        "n": 63,
+        "median_mm": 3.2851467621697896
+      },
+      "jaw": {
+        "n": 35,
+        "median_mm": 7.196517983590317
+      },
+      "lips": {
+        "n": 232,
+        "median_mm": 4.629102530728792
+      },
+      "nose": {
+        "n": 178,
+        "median_mm": 5.679338740143219
+      },
+      "other": {
+        "n": 1009,
+        "median_mm": 6.746773332790272
+      }
+    },
+    "by_bone": {
+      "middleres_Jaw": {
+        "n": 314,
+        "median_mm": 5.230924263562379
+      },
+      "middleres_skull": {
+        "n": 1790,
+        "median_mm": 6.696019688330656
+      }
+    },
+    "neighbour_direction_coherence": 0.7273686097970244,
+    "median_after_affine_mm": 6.132323323403497,
+    "median_after_quadratic_mm": 5.579953866135504,
+    "reading": "residual = what one similarity cannot follow of the fitted skin's change; not a measurement of skull error"
+  }
+}

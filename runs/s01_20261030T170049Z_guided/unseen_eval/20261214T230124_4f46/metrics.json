@@ -1,0 +1,351 @@
+{
+  "subject": "s01_20261030T170049Z_guided",
+  "pathway": "unseen_eval",
+  "script": "tools/unseen_eval.py",
+  "run_id": "20261214T230124_4f46",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T23:01:24",
+  "wall_clock_s": 92.862,
+  "git": {
+    "sha": "af40f6a442cc88ecb75ec5a599cc9d40d96fcc83",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "modes": {
+      "tether": {
+        "rms_mm": 2.2516995759112732,
+        "scan_to_skin_median_mm": 0.7037106452790846,
+        "scan_to_skin_p95_mm": 3.5635526584201775,
+        "landmark_median_mm": 1.1391036418643588,
+        "coverage_frac": 0.9528154640413015,
+        "iterations": 6,
+        "accepted_last": 9828,
+        "region_median_mm": {
+          "nose": 0.48140041515216675,
+          "brow": 1.0394878352504513,
+          "cheeks": 0.9706272225492942,
+          "chin": 0.6270279584804509,
+          "lips": 0.6073569016754595,
+          "jaw": 0.5883676734763069
+        },
+        "nose_protrusion_mm": 30.978830251435205,
+        "folds": 273,
+        "smoothness": {
+          "curv_robust_per_mm": 0.05196109321599365,
+          "curv_std_per_mm": 0.5213052424677811,
+          "curv_p95_per_mm": 0.18990489094827015,
+          "dihedral_median_deg": 3.056589949974523,
+          "dihedral_std_deg": 5.621025392407471,
+          "dihedral_p95_deg": 11.115387954542399,
+          "n": 7936
+        },
+        "smoothness_lab_same_size": {
+          "curv_robust_per_mm": 0.03646872073583794,
+          "curv_std_per_mm": 0.09198941501570267,
+          "curv_p95_per_mm": 0.1154990349290802,
+          "dihedral_median_deg": 2.2144078816544592,
+          "dihedral_std_deg": 3.0709492615062346,
+          "dihedral_p95_deg": 9.09749204366793,
+          "n": 7936
+        },
+        "curv_ratio_vs_lab": 1.4248126111243409,
+        "curv_p95_ratio_vs_lab": 1.6442119283929717,
+        "dihedral_ratio_vs_lab": 1.3803193058050538,
+        "smooth_skin": {
+          "iters": 40,
+          "lambda": 0.5,
+          "mu": -0.53,
+          "roughness_before_mm": 0.11257323321705409,
+          "roughness_after_mm": 0.10590801305085454,
+          "move_median_mm": 0.15658121758977012,
+          "move_max_mm": 2.6522861577588
+        },
+        "local_lumpiness_vs_lab": {
+          "nasal root": 3.1375773752422873,
+          "brow": 2.3794289927042263,
+          "forehead": 9.345096796594467,
+          "cheeks": 2.990649319049471,
+          "jaw": 1.0998138634392007
+        },
+        "side_gap_by_skin_status": {
+          "seen": {
+            "n": 11,
+            "median_mm": -1.456577236991806,
+            "mean_mm": -0.623572776440294
+          },
+          "band": {
+            "n": 2,
+            "median_mm": 0.2194170997910826,
+            "mean_mm": 0.2194170997910826
+          },
+          "unseen": {
+            "n": 5,
+            "median_mm": 0.6291799217300875,
+            "mean_mm": 1.0974931154105438
+          }
+        },
+        "silhouette_height_mm": 178.3048839116559,
+        "photo_height_mm": 175.48024976408033,
+        "chin_row_minus_photo_mm": [
+          0.9443791649046034,
+          -2.5972238612177136
+        ],
+        "unseen_anchor_moved_from_start_mm": {
+          "median": 0.4272889310012999,
+          "max": 10.102279979304777
+        },
+        "unseen_mode_info": null
+      },
+      "affine": {
+        "rms_mm": 2.267457733960858,
+        "scan_to_skin_median_mm": 0.6759850343157626,
+        "scan_to_skin_p95_mm": 3.51054293916035,
+        "landmark_median_mm": 1.1390923985048986,
+        "coverage_frac": 0.951254652419258,
+        "iterations": 6,
+        "accepted_last": 9897,
+        "region_median_mm": {
+          "nose": 0.48142502493779304,
+          "brow": 1.0405004085825038,
+          "cheeks": 0.980174059636698,
+          "chin": 0.6980290375756517,
+          "lips": 0.6067562273661223,
+          "jaw": 0.5740688052218721
+        },
+        "nose_protrusion_mm": 30.973663264825948,
+        "folds": 271,
+        "smoothness": {
+          "curv_robust_per_mm": 0.05245299162922822,
+          "curv_std_per_mm": 0.5213505260484245,
+          "curv_p95_per_mm": 0.1947618139776424,
+          "dihedral_median_deg": 3.0514729180662608,
+          "dihedral_std_deg": 5.612773788549797,
+          "dihedral_p95_deg": 11.023416138807413,
+          "n": 7936
+        },
+        "smoothness_lab_same_size": {
+          "curv_robust_per_mm": 0.03646872073583794,
+          "curv_std_per_mm": 0.09198941501570267,
+          "curv_p95_per_mm": 0.1154990349290802,
+          "dihedral_median_deg": 2.2144078816544592,
+          "dihedral_std_deg": 3.0709492615062346,
+          "dihedral_p95_deg": 9.09749204366793,
+          "n": 7936
+        },
+        "curv_ratio_vs_lab": 1.4383008389346237,
+        "curv_p95_ratio_vs_lab": 1.6862635613988624,
+        "dihedral_ratio_vs_lab": 1.3780085156608104,
+        "smooth_skin": {
+          "iters": 40,
+          "lambda": 0.5,
+          "mu": -0.53,
+          "roughness_before_mm": 0.11240881606522055,
+          "roughness_after_mm": 0.10604717517531338,
+          "move_median_mm": 0.15651576260012384,
+          "move_max_mm": 2.6402536217721835
+        },
+        "local_lumpiness_vs_lab": {
+          "nasal root": 3.487776754782699,
+          "brow": 2.469260272491189,
+          "forehead": 8.784536462710658,
+          "cheeks": 3.0529657667433616,
+          "jaw": 1.225807173397666
+        },
+        "side_gap_by_skin_status": {
+          "seen": {
+            "n": 12,
+            "median_mm": -0.5340025909378828,
+            "mean_mm": -0.11867332394998649
+          },
+          "band": {
+            "n": 3,
+            "median_mm": 0.29746684584267474,
+            "mean_mm": 0.28262569355671935
+          },
+          "unseen": {
+            "n": 3,
+            "median_mm": 0.5787206865557721,
+            "mean_mm": 0.4527102974038395
+          }
+        },
+        "silhouette_height_mm": 181.82958427825443,
+        "photo_height_mm": 175.47437318420927,
+        "chin_row_minus_photo_mm": [
+          2.810559638400136,
+          -1.8405644112203703
+        ],
+        "unseen_anchor_moved_from_start_mm": {
+          "median": 6.808376374815967,
+          "max": 11.967547938367632
+        },
+        "unseen_mode_info": {
+          "mode": "affine",
+          "n_tethered": 3258,
+          "n_seen_fit": 11255,
+          "target_shift_median_mm": 5.847950650600486,
+          "target_shift_max_mm": 9.671682269734912
+        }
+      },
+      "quadratic": {
+        "rms_mm": 2.2892044309209783,
+        "scan_to_skin_median_mm": 0.6748304627844972,
+        "scan_to_skin_p95_mm": 3.5336726317071183,
+        "landmark_median_mm": 1.1304505584940765,
+        "coverage_frac": 0.9506543402569336,
+        "iterations": 6,
+        "accepted_last": 9802,
+        "region_median_mm": {
+          "nose": 0.48158622342774193,
+          "brow": 1.0222226958797727,
+          "cheeks": 0.9739011371967694,
+          "chin": 0.6556602887237754,
+          "lips": 0.6073191733289384,
+          "jaw": 0.5260548879810956
+        },
+        "nose_protrusion_mm": 30.97440000417771,
+        "folds": 277,
+        "smoothness": {
+          "curv_robust_per_mm": 0.05179340560088931,
+          "curv_std_per_mm": 0.5213653551512539,
+          "curv_p95_per_mm": 0.19298601934035275,
+          "dihedral_median_deg": 3.0316250022693185,
+          "dihedral_std_deg": 5.616607840823634,
+          "dihedral_p95_deg": 11.074317673059726,
+          "n": 7936
+        },
+        "smoothness_lab_same_size": {
+          "curv_robust_per_mm": 0.03646872073583794,
+          "curv_std_per_mm": 0.09198941501570267,
+          "curv_p95_per_mm": 0.1154990349290802,
+          "dihedral_median_deg": 2.2144078816544592,
+          "dihedral_std_deg": 3.0709492615062346,
+          "dihedral_p95_deg": 9.09749204366793,
+          "n": 7936
+        },
+        "curv_ratio_vs_lab": 1.4202144894540198,
+        "curv_p95_ratio_vs_lab": 1.6708885875873494,
+        "dihedral_ratio_vs_lab": 1.369045435299069,
+        "smooth_skin": {
+          "iters": 40,
+          "lambda": 0.5,
+          "mu": -0.53,
+          "roughness_before_mm": 0.11183083499697165,
+          "roughness_after_mm": 0.10557713541993982,
+          "move_median_mm": 0.15686384426431904,
+          "move_max_mm": 2.663631879509879
+        },
+        "local_lumpiness_vs_lab": {
+          "nasal root": 3.219986239137728,
+          "brow": 2.351155464367775,
+          "forehead": 7.645130731009069,
+          "cheeks": 3.002450798056811,
+          "jaw": 0.9552372801525977
+        },
+        "side_gap_by_skin_status": {
+          "seen": {
+            "n": 8,
+            "median_mm": -1.5122344200912812,
+            "mean_mm": -1.3572493546274615
+          },
+          "band": {
+            "n": 3,
+            "median_mm": 0.0452762394107874,
+            "mean_mm": 0.7956545692347466
+          },
+          "unseen": {
+            "n": 7,
+            "median_mm": 4.909713122199312,
+            "mean_mm": 2.200921241487786
+          }
+        },
+        "silhouette_height_mm": 180.31730678285112,
+        "photo_height_mm": 175.4752173404814,
+        "chin_row_minus_photo_mm": [
+          4.828109458854968,
+          1.38748481382774
+        ],
+        "unseen_anchor_moved_from_start_mm": {
+          "median": 6.086270117571913,
+          "max": 17.078892028276904
+        },
+        "unseen_mode_info": {
+          "mode": "quadratic",
+          "n_tethered": 3258,
+          "n_seen_fit": 11255,
+          "target_shift_median_mm": 4.602285624618791,
+          "target_shift_max_mm": 17.227538873101782
+        }
+      }
+    },
+    "cross_validation": {
+      "8.0": {
+        "band_mm": 8.0,
+        "hidden_vertices": 266,
+        "scan_points_removed": 34,
+        "judged_vertices": 0
+      },
+      "16.0": {
+        "band_mm": 16.0,
+        "hidden_vertices": 1336,
+        "scan_points_removed": 771,
+        "judged_vertices": 94,
+        "error_mm": {
+          "tether": {
+            "median": 0.7646794092482795,
+            "p90": 1.2116101546987483,
+            "mean": 0.7502485810071791
+          },
+          "affine": {
+            "median": 5.659872580646612,
+            "p90": 7.0289296108041475,
+            "mean": 5.7106623737006155
+          },
+          "quadratic": {
+            "median": 4.398683539211986,
+            "p90": 7.587728467983398,
+            "mean": 4.737827912684195
+          }
+        },
+        "recovered_of_template_difference": {
+          "affine": -6.401628070789257,
+          "quadratic": -4.752323766029121
+        }
+      },
+      "24.0": {
+        "band_mm": 24.0,
+        "hidden_vertices": 2737,
+        "scan_points_removed": 1964,
+        "judged_vertices": 765,
+        "error_mm": {
+          "tether": {
+            "median": 1.88346338048164,
+            "p90": 2.9637660293453503,
+            "mean": 1.9133548349126845
+          },
+          "affine": {
+            "median": 6.885455094872299,
+            "p90": 8.475519383147862,
+            "mean": 6.749825414018579
+          },
+          "quadratic": {
+            "median": 6.051018547076412,
+            "p90": 9.529705211366275,
+            "mean": 6.116050298261891
+          }
+        },
+        "recovered_of_template_difference": {
+          "affine": -2.6557414209516232,
+          "quadratic": -2.2127083593889902
+        }
+      }
+    }
+  }
+}

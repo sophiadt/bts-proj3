@@ -38,7 +38,7 @@ from pipeline import fit_subject as fs                           # noqa: E402
 from pipeline import fixture as fx                               # noqa: E402
 from pipeline import merge_views, mouth, nonrigid, smoothness    # noqa: E402
 
-REGIONS = ("nose", "brow", "cheeks", "chin", "lips")
+REGIONS = ("nose", "brow", "cheeks", "chin", "lips", "jaw")
 
 LEGACY_K = 32          # the old default: rows without a k use it, and smooth_skin 0 unless a row gives one
 # name -> (fit_skin kwargs, NONRIGID overrides, DENOISE_K[, bilateral denoise sigma_n in radians])
@@ -63,6 +63,7 @@ ROWS = {
     "bilateral0.3+taubin40": (dict(detail=True, smooth_skin=40), {}, None, 0.3),
     "denoise16+taubin40": (dict(detail=True, smooth_skin=40), {}, 16),
     # candidates relative to the current default (k=16, Taubin 40); 4th element = fs.overrides extras
+    "default+angle3": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 3.0}),
     "default+angle0.5": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 0.5}),
     "default+angle1+patch2": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0, "patch_rings": 2}),
     "default+angle1": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0}),
@@ -70,6 +71,14 @@ ROWS = {
     "default+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 1}),
     "default+patch2": (dict(detail=True, smooth_skin=40), {}, 16, {"patch_rings": 2}),
     "default+angle1+patch1": (dict(detail=True, smooth_skin=40), {}, 16, {"angle_power": 1.0, "patch_rings": 1}),
+    "default+uniform0.8": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain_regions": {"forehead": 0.8, "cheeks": 0.8, "nose": 0.8}}),
+    "regional:fh+cheeks0.4": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain_regions": {"forehead": 0.4, "cheeks": 0.4}}),
+    "regional:fh+cheeks0.4,face1.0": (dict(detail=True, smooth_skin=40), {}, 16,
+                                       {"detail_gain_regions": {"forehead": 0.4, "cheeks": 0.4, "nose": 1.0, "brow": 1.0, "lips": 1.0}}),
+    "regional:fh0.2,cheeks0.4,face1.2": (dict(detail=True, smooth_skin=40), {}, 16,
+                                          {"detail_gain_regions": {"forehead": 0.2, "cheeks": 0.4, "nose": 1.2, "brow": 1.0, "lips": 1.0, "chin": 1.0}}),
+    "default+unseen_affine": (dict(detail=True, smooth_skin=40), {}, 16, {"unseen_mode": "affine"}),
+    "default+unseen_quadratic": (dict(detail=True, smooth_skin=40), {}, 16, {"unseen_mode": "quadratic"}),
     "default+gain0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.0}),
     "default+gain0.4": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 0.4}),
     "default+gain1.0": (dict(detail=True, smooth_skin=40), {}, 16, {"detail_gain": 1.0}),
@@ -98,7 +107,7 @@ def _scan_protrusion(cloud, X_ref, tip, cheeks):
     return float(np.median(X_ref[cheeks, 2]) - np.percentile(cloud[near, 2], 5))
 
 
-LOCAL = ("nasal root", "brow", "forehead", "cheeks")
+LOCAL = ("nasal root", "brow", "forehead", "cheeks", "jaw")
 
 
 def local_regions(lab_scaled, fixture, fregions):
@@ -109,7 +118,7 @@ def local_regions(lab_scaled, fixture, fregions):
     return {"nasal root": np.flatnonzero(np.linalg.norm(L - L[v[6]], axis=1) < 12.0),
             "brow": np.flatnonzero(np.linalg.norm(L - L[v[9]], axis=1) < 20.0),
             "forehead": np.flatnonzero((L[:, 1] > L[v[9]][1] + 15) & (np.abs(L[:, 0]) < 40) & (L[:, 2] < np.percentile(L[:, 2], 40))),
-            "cheeks": fregions["cheeks"]}
+            "cheeks": fregions["cheeks"], "jaw": fregions["jaw"]}
 
 
 def local_lumpiness(X, F, lab_scaled, regions):

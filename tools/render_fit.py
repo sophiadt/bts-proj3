@@ -54,11 +54,93 @@ def project(P, view, distance_mm=None):
     return xy, depth
 
 
-def draw(ax, P, F, view, rgb=SKIN_RGB, values=None, vmax=None, cmap="viridis", distance_mm=None):
+def raster_screen(xy, depth, F, width, height, lo, hi):
+    """Z-buffer a projected mesh on a (height, width) grid covering the image box lo..hi (image units, y up,
+    row 0 at the bottom). -> (face id (H,W), -1 where empty; barycentric weights (H,W,3)). Nearer = smaller depth.
+    Screen-space barycentrics: the points are already perspective-projected, so attribute interpolation is correct
+    to well under a pixel at these triangle sizes."""
+    sx = (width - 1) / max(hi[0] - lo[0], 1e-9)
+    sy = (height - 1) / max(hi[1] - lo[1], 1e-9)
+    px = (xy[:, 0] - lo[0]) * sx
+    py = (xy[:, 1] - lo[1]) * sy
+    zbuf = np.full((height, width), np.inf)
+    fid = np.full((height, width), -1, dtype=np.int64)
+    bary = np.zeros((height, width, 3))
+    F = np.asarray(F)
+    tx, ty, tz = px[F], py[F], depth[F]
+    x0 = np.maximum(np.floor(tx.min(axis=1)).astype(int), 0)
+    x1 = np.minimum(np.ceil(tx.max(axis=1)).astype(int), width - 1)
+    y0 = np.maximum(np.floor(ty.min(axis=1)).astype(int), 0)
+    y1 = np.minimum(np.ceil(ty.max(axis=1)).astype(int), height - 1)
+    for f in np.flatnonzero((x1 >= x0) & (y1 >= y0)):
+        xs, ys = np.meshgrid(np.arange(x0[f], x1[f] + 1), np.arange(y0[f], y1[f] + 1))
+        ax_, ay_ = tx[f, 0], ty[f, 0]
+        bx_, by_ = tx[f, 1], ty[f, 1]
+        cx_, cy_ = tx[f, 2], ty[f, 2]
+        den = (by_ - cy_) * (ax_ - cx_) + (cx_ - bx_) * (ay_ - cy_)
+        if abs(den) < 1e-12:
+            continue
+        w0 = ((by_ - cy_) * (xs - cx_) + (cx_ - bx_) * (ys - cy_)) / den
+        w1 = ((cy_ - ay_) * (xs - cx_) + (ax_ - cx_) * (ys - cy_)) / den
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
+        if not inside.any():
+            continue
+        z = w0 * tz[f, 0] + w1 * tz[f, 1] + w2 * tz[f, 2]
+        yy, xx = ys[inside], xs[inside]
+        win = z[inside] < zbuf[yy, xx]
+        yy, xx = yy[win], xx[win]
+        zbuf[yy, xx] = z[inside][win]
+        fid[yy, xx] = f
+        bary[yy, xx] = np.stack([w0[inside][win], w1[inside][win], w2[inside][win]], axis=1)
+    return fid, bary
+
+
+SMOOTH_PX = 760            # pixels along the longer side of a smooth render
+
+
+def draw(ax, P, F, view, rgb=SKIN_RGB, values=None, vmax=None, cmap="viridis", distance_mm=None, smooth=True, light=None):
+    """Shaded mesh on `ax`. smooth=True (default) rasterises with a z-buffer and interpolates per-vertex normals
+    (and, for `values`, per-vertex values) across each triangle, as a DCC viewport shows a mesh. smooth=False is the
+    old per-triangle flat shading: every triangle by its own normal, which adds ~0.9 grey levels of visible mesh
+    texture that is not geometry (tools/shading_check.py), kept so older pictures regenerate."""
     xy, depth = project(P, view, distance_mm)
+    if light is None:
+        light = np.array([-0.3, 0.4, -1.0]) if view == "front" else np.array([1.0, 0.4, -0.3])
+    light = np.asarray(light, dtype=np.float64)
+    light = light / np.linalg.norm(light)
+    if not smooth:
+        return _draw_flat(ax, P, F, xy, depth, light, rgb, values, vmax, cmap)
+    F = np.asarray(F)
+    lo, hi = xy.min(axis=0) - 5.0, xy.max(axis=0) + 5.0
+    ext = hi - lo
+    scale = SMOOTH_PX / ext.max()
+    W, H = int(round(ext[0] * scale)) + 1, int(round(ext[1] * scale)) + 1
+    fid, bary = raster_screen(xy, depth, F, W, H, lo, hi)
+    hit = fid >= 0
+    vn = geo.vertex_normals(P, F)
+    n = np.einsum("nk,nkj->nj", bary[hit], vn[F[fid[hit]]])
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    shade = 0.35 + 0.65 * np.abs(n @ light)
+    if values is not None:
+        v = np.einsum("nk,nk->n", bary[hit], np.asarray(values, dtype=np.float64)[F[fid[hit]]])
+        base = plt.get_cmap(cmap)(np.clip(v / max(vmax, 1e-9), 0, 1))[:, :3]
+    else:
+        base = np.tile(rgb, (int(hit.sum()), 1))
+    img = np.ones((H, W, 4))
+    img[..., 3] = 0.0
+    img[hit, :3] = np.clip(base * shade[:, None], 0, 1)
+    img[hit, 3] = 1.0
+    ax.imshow(img, extent=(lo[0], hi[0], lo[1], hi[1]), origin="lower", interpolation="nearest", zorder=1)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_xlim(lo[0] + 0.0, hi[0])
+    ax.set_ylim(lo[1], hi[1])
+
+
+def _draw_flat(ax, P, F, xy, depth, light, rgb, values, vmax, cmap):
     n = geo.face_normals(P, F)
-    light = np.array([-0.3, 0.4, -1.0]) if view == "front" else np.array([1.0, 0.4, -0.3])
-    shade = 0.35 + 0.65 * np.abs(n @ (light / np.linalg.norm(light)))
+    shade = 0.35 + 0.65 * np.abs(n @ light)
     order = np.argsort(-depth[F].mean(axis=1))
     if values is not None:
         base = plt.get_cmap(cmap)(np.clip(values[F].mean(axis=1) / max(vmax, 1e-9), 0, 1))[:, :3]
