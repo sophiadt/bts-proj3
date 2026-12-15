@@ -16,7 +16,6 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     private var latestPixelBuffer: CVPixelBuffer?
     private var frameCount = 0
     private var landmarker: FaceLandmarker?
-    private var pending = 0
     private var videoLandmarker: FaceLandmarker?
     private var recording = false            // only touched on visionQueue
     private let visionQueue = DispatchQueue(label: "vision.queue", qos: .userInitiated, autoreleaseFrequency: .workItem)
@@ -96,6 +95,30 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     @Published var review: [PoseReview] = []                // one line per pose of the session
     @Published var clouds: [String: CloudPreviewData] = [:] // each pose's cloud, for the 3D look
     @Published var currentPose = ""                         // the pose being asked for, "" when idle
+    // Guided session state machine (UNTESTED, written without Xcode: see docs/app_capture_ux.md)
+    @Published var stage: GuidedStage = .idle {
+        didSet { isCapturing = stage != .idle; poseForReady = stage.pose ?? ""; currentPose = poseForReady; stageChanged() }
+    }
+    @Published var isReady = false                          // the live view meets the pose's conditions
+    @Published var readyHint = ""                           // what to change, in words
+    @Published var holdProgress = 0.0                       // 0...1 of the hold that triggers the shot
+    @Published var autoCapture = true                       // shoot by itself after a steady hold; off = the Capture button only
+    @Published var autoKeepIn: Double?                      // seconds until a clean shot is kept on its own
+    private var poseForReady = ""                           // read on visionQueue
+    private var readySince: Date?
+    private var keepWork: DispatchWorkItem?
+    @Published private(set) var sessionPoses: [String] = []
+    private var returnToSummary = false
+    static let holdSeconds = 1.0
+    static let autoKeepSeconds = 1.8
+    static let poseText: [String: String] = [
+        "front": "Look straight at the phone",
+        "left": "Turn your head to YOUR LEFT, about 30°, and keep your whole face in the frame",
+        "right": "Turn your head to YOUR RIGHT, about 30°, and keep your whole face in the frame",
+        "up": "Tilt your head back so the phone sees under your jaw, whole face still in the frame",
+        "down": "Tilt your chin down so the phone sees your forehead, whole face still in the frame"
+    ]
+    static let poseTitle: [String: String] = ["front": "Front", "left": "Left", "right": "Right", "up": "Under the jaw", "down": "Forehead"]
 
     private struct Intrinsics { let fx: Float; let fy: Float; let cx: Float; let cy: Float }
 
@@ -631,57 +654,150 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         }
     }
 
-    // Guided capture: front, left, right, each after a 4-second countdown
+    // MARK: - Guided capture: one pose at a time, paced by the person, with a review after every shot
+    //
+    // front -> left -> right (then, on the summary, any extra pose that would cover what is missing). For each pose:
+    //   positioning  the live view is judged against the pose (face in frame, distance, turn, lips together). When all of
+    //                it holds for a second the shot is taken by itself; "Capture now" takes it at once; auto can be turned off.
+    //   capturing    the 16-frame depth burst, about 0.6 s
+    //   reviewing    the verdict. A clean shot is kept after 1.8 s; a poor one waits for Keep or Retake. The camera keeps
+    //                running behind the card: nothing modal.
+    //   summary      after the last pose: every pose with its verdict, Retake on any, Add pose for what is missing, 3D look,
+    //                and Finish (writes capture.json and the zip). Nothing is zipped before Finish, so retakes cost nothing.
+
     func startGuidedCapture() {
-        guard !isCapturing else { return }
-        isCapturing = true
+        guard stage == .idle, !isRecording else { return }
         savedFiles = []
         saveMessage = ""
-        pending = 3
         coverage = [:]
         review = []
         clouds = [:]
         let dir = newSessionDir(mode: burstCount > 1 ? "burst" : "guided")
         lastSessionDir = dir
-        let poses: [(String, String)] = [
-            ("front", "Look straight at the phone"),
-            ("left", "Slowly turn your head to YOUR LEFT (about 30°)"),
-            ("right", "Slowly turn your head to YOUR RIGHT (about 30°)")
-        ]
-        var t = 0.5
-        for (name, text) in poses {
-            let tPose = t
-            DispatchQueue.main.asyncAfter(deadline: .now() + tPose) { self.currentPose = name }
-            for s in stride(from: 4, through: 1, by: -1) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + t) { self.prompt = "\(text)\n\(s)" }
-                t += 1.0
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + t) {
-                self.prompt = "Hold still..."
-                self.capturePose(name, in: dir)          // starts collecting the depth burst now
-            }
-            t += 1.0                                      // 16 depth frames take about 0.6 s
-            DispatchQueue.main.asyncAfter(deadline: .now() + t) { self.prompt = "Processing \(name)..." }
-            t += 0.8
+        sessionPoses = ["front", "left", "right"]
+        returnToSummary = false
+        stage = .positioning("front")
+    }
+
+    /// Take the shot now, without waiting for the hold.
+    func captureNow() {
+        guard case .positioning(let pose) = stage else { return }
+        beginBurst(pose)
+    }
+
+    /// Accept the pose just shot and go on (to the next pose, or back to the summary after a retake or an added pose).
+    func keepPose() {
+        guard case .reviewing(let pose) = stage else { return }
+        keepWork?.cancel()
+        autoKeepIn = nil
+        if returnToSummary {
+            returnToSummary = false
+            stage = .summary
+        } else if let i = sessionPoses.firstIndex(of: pose), i + 1 < sessionPoses.count {
+            stage = .positioning(sessionPoses[i + 1])
+        } else {
+            stage = .summary
         }
     }
 
-    // Retake one pose of the last guided session into the same folder: a 4 s countdown, then the burst. The manifest
-    // and the zip are written again when it finishes (finishPose does that when its pending count reaches 0).
+    /// Shoot the pose being reviewed again (its files are overwritten).
+    func retakeCurrent() {
+        guard case .reviewing(let pose) = stage else { return }
+        keepWork?.cancel()
+        autoKeepIn = nil
+        stage = .positioning(pose)
+    }
+
+    /// From the summary: shoot a pose again.
     func retakePose(_ name: String) {
-        guard !isCapturing, !isRecording, let dir = lastSessionDir else { return }
-        isCapturing = true
-        pending = 1
-        currentPose = name
-        var t = 0.0
-        for s in stride(from: 4, through: 1, by: -1) {
-            DispatchQueue.main.asyncAfter(deadline: .now() + t) { self.prompt = "Retaking \(name)\n\(s)" }
-            t += 1.0
+        guard stage == .summary else { return }
+        returnToSummary = true
+        stage = .positioning(name)
+    }
+
+    /// From the summary: add a pose (up = under the jaw, down = forehead) to cover what is missing.
+    func addPose(_ name: String) {
+        guard stage == .summary else { return }
+        if !sessionPoses.contains(name) { sessionPoses.append(name) }
+        returnToSummary = true
+        stage = .positioning(name)
+    }
+
+    /// Write capture.json and the zip, and leave the session. The review and coverage stay on screen.
+    func finishSession() {
+        guard stage == .summary, let dir = lastSessionDir else { return }
+        let views = sessionPoses.filter { p in review.contains { $0.pose == p } }
+        saveMessage = "Saving..."
+        queue.async {
+            let manifest = self.writeManifest(dir: dir, views: views, framesMerged: self.burstCount)
+            let zip = self.zipFolder(dir)
+            DispatchQueue.main.async {
+                if let zip = zip {
+                    self.savedFiles = [zip]
+                } else if let manifest = manifest {
+                    self.savedFiles.append(manifest)
+                }
+                self.saveMessage = "Saved \(dir.lastPathComponent)" + (zip != nil ? ".zip" : "")
+                self.stage = .idle
+            }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + t) {
-            self.prompt = "Hold still..."
-            self.capturePose(name, in: dir)
+    }
+
+    /// Leave without saving a zip (the folder with the poses so far stays on the phone).
+    func cancelSession() {
+        keepWork?.cancel()
+        autoKeepIn = nil
+        saveMessage = "Session cancelled"
+        stage = .idle
+    }
+
+    private func beginBurst(_ pose: String) {
+        guard let dir = lastSessionDir else { return }
+        readySince = nil
+        holdProgress = 0
+        stage = .capturing(pose)
+        capturePose(pose, in: dir)                     // starts collecting the depth burst now
+    }
+
+    // Main thread: what the prompt, the pose and the hold show for the new stage.
+    private func stageChanged() {
+        switch stage {
+        case .positioning(let pose): prompt = CameraManager.poseText[pose] ?? pose
+        case .capturing: prompt = "Hold still..."
+        default: prompt = ""
         }
+        if case .positioning = stage {} else { readySince = nil; holdProgress = 0 }
+    }
+
+    // Main thread, from the live view: the readiness for the pose being asked for, and the hold that triggers the shot.
+    private func updateReadiness(_ ready: Bool, _ hint: String) {
+        isReady = ready
+        readyHint = hint
+        guard case .positioning(let pose) = stage else { return }
+        guard ready else { readySince = nil; holdProgress = 0; return }
+        if readySince == nil {
+            readySince = Date()
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        }
+        let held = Date().timeIntervalSince(readySince ?? Date())
+        holdProgress = min(1.0, held / CameraManager.holdSeconds)
+        if autoCapture && held >= CameraManager.holdSeconds { beginBurst(pose) }
+    }
+
+    // Main thread, after a pose's files are written: show the verdict; a clean shot is kept on its own.
+    private func afterPose(_ name: String) {
+        if !review.contains(where: { $0.pose == name }) {
+            review.append(PoseReview(pose: name, ok: false, verdict: "No face found: retake"))
+        }
+        let ok = review.first(where: { $0.pose == name })?.ok ?? false
+        stage = .reviewing(name)
+        UIImpactFeedbackGenerator(style: ok ? .light : .heavy).impactOccurred()
+        keepWork?.cancel()
+        guard ok else { autoKeepIn = nil; return }
+        autoKeepIn = CameraManager.autoKeepSeconds
+        let work = DispatchWorkItem { [weak self] in self?.keepPose() }
+        keepWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + CameraManager.autoKeepSeconds, execute: work)
     }
 
     // On the main thread: fold one pose's QA into the session's coverage, review lines and 3D clouds.
@@ -750,42 +866,20 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         return out
     }
 
-    // Call only on `queue`.
+    // Call only on `queue`. Writes one pose; the review (and the keep or retake) happens on the main thread.
     private func finishPose(_ name: String, in dir: URL, depth: [Float]?, frames: Int, pixels: CVPixelBuffer?) {
+        let outcome: (files: [URL], line: String)
         do {
-            let outcome: (files: [URL], line: String)
-            do {
-                let r = try self.writeFrame(prefix: "\(name)_", dir: dir, depthOverride: depth, burstFrames: frames, pixelOverride: pixels,
-                                          burstLandmarks2D: self.burstLandmarksByPose[name])
-                outcome = (r.files, "\(name): \(r.report)" + (frames > 1 ? " | \(frames) depth frames merged" : ""))
-            } catch {
-                outcome = ([], "\(name) failed: \(error.localizedDescription)")
-            }
-            DispatchQueue.main.async {
-                self.savedFiles.append(contentsOf: outcome.files)
-                self.saveMessage += outcome.line + "\n"
-                self.pending -= 1
-                if self.pending == 0 {
-                    // Session done: write capture.json and zip the folder, so one AirDrop
-                    // carries the whole capture as <capture_id>.zip.
-                    self.queue.async {
-                        let manifest = self.writeManifest(dir: dir, views: ["front", "left", "right"],
-                                                          framesMerged: self.burstCount)
-                        let zip = self.zipFolder(dir)
-                        DispatchQueue.main.async {
-                            if let zip = zip {
-                                self.savedFiles = [zip]
-                            } else if let manifest = manifest {
-                                self.savedFiles.append(manifest)
-                            }
-                            self.prompt = ""
-                            self.currentPose = ""
-                            self.isCapturing = false
-                            self.saveMessage += "Saved \(dir.lastPathComponent)" + (zip != nil ? ".zip" : "")
-                        }
-                    }
-                }
-            }
+            let r = try self.writeFrame(prefix: "\(name)_", dir: dir, depthOverride: depth, burstFrames: frames, pixelOverride: pixels,
+                                        burstLandmarks2D: self.burstLandmarksByPose[name])
+            outcome = (r.files, "\(name): \(r.report)" + (frames > 1 ? " | \(frames) depth frames merged" : ""))
+        } catch {
+            outcome = ([], "\(name) failed: \(error.localizedDescription)")
+        }
+        // writeFrame queued the pose's QA on the main thread already, so the review line is there when this runs
+        DispatchQueue.main.async {
+            self.saveMessage = outcome.line
+            self.afterPose(name)
         }
     }
 
@@ -909,8 +1003,10 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         let misses = recMisses
         let isRec = recording
         let noseZ: Float? = pts.count > 1 ? pts[1]?.z : nil
+        let readiness = CaptureQA.readiness(pose: poseForReady, points: pts, inFrame: inFrame, withDepth: withDepth)
         DispatchQueue.main.async {
             self.distanceMM = noseZ
+            self.updateReadiness(readiness.ready, readiness.hint)
             self.meshPoints = norm
             self.meshValid = valid
             self.faceStatus = label

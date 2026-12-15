@@ -106,37 +106,165 @@ struct CoverageStrip: View {
 struct ReviewCard: View {
     let review: [PoseReview]
     let coverage: [String: Float]
-    let retake: (String) -> Void
+    var retake: ((String) -> Void)? = nil          // nil = read-only (after Finish)
+    var addPose: ((String) -> Void)? = nil
+    var finish: (() -> Void)? = nil
     let showCloud: () -> Void
 
     var body: some View {
         let missing = CaptureQA.allRegions.filter { Double(coverage[$0] ?? 0) < CaptureQA.minimumShare }
+        let taken = Set(review.map { $0.pose })
         VStack(alignment: .leading, spacing: 8) {
             ForEach(review) { r in
                 HStack(spacing: 8) {
                     Image(systemName: r.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundColor(r.ok ? .green : .orange)
-                    Text(r.pose.capitalized).font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
+                    Text(CameraManager.poseTitle[r.pose] ?? r.pose.capitalized)
+                        .font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
                     Text(r.verdict).font(.system(size: 12)).foregroundColor(Color.white.opacity(0.75)).lineLimit(2)
                     Spacer()
-                    if !r.ok {
-                        Button("Retake") { retake(r.pose) }
-                            .font(.system(size: 12, weight: .semibold))
-                            .buttonStyle(.borderedProminent)
+                    if let retake = retake {
+                        if r.ok {
+                            Button("Retake") { retake(r.pose) }
+                                .font(.system(size: 12, weight: .semibold))
+                                .buttonStyle(.bordered)
+                        } else {
+                            Button("Retake") { retake(r.pose) }
+                                .font(.system(size: 12, weight: .semibold))
+                                .buttonStyle(.borderedProminent)
+                        }
                     }
                 }
             }
             Text(CaptureQA.advice(missing: missing))
                 .font(.system(size: 12))
                 .foregroundColor(missing.isEmpty ? Color.green : Color.yellow)
-            Button { showCloud() } label: {
-                Label("Look at it in 3D", systemImage: "cube.transparent")
-                    .font(.system(size: 13, weight: .semibold))
+            if let addPose = addPose, !missing.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(["up", "down"].filter { !taken.contains($0) }, id: \.self) { name in
+                        Button("Add: \(CameraManager.poseTitle[name] ?? name)") { addPose(name) }
+                            .font(.system(size: 12, weight: .semibold))
+                            .buttonStyle(.bordered)
+                    }
+                }
+            }
+            HStack {
+                Button { showCloud() } label: {
+                    Label("Look at it in 3D", systemImage: "cube.transparent")
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                Spacer()
+                if let finish = finish {
+                    Button("Finish and save") { finish() }
+                        .font(.system(size: 14, weight: .bold))
+                        .buttonStyle(.borderedProminent)
+                }
             }
         }
         .padding(12)
         .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
         .padding(.horizontal, 20)
+    }
+}
+
+// MARK: - The guided session's panel: what to do now, for each stage (UNTESTED, written without Xcode)
+
+struct SessionPanel: View {
+    @ObservedObject var camera: CameraManager
+    let showCloud: () -> Void
+
+    var body: some View {
+        switch camera.stage {
+        case .idle:
+            if !camera.review.isEmpty {
+                ReviewCard(review: camera.review, coverage: camera.coverage, showCloud: showCloud).padding(.top, 8)
+            }
+        case .positioning(let pose):
+            positioning(pose).padding(.top, 8)
+        case .capturing:
+            card {
+                HStack(spacing: 10) {
+                    ProgressView().tint(.white)
+                    Text("Hold still...").font(.system(size: 15, weight: .semibold)).foregroundColor(.white)
+                }
+            }.padding(.top, 8)
+        case .reviewing(let pose):
+            reviewing(pose).padding(.top, 8)
+        case .summary:
+            ReviewCard(review: camera.review, coverage: camera.coverage,
+                       retake: { camera.retakePose($0) }, addPose: { camera.addPose($0) },
+                       finish: { camera.finishSession() }, showCloud: showCloud)
+                .padding(.top, 8)
+        }
+    }
+
+    private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 8) { content() }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+            .padding(.horizontal, 20)
+    }
+
+    private func positioning(_ pose: String) -> some View {
+        let n = camera.sessionPoses.firstIndex(of: pose).map { $0 + 1 } ?? 1
+        return card {
+            HStack {
+                Text("\(CameraManager.poseTitle[pose] ?? pose), \(n) of \(camera.sessionPoses.count)")
+                    .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                Spacer()
+                Button("Cancel") { camera.cancelSession() }
+                    .font(.system(size: 12)).foregroundColor(Color.white.opacity(0.7))
+            }
+            HStack(spacing: 6) {
+                Image(systemName: camera.isReady ? "checkmark.circle.fill" : "arrow.triangle.2.circlepath")
+                    .foregroundColor(camera.isReady ? .green : .yellow)
+                Text(camera.readyHint.isEmpty ? "Looking for your face..." : camera.readyHint)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(camera.isReady ? .green : .yellow)
+            }
+            if camera.autoCapture {
+                ProgressView(value: camera.holdProgress).tint(.green)
+            }
+            HStack {
+                Toggle("Shoot by itself", isOn: $camera.autoCapture)
+                    .font(.system(size: 12)).foregroundColor(Color.white.opacity(0.8))
+                    .toggleStyle(.switch)
+                Button("Capture now") { camera.captureNow() }
+                    .font(.system(size: 13, weight: .semibold))
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+
+    private func reviewing(_ pose: String) -> some View {
+        let r = camera.review.first { $0.pose == pose }
+        let ok = r?.ok ?? false
+        return card {
+            HStack(spacing: 8) {
+                Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundColor(ok ? .green : .orange)
+                Text(CameraManager.poseTitle[pose] ?? pose).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                Spacer()
+            }
+            Text(r?.verdict ?? "").font(.system(size: 13)).foregroundColor(Color.white.opacity(0.85))
+            HStack {
+                if ok {
+                    Button("Retake") { camera.retakeCurrent() }
+                        .font(.system(size: 13, weight: .semibold))
+                        .buttonStyle(.bordered)
+                } else {
+                    Button("Retake") { camera.retakeCurrent() }
+                        .font(.system(size: 13, weight: .semibold))
+                        .buttonStyle(.borderedProminent)
+                }
+                Spacer()
+                if camera.autoKeepIn != nil { Text("Keeping it...").font(.system(size: 12)).foregroundColor(Color.white.opacity(0.6)) }
+                Button("Keep") { camera.keepPose() }
+                    .font(.system(size: 13, weight: .semibold))
+                    .buttonStyle(.borderedProminent)
+            }
+        }
     }
 }
 

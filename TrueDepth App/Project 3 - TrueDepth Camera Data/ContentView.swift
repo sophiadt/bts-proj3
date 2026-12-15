@@ -19,11 +19,7 @@ struct ContentView: View {
             if camera.isCapturing || !camera.coverage.isEmpty {
                 CoverageStrip(coverage: camera.coverage)
             }
-            if !camera.review.isEmpty && !camera.isCapturing {
-                ReviewCard(review: camera.review, coverage: camera.coverage,
-                           retake: { camera.retakePose($0) }, showCloud: { showCloud = true })
-                    .padding(.top, 8)
-            }
+            SessionPanel(camera: camera, showCloud: { showCloud = true })
             subjectField
                 .padding(.top, 8)
             modeSelector

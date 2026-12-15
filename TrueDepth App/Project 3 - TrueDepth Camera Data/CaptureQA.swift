@@ -42,6 +42,21 @@ struct PoseQA {
     }
 }
 
+enum GuidedStage: Equatable {
+    case idle
+    case positioning(String)     // getting into the pose; the shot fires after a steady hold or on Capture now
+    case capturing(String)       // the depth burst
+    case reviewing(String)       // the verdict on the pose just shot
+    case summary                 // every pose, retakes, extra poses, Finish
+
+    var pose: String? {
+        switch self {
+        case .positioning(let p), .capturing(let p), .reviewing(let p): return p
+        default: return nil
+        }
+    }
+}
+
 struct PoseReview: Identifiable {
     let id = UUID()
     let pose: String
@@ -167,6 +182,33 @@ enum CaptureQA {
         return PoseQA(validDepthFraction: boxShare, regionShare: regionShare, landmarksWithDepth: have.count,
                       faceInFrame: inFrame, distanceMM: distance, yawDeg: yaw, lipGapMM: lipGap, jawOpenScore: jaw,
                       quiet: quiet, inDistanceBand: band, ok: verdict == "Good", verdict: verdict)
+    }
+
+    /// The live view against the pose being asked for: ready, or the one thing to change. The turn is judged by its size only
+    /// (front under 12 degrees, left and right over 20 and under 55): the sign of the inter-ocular angle is not trusted
+    /// here, and the pipeline's mirror check judges left from right afterwards.
+    static func readiness(pose: String, points: [SIMD3<Float>?], inFrame: Bool, withDepth: Int) -> (ready: Bool, hint: String) {
+        guard withDepth >= 460 else { return (false, withDepth == 0 ? "No face found" : "Keep your whole face in the frame") }
+        guard inFrame else { return (false, "Keep your whole face in the frame") }
+        if let z = points.count > 1 ? points[1]?.z : nil {
+            if Double(z) < distanceBandMM.lowerBound { return (false, "Move the phone back") }
+            if Double(z) > distanceBandMM.upperBound { return (false, "Move the phone closer") }
+        }
+        if points.count > 263, let a = points[33], let b = points[263] {
+            let e = b - a
+            let yaw = abs(Double(atan2(e.z, (e.x * e.x + e.y * e.y).squareRoot())) * 180 / .pi)
+            switch pose {
+            case "front": if yaw > 12 { return (false, "Look straight at the phone") }
+            case "left", "right":
+                if yaw < 20 { return (false, "Turn your head more to your \(pose)") }
+                if yaw > 55 { return (false, "Turn back a little") }
+            default: if yaw > 25 { return (false, "Face the phone, only tilt your head") }
+            }
+        }
+        if points.count > 14, let a = points[13], let b = points[14], simd_distance(a, b) > 3.0 {
+            return (false, "Close your lips and relax your face")
+        }
+        return (true, "Ready: hold still")
     }
 
     /// What to do next, in plain words, for the regions no pose has covered.
