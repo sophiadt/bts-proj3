@@ -1,0 +1,90 @@
+{
+  "subject": "s01_20261110T212937Z_burst_union_ICP_above_the_mouth",
+  "pathway": "heldout",
+  "script": "tools/heldout.py",
+  "run_id": "20261214T225305_9d37",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T22:53:05",
+  "wall_clock_s": 19.301,
+  "git": {
+    "sha": "6259dfbf2c49c9462266bd7524a162bd1e228903",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst_union_ICP_above_the_mouth",
+    "row": "default",
+    "landmarks_used": 261,
+    "folds": 5,
+    "seed": 0,
+    "held_out": {
+      "n": 261,
+      "median_mm": 1.9624560254322478,
+      "p90_mm": 4.262418458408173,
+      "rms_mm": 2.8396881148584665
+    },
+    "in_sample_full_fit": {
+      "n": 261,
+      "median_mm": 1.150871733345915,
+      "p90_mm": 2.410164157489825,
+      "rms_mm": 1.6044931417427786
+    },
+    "in_sample_in_fold_fits": {
+      "n": 1044,
+      "median_mm": 1.203323159951788,
+      "p90_mm": 2.5042199145178587,
+      "rms_mm": 1.6725806037681057
+    },
+    "start_head": {
+      "n": 261,
+      "median_mm": 5.389693641429014,
+      "p90_mm": 10.021772264061966,
+      "rms_mm": 6.518118629766414
+    },
+    "held_out_by_region": {
+      "nose": {
+        "n": 75,
+        "median_mm": 1.512612956331014,
+        "p90_mm": 2.914260962402111,
+        "rms_mm": 1.8873537571282102
+      },
+      "brow": {
+        "n": 23,
+        "median_mm": 2.201185518823782,
+        "p90_mm": 4.138131726787583,
+        "rms_mm": 2.660463327339645
+      },
+      "cheeks": {
+        "n": 8,
+        "median_mm": 1.7654285228305477,
+        "p90_mm": 2.6918109563034567,
+        "rms_mm": 1.94562557126772
+      },
+      "chin": {
+        "n": 10,
+        "median_mm": 1.5389240332311567,
+        "p90_mm": 2.8063919913592,
+        "rms_mm": 1.913489623207418
+      },
+      "lips": {
+        "n": 28,
+        "median_mm": 2.088914006089773,
+        "p90_mm": 4.1741543512794586,
+        "rms_mm": 2.557825829719153
+      },
+      "jaw": {
+        "n": 10,
+        "median_mm": 3.6347475835336134,
+        "p90_mm": 6.734101452358161,
+        "rms_mm": 4.525422571073169
+      }
+    }
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "subject": "s01_20261110T212937Z_burst_fb02",
+  "pathway": "sim_check",
+  "script": "rig/sim_check.py",
+  "run_id": "20261214T233941_bfe7",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T23:39:41",
+  "wall_clock_s": 394.859,
+  "git": {
+    "sha": "b0495ed1a29b1f5af3c89c8445cae2b27e381b99",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "rest": {
+      "jack01_c_head01_high_geo_bone": {
+        "p99_mm": 0.000286968131219267,
+        "max_mm": 107.27321138210463,
+        "settle_max_mm": 0.0
+      },
+      "jack01_MODEL1__jack01_c_loTeeth01_geo": {
+        "p99_mm": 0.00010302299670208594,
+        "max_mm": 0.00010455568014152222,
+        "settle_max_mm": 0.0
+      },
+      "jack01_MODEL1__jack01_c_tongue01_geo": {
+        "p99_mm": 9.541673363162491e-05,
+        "max_mm": 9.692329638911898e-05,
+        "settle_max_mm": 0.0
+      },
+      "middleres_AlarCartidge": {
+        "p99_mm": 2.3308589283540213e-06,
+        "max_mm": 2.404284898296066e-06,
+        "settle_max_mm": 0.048791344127200535
+      },
+      "middleres_Corrugator_l": {
+        "p99_mm": 4.753494713402669e-06,
+        "max_mm": 5.288427437250567e-06,
+        "settle_max_mm": 0.16364822986610392
+      },
+      "middleres_Corrugator_r": {
+        "p99_mm": 4.691245498163965e-06,
+        "max_mm": 5.3030168738305704e-06,
+        "settle_max_mm": 0.0481946593058448
+      },
+      "middleres_DepressorLabiiInferioris_l": {
+        "p99_mm": 3.890480821924958e-06,
+        "max_mm": 5.825634946513448e-06,
+        "settle_max_mm": 0.21129441613070385
+      },
+      "middleres_DepressorLabiiInferioris_r": {
+        "p99_mm": 3.8803481391094445e-06,
+        "max_mm": 6.062725308616843e-06,
+        "settle_max_mm": 0.24510181719487154
+      },
+      "middleres_DepressorSeptiNasi": {
+        "p99_mm": 2.3084936778197045e-06,
+        "max_mm": 3.306776652846159e-06,
+        "settle_max_mm": 0.000508003365560175
+      },
+      "middleres_DepressorSupercilii_l": {
+        "p99_mm": 4.621149316618038e-06,
+        "max_mm": 4.667071180094488e-06,
+        "settle_max_mm": 0.26363424569887695
+      },
+      "middleres_DepressorSupercilii_r": {
+        "p99_mm": 4.616203963852132e-06,
+        "max_mm": 4.670145141297724e-06,
+        "settle_max_mm": 0.14758447919060333
+      },
+      "middleres_Eyes_l_simple": {
+        "p99_mm": 2.8342436757948668e-06,
+        "max_mm": 3.2019492838097516e-06,
+        "settle_max_mm": 0.26597566483384383
+      },
+      "middleres_Eyes_r_simple": {
+        "p99_mm": 2.7907244045510566e-06,
+        "max_mm": 3.040198319940487e-06,
+        "settle_max_mm": 0.3676924692673141
+      },
+      "middleres_Frontalis": {
+        "p99_mm": 9.012135454214136e-06,
+        "max_mm": 9.625418083219146e-06,
+        "settle_max_mm": 0.019522333184817088
+      },
+      "middleres_Jaw": {
+        "p99_mm": 4.826962716601275e-06,
+        "max_mm": 5.359637019981162e-06,
+        "settle_max_mm": 0.0
+      },
+      "middleres_LateralCartige": {
+        "p99_mm": 2.617722227199872e-06,
+        "max_mm": 4.6531072409688e-06,
+        "settle_max_mm": 0.005828322221762598
+      },
+      "middleres_LevatorLabiiSuperioris_l": {
+        "p99_mm": 3.0757732863576285e-06,
+        "max_mm": 3.6893234548157462e-06,
+        "settle_max_mm": 0.9747647556974014
+      },
+      "middleres_LevatorLabiiSuperioris_r": {
+        "p99_mm": 2.945840288986864e-06,
+        "max_mm": 3.7159677675084406e-06,
+        "settle_max_mm": 1.1810106703193506
+      },
+      "middleres_Mentalis": {
+        "p99_mm": 5.189744835331802e-06,
+        "max_mm": 7.5713354630198615e-06,
+        "settle_max_mm": 0.3822758501657115
+      },
+      "middleres_NasalisTransverse": {
+        "p99_mm": 4.0157979463261895e-06,
+        "max_mm": 4.6503360021476905e-06,
+        "settle_max_mm": 0.005594432843455562
+      },
+      "middleres_NostrilWing": {
+        "p99_mm": 2.3319213828649468e-06,
+        "max_mm": 2.7321258466192815e-06,
+        "settle_max_mm": 0.002098131403326129
+      },
+      "middleres_OrbicularisOculi_l": {
+        "p99_mm": 4.780501288505917e-06,
+        "max_mm": 7.20555878014344e-06,
+        "settle_max_mm": 0.7166652314652624
+      },
+      "middleres_OrbicularisOculi_r": {
+        "p99_mm": 4.782648304623832e-06,
+        "max_mm": 7.582845186719243e-06,
+        "settle_max_mm": 0.3692778495435847
+      },
+      "middleres_OrbicularisOris": {
+        "p99_mm": 3.4154430998283056e-06,
+        "max_mm": 4.321290584886754e-06,
+        "settle_max_mm": 0.6110585840274466
+      },
+      "middleres_Procerus": {
+        "p99_mm": 4.604496074124507e-06,
+        "max_mm": 4.70442718978487e-06,
+        "settle_max_mm": 0.3111467491756426
+      },
+      "middleres_skull": {
+        "p99_mm": 9.533264978007269e-06,
+        "max_mm": 1.3040835042978788e-05,
+        "settle_max_mm": 0.0
+      },
+      "middleres_TeethDown": {
+        "p99_mm": 2.1936225531092736e-06,
+        "max_mm": 2.8039064965461234e-06,
+        "settle_max_mm": 0.0
+      },
+      "middleres_TeethUp": {
+        "p99_mm": 2.30058130613745e-06,
+        "max_mm": 2.9198518331707448e-06,
+        "settle_max_mm": 0.0
+      },
+      "middleres_Temporalis_l": {
+        "p99_mm": 7.330012001065873e-06,
+        "max_mm": 1.5451970741339646e-05,
+        "settle_max_mm": 0.09230949699583314
+      },
+      "middleres_Temporalis_r": {
+        "p99_mm": 7.198935025043262e-06,
+        "max_mm": 1.581492441397646e-05,
+        "settle_max_mm": 0.08858366666966333
+      },
+      "middleres_ZygomaticusMajor_l": {
+        "p99_mm": 3.7346833626283096e-06,
+        "max_mm": 4.672138425687417e-06,
+        "settle_max_mm": 4.57298602268214
+      },
+      "middleres_ZygomaticusMajor_r": {
+        "p99_mm": 3.3991007465597737e-06,
+        "max_mm": 4.986988621018728e-06,
+        "settle_max_mm": 2.9012495962269256
+      },
+      "middleres_ZygomaticusMinor_l": {
+        "p99_mm": 3.437531691299797e-06,
+        "max_mm": 4.629742851480702e-06,
+        "settle_max_mm": 1.4408674639107353
+      },
+      "middleres_ZygomaticusMinor_r": {
+        "p99_mm": 3.360310125933758e-06,
+        "max_mm": 4.529367494059389e-06,
+        "settle_max_mm": 1.1498544532952444
+      },
+      "polySurface1": {
+        "p99_mm": 3.837529114731925e-06,
+        "max_mm": 5.763346230199159e-06,
+        "settle_max_mm": 0.052254763867912
+      },
+      "polySurface10": {
+        "p99_mm": 4.305120275479144e-06,
+        "max_mm": 6.166849876403431e-06,
+        "settle_max_mm": 0.011162864883911404
+      },
+      "polySurface11": {
+        "p99_mm": 4.172778715153594e-06,
+        "max_mm": 6.118470921928427e-06,
+        "settle_max_mm": 0.015102489573719055
+      },
+      "polySurface12": {
+        "p99_mm": 3.784698415726837e-06,
+        "max_mm": 5.4336124644259045e-06,
+        "settle_max_mm": 0.02279849256125168
+      },
+      "polySurface13": {
+        "p99_mm": 4.1683232123137955e-06,
+        "max_mm": 4.632463344091539e-06,
+        "settle_max_mm": 0.015126681813228786
+      },
+      "polySurface14": {
+        "p99_mm": 4.276098295864402e-06,
+        "max_mm": 4.682401763537927e-06,
+        "settle_max_mm": 0.014522733502750133
+      },
+      "polySurface15": {
+        "p99_mm": 6.64298333596359e-06,
+        "max_mm": 7.718769533160265e-06,
+        "settle_max_mm": 0.0
+      },
+      "polySurface16": {
+        "p99_mm": 6.661780326757824e-06,
+        "max_mm": 7.427237949452319e-06,
+        "settle_max_mm": 0.0
+      },
+      "polySurface2": {
+        "p99_mm": 3.81765072132791e-06,
+        "max_mm": 5.024815866270992e-06,
+        "settle_max_mm": 0.11087119054000208
+      },
+      "polySurface3": {
+        "p99_mm": 3.5317787196203832e-06,
+        "max_mm": 4.1796039313461414e-06,
+        "settle_max_mm": 0.23460696167870523
+      },
+      "polySurface4": {
+        "p99_mm": 3.7051882853628578e-06,
+        "max_mm": 4.2464018707922375e-06,
+        "settle_max_mm": 0.2061140723797788
+      },
+      "polySurface5": {
+        "p99_mm": 5.640343909065676e-06,
+        "max_mm": 8.877646601665578e-06,
+        "settle_max_mm": 0.012726724684466954
+      },
+      "polySurface6": {
+        "p99_mm": 5.40332322745798e-06,
+        "max_mm": 9.357339869884249e-06,
+        "settle_max_mm": 0.020300929974399525
+      },
+      "polySurface7": {
+        "p99_mm": 3.7435030567917534e-06,
+        "max_mm": 4.673231985369734e-06,
+        "settle_max_mm": 0.012259891614001038
+      },
+      "polySurface8": {
+        "p99_mm": 3.695694744868544e-06,
+        "max_mm": 4.404627221800349e-06,
+        "settle_max_mm": 0.01091068664211844
+      },
+      "polySurface9": {
+        "p99_mm": 4.512122079472017e-06,
+        "max_mm": 5.734046869672682e-06,
+        "settle_max_mm": 0.00824212631446384
+      },
+      "skin_cloth": {
+        "p99_mm": 0.00030718276777329733,
+        "max_mm": 74.74928459210835,
+        "settle_max_mm": 0.0006536157126090537
+      },
+      "skin_cloth_copy_v5_pull_back": {
+        "p99_mm": 1.651800098697604e-05,
+        "max_mm": 2.4888565430866035e-05,
+        "settle_max_mm": 2.785901525977947
+      }
+    },
+    "rest_p99_worst": {
+      "body": "skin_cloth_copy_v5_pull_back",
+      "p99_mm": 1.651800098697604e-05,
+      "max_mm": 2.4888565430866035e-05,
+      "settle_max_mm": 2.785901525977947
+    },
+    "animated_finite": true,
+    "max_speed_mm_per_frame": {
+      "jack01_MODEL1__jack01_c_loTeeth01_geo": 0.0,
+      "jack01_MODEL1__jack01_c_tongue01_geo": 0.0,
+      "jack01_c_head01_high_geo_bone": 0.0,
+      "middleres_AlarCartidge": 0.035109121897071285,
+      "middleres_Corrugator_l": 0.11661797202530601,
+      "middleres_Corrugator_r": 0.03324611560269839,
+      "middleres_DepressorLabiiInferioris_l": 0.1783987874423719,
+      "middleres_DepressorLabiiInferioris_r": 0.19853651609273656,
+      "middleres_DepressorSeptiNasi": 0.0003775065399477575,
+      "middleres_DepressorSupercilii_l": 0.1594573097005531,
+      "middleres_DepressorSupercilii_r": 0.09449277165122806,
+      "middleres_Eyes_l_simple": 0.18493293032663596,
+      "middleres_Eyes_r_simple": 0.2542841587508402,
+      "middleres_Frontalis": 0.014439091028713007,
+      "middleres_Jaw": 0.0,
+      "middleres_LateralCartige": 0.004146211602922945,
+      "middleres_LevatorLabiiSuperioris_l": 0.4988626393688985,
+      "middleres_LevatorLabiiSuperioris_r": 0.5737284672853064,
+      "middleres_Mentalis": 0.2556157161716448,
+      "middleres_NasalisTransverse": 0.00421365168604614,
+      "middleres_NostrilWing": 0.0016681790973335534,
+      "middleres_OrbicularisOculi_l": 0.40108572215631466,
+      "middleres_OrbicularisOculi_r": 0.23591927541460403,
+      "middleres_OrbicularisOris": 0.3605930250900542,
+      "middleres_Procerus": 0.15416168218807416,
+      "middleres_TeethDown": 0.0,
+      "middleres_TeethUp": 0.0,
+      "middleres_Temporalis_l": 0.03316597368732487,
+      "middleres_Temporalis_r": 0.03216979060005404,
+      "middleres_ZygomaticusMajor_l": 1.6575819344819043,
+      "middleres_ZygomaticusMajor_r": 1.2363496693408706,
+      "middleres_ZygomaticusMinor_l": 0.6874400726991766,
+      "middleres_ZygomaticusMinor_r": 0.5732249512197531,
+      "middleres_skull": 0.0,
+      "polySurface1": 0.04131478831676659,
+      "polySurface10": 0.0068707743600778595,
+      "polySurface11": 0.010309363930827369,
+      "polySurface12": 0.015104302357396652,
+      "polySurface13": 0.010185154272919085,
+      "polySurface14": 0.009838074426371041,
+      "polySurface15": 0.0,
+      "polySurface16": 0.0,
+      "polySurface2": 0.06329179423054526,
+      "polySurface3": 0.11541103424367313,
+      "polySurface4": 0.1146527539926149,
+      "polySurface5": 0.007568415562643118,
+      "polySurface6": 0.01157940483462536,
+      "polySurface7": 0.007966308982126597,
+      "polySurface8": 0.00721879879644171,
+      "polySurface9": 0.007051008577230883,
+      "skin_cloth": 0.00043807390191734976,
+      "skin_cloth_copy_v5_pull_back": 1.1967479810309447
+    },
+    "mesh_changed": {},
+    "mesh_identical_bodies": 52,
+    "speed_ratio_vs_template": {
+      "middleres_AlarCartidge": 0.3674676980924456,
+      "middleres_Corrugator_l": 1.619930186572049,
+      "middleres_Corrugator_r": 0.42805007883367197,
+      "middleres_DepressorLabiiInferioris_l": 0.23893836459946302,
+      "middleres_DepressorLabiiInferioris_r": 0.24727232584763942,
+      "middleres_DepressorSeptiNasi": 0.49133472009490314,
+      "middleres_DepressorSupercilii_l": 0.2843114706207764,
+      "middleres_DepressorSupercilii_r": 0.26227855087772045,
+      "middleres_Eyes_l_simple": 0.13332698292720313,
+      "middleres_Eyes_r_simple": 0.20445246944155046,
+      "middleres_Frontalis": 0.45228035846318637,
+      "middleres_Jaw": 0.0,
+      "middleres_LateralCartige": 0.357134974669542,
+      "middleres_LevatorLabiiSuperioris_l": 0.470803460393327,
+      "middleres_LevatorLabiiSuperioris_r": 0.509435748428872,
+      "middleres_Mentalis": 0.4553440737785063,
+      "middleres_NasalisTransverse": 1.183755268389276,
+      "middleres_NostrilWing": 0.379911643743805,
+      "middleres_OrbicularisOculi_l": 0.4657617470652613,
+      "middleres_OrbicularisOculi_r": 0.28682051294208144,
+      "middleres_OrbicularisOris": 0.6671646872968402,
+      "middleres_Procerus": 0.4128135655578548,
+      "middleres_TeethDown": 0.0,
+      "middleres_TeethUp": 0.0,
+      "middleres_Temporalis_l": 1.3381306387652072,
+      "middleres_Temporalis_r": 1.2969626523608733,
+      "middleres_ZygomaticusMajor_l": 0.6324553051840902,
+      "middleres_ZygomaticusMajor_r": 0.6069783295327591,
+      "middleres_ZygomaticusMinor_l": 0.5733779258396245,
+      "middleres_ZygomaticusMinor_r": 0.4716614438532644,
+      "middleres_skull": 0.0,
+      "polySurface1": 0.3952805383211707,
+      "polySurface10": 1.173965237784558,
+      "polySurface11": 2.2172915514784752,
+      "polySurface12": 3.243699832257034,
+      "polySurface13": 0.7652152252888447,
+      "polySurface14": 0.7506835593509797,
+      "polySurface15": 0.0,
+      "polySurface16": 0.0,
+      "polySurface2": 0.3674874124248078,
+      "polySurface3": 0.46570467566778156,
+      "polySurface4": 0.3592140279752511,
+      "polySurface5": 0.44614123911490455,
+      "polySurface6": 0.6846500220663841,
+      "polySurface7": 2.1311355725615417,
+      "polySurface8": 1.929961930332753,
+      "polySurface9": 1.2046121397296445,
+      "skin_cloth_copy_v5_pull_back": 0.4169634434136996
+    },
+    "speed_ratio_over_max": {},
+    "pass": true
+  }
+}

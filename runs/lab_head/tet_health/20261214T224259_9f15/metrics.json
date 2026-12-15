@@ -1,0 +1,153 @@
+{
+  "subject": "lab_head",
+  "pathway": "tet_health",
+  "script": "rig/tet_health.py",
+  "run_id": "20261214T224259_9f15",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T22:42:59",
+  "wall_clock_s": 60.606,
+  "git": {
+    "sha": "6259dfbf2c49c9462266bd7524a162bd1e228903",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "scene": "lab scene",
+    "label": "lab_head",
+    "bodies": {
+      "middleres_OrbicularisOris": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface2": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface1": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface4": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface3": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_ZygomaticusMajor_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_ZygomaticusMajor_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Corrugator_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Corrugator_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_DepressorSupercilii_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_DepressorSupercilii_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_LevatorLabiiSuperioris_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_LevatorLabiiSuperioris_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_ZygomaticusMinor_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_ZygomaticusMinor_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_DepressorLabiiInferioris_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_DepressorLabiiInferioris_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Frontalis": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_OrbicularisOculi_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_OrbicularisOculi_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Temporalis_l": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Temporalis_r": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Eyes_l_simple": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Eyes_r_simple": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Procerus": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_Mentalis": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_NasalisTransverse": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_LateralCartige": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_AlarCartidge": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_NostrilWing": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "middleres_DepressorSeptiNasi": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface5": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface6": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface7": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface8": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface9": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface10": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface11": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface12": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface13": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      },
+      "polySurface14": {
+        "error": "RuntimeError('(kFailure): Unexpected Internal Failure')"
+      }
+    },
+    "total_tets": 0,
+    "total_inverted": 0,
+    "total_slivers": 0
+  }
+}

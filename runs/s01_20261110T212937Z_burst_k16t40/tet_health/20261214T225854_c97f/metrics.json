@@ -1,0 +1,440 @@
+{
+  "subject": "s01_20261110T212937Z_burst_k16t40",
+  "pathway": "tet_health",
+  "script": "rig/tet_health.py",
+  "run_id": "20261214T225854_c97f",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T22:58:54",
+  "wall_clock_s": 53.272,
+  "git": {
+    "sha": "af40f6a442cc88ecb75ec5a599cc9d40d96fcc83",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "scene": "template_export/scenes/s01_20261110T212937Z_burst_k16t40.mb",
+    "label": "s01_20261110T212937Z_burst_k16t40",
+    "bodies": {
+      "middleres_OrbicularisOris": {
+        "tets": 117,
+        "vertices": 47,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160028264485,
+        "quality_p05": 0.9295159691720103,
+        "volume_sum": 178847.97661345027,
+        "volume_inverted": -0.0
+      },
+      "polySurface2": {
+        "tets": 99,
+        "vertices": 48,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160012047929,
+        "quality_p05": 0.9295159273016985,
+        "volume_sum": 37326.95046507098,
+        "volume_inverted": -0.0
+      },
+      "polySurface1": {
+        "tets": 93,
+        "vertices": 47,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159999510393,
+        "quality_p05": 0.929515888989844,
+        "volume_sum": 35067.56476436122,
+        "volume_inverted": -0.0
+      },
+      "polySurface4": {
+        "tets": 130,
+        "vertices": 54,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160039932313,
+        "quality_p05": 0.9295157231773576,
+        "volume_sum": 971.9677378198577,
+        "volume_inverted": -0.0
+      },
+      "polySurface3": {
+        "tets": 155,
+        "vertices": 58,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159989940668,
+        "quality_p05": 0.9295156691752436,
+        "volume_sum": 1158.6612147373073,
+        "volume_inverted": -0.0
+      },
+      "middleres_ZygomaticusMajor_l": {
+        "tets": 64,
+        "vertices": 33,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159998585385,
+        "quality_p05": 0.9295159260926713,
+        "volume_sum": 41027.759481903624,
+        "volume_inverted": -0.0
+      },
+      "middleres_ZygomaticusMajor_r": {
+        "tets": 60,
+        "vertices": 36,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160038992148,
+        "quality_p05": 0.9295159553418497,
+        "volume_sum": 38461.88373075252,
+        "volume_inverted": -0.0
+      },
+      "middleres_Corrugator_l": {
+        "tets": 50,
+        "vertices": 29,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160091357348,
+        "quality_p05": 0.9295159232720586,
+        "volume_sum": 10914.420564725107,
+        "volume_inverted": -0.0
+      },
+      "middleres_Corrugator_r": {
+        "tets": 37,
+        "vertices": 27,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160029059206,
+        "quality_p05": 0.9295159511445723,
+        "volume_sum": 8078.497989835776,
+        "volume_inverted": -0.0
+      },
+      "middleres_DepressorSupercilii_l": {
+        "tets": 42,
+        "vertices": 28,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160040567034,
+        "quality_p05": 0.9295159741179807,
+        "volume_sum": 7046.639697853322,
+        "volume_inverted": -0.0
+      },
+      "middleres_DepressorSupercilii_r": {
+        "tets": 58,
+        "vertices": 32,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159971859743,
+        "quality_p05": 0.9295159539211875,
+        "volume_sum": 9731.06032223914,
+        "volume_inverted": -0.0
+      },
+      "middleres_LevatorLabiiSuperioris_l": {
+        "tets": 40,
+        "vertices": 29,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160029896288,
+        "quality_p05": 0.9295159727506527,
+        "volume_sum": 16053.593377975609,
+        "volume_inverted": -0.0
+      },
+      "middleres_LevatorLabiiSuperioris_r": {
+        "tets": 39,
+        "vertices": 28,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516005422054,
+        "quality_p05": 0.9295159567400402,
+        "volume_sum": 15653.287450865693,
+        "volume_inverted": -0.0
+      },
+      "middleres_ZygomaticusMinor_l": {
+        "tets": 69,
+        "vertices": 39,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159978354953,
+        "quality_p05": 0.9295159490209817,
+        "volume_sum": 23089.116563362175,
+        "volume_inverted": -0.0
+      },
+      "middleres_ZygomaticusMinor_r": {
+        "tets": 70,
+        "vertices": 39,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160016528841,
+        "quality_p05": 0.9295159625119084,
+        "volume_sum": 23423.084799858174,
+        "volume_inverted": -0.0
+      },
+      "middleres_DepressorLabiiInferioris_l": {
+        "tets": 60,
+        "vertices": 36,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160139413532,
+        "quality_p05": 0.9295158952112985,
+        "volume_sum": 12938.694772422727,
+        "volume_inverted": -0.0
+      },
+      "middleres_DepressorLabiiInferioris_r": {
+        "tets": 71,
+        "vertices": 39,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159901633712,
+        "quality_p05": 0.9295159141285012,
+        "volume_sum": 15313.089671160678,
+        "volume_inverted": -0.0
+      },
+      "middleres_Frontalis": {
+        "tets": 83,
+        "vertices": 44,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516003351081,
+        "quality_p05": 0.9295159657960992,
+        "volume_sum": 564191.6974531488,
+        "volume_inverted": -0.0
+      },
+      "middleres_OrbicularisOculi_l": {
+        "tets": 83,
+        "vertices": 42,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516002210779,
+        "quality_p05": 0.9295159640737869,
+        "volume_sum": 151885.9619920317,
+        "volume_inverted": -0.0
+      },
+      "middleres_OrbicularisOculi_r": {
+        "tets": 92,
+        "vertices": 44,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160016960362,
+        "quality_p05": 0.9295159678834164,
+        "volume_sum": 168356.6230743652,
+        "volume_inverted": -0.0
+      },
+      "middleres_Temporalis_l": {
+        "tets": 94,
+        "vertices": 45,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159971104086,
+        "quality_p05": 0.9295159518124098,
+        "volume_sum": 1088138.9410715522,
+        "volume_inverted": -0.0
+      },
+      "middleres_Temporalis_r": {
+        "tets": 94,
+        "vertices": 45,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160019177104,
+        "quality_p05": 0.9295159399098517,
+        "volume_sum": 1088138.9473616218,
+        "volume_inverted": -0.0
+      },
+      "middleres_Eyes_l_simple": {
+        "tets": 144,
+        "vertices": 59,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516004438727,
+        "quality_p05": 0.9295159299631621,
+        "volume_sum": 34562.74580051172,
+        "volume_inverted": -0.0
+      },
+      "middleres_Eyes_r_simple": {
+        "tets": 144,
+        "vertices": 59,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159967824947,
+        "quality_p05": 0.9295159367943918,
+        "volume_sum": 34562.74581489042,
+        "volume_inverted": -0.0
+      },
+      "middleres_Procerus": {
+        "tets": 54,
+        "vertices": 30,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160038823123,
+        "quality_p05": 0.9295159640348482,
+        "volume_sum": 62162.34291249421,
+        "volume_inverted": -0.0
+      },
+      "middleres_Mentalis": {
+        "tets": 112,
+        "vertices": 51,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160064673504,
+        "quality_p05": 0.9295157065776156,
+        "volume_sum": 8281.707460312513,
+        "volume_inverted": -0.0
+      },
+      "middleres_NasalisTransverse": {
+        "tets": 103,
+        "vertices": 53,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160015631521,
+        "quality_p05": 0.9295159730179312,
+        "volume_sum": 26129.975195033687,
+        "volume_inverted": -0.0
+      },
+      "middleres_LateralCartige": {
+        "tets": 115,
+        "vertices": 52,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516003247415,
+        "quality_p05": 0.9295159697943162,
+        "volume_sum": 25828.876420430828,
+        "volume_inverted": -0.0
+      },
+      "middleres_AlarCartidge": {
+        "tets": 109,
+        "vertices": 51,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160064470341,
+        "quality_p05": 0.9295159481274557,
+        "volume_sum": 12306.351540315625,
+        "volume_inverted": -0.0
+      },
+      "middleres_NostrilWing": {
+        "tets": 75,
+        "vertices": 46,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929515999595327,
+        "quality_p05": 0.9295159598467992,
+        "volume_sum": 11232.555991523514,
+        "volume_inverted": -0.0
+      },
+      "middleres_DepressorSeptiNasi": {
+        "tets": 137,
+        "vertices": 57,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516009256627,
+        "quality_p05": 0.92951583790882,
+        "volume_sum": 408.2013522930812,
+        "volume_inverted": -0.0
+      },
+      "polySurface5": {
+        "tets": 74,
+        "vertices": 37,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160079389544,
+        "quality_p05": 0.9295159322770234,
+        "volume_sum": 222074.4745282024,
+        "volume_inverted": -0.0
+      },
+      "polySurface6": {
+        "tets": 76,
+        "vertices": 38,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160083891658,
+        "quality_p05": 0.9295159360629647,
+        "volume_sum": 228107.0040632544,
+        "volume_inverted": -0.0
+      },
+      "polySurface7": {
+        "tets": 75,
+        "vertices": 40,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.929516001177236,
+        "quality_p05": 0.9295158958452904,
+        "volume_sum": 32019.944155639063,
+        "volume_inverted": -0.0
+      },
+      "polySurface8": {
+        "tets": 71,
+        "vertices": 38,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160085096197,
+        "quality_p05": 0.9295158790036546,
+        "volume_sum": 30314.063784548285,
+        "volume_inverted": -0.0
+      },
+      "polySurface9": {
+        "tets": 64,
+        "vertices": 36,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159916359935,
+        "quality_p05": 0.9295159098645825,
+        "volume_sum": 37642.49379777268,
+        "volume_inverted": -0.0
+      },
+      "polySurface10": {
+        "tets": 68,
+        "vertices": 36,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160040151116,
+        "quality_p05": 0.9295158852862477,
+        "volume_sum": 39987.455122676954,
+        "volume_inverted": -0.0
+      },
+      "polySurface11": {
+        "tets": 46,
+        "vertices": 28,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295159941141857,
+        "quality_p05": 0.9295158950084133,
+        "volume_sum": 24136.54620354744,
+        "volume_inverted": -0.0
+      },
+      "polySurface12": {
+        "tets": 54,
+        "vertices": 30,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160034320387,
+        "quality_p05": 0.9295159271356017,
+        "volume_sum": 28331.88719805452,
+        "volume_inverted": -0.0
+      },
+      "polySurface13": {
+        "tets": 54,
+        "vertices": 31,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160023912781,
+        "quality_p05": 0.9295159746679025,
+        "volume_sum": 55749.98516253583,
+        "volume_inverted": -0.0
+      },
+      "polySurface14": {
+        "tets": 54,
+        "vertices": 31,
+        "inverted": 0,
+        "slivers": 0,
+        "quality_median": 0.9295160030349492,
+        "quality_p05": 0.9295159664153683,
+        "volume_sum": 55747.97331221273,
+        "volume_inverted": -0.0
+      }
+    },
+    "total_tets": 3329,
+    "total_inverted": 0,
+    "total_slivers": 0
+  }
+}

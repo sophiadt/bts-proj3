@@ -1,0 +1,53 @@
+{
+  "subject": "template",
+  "pathway": "tet_probe",
+  "script": "rig/tet_probe.py",
+  "run_id": "20261214T223746_e943",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-14T22:37:46",
+  "wall_clock_s": 58.257,
+  "git": {
+    "sha": "6259dfbf2c49c9462266bd7524a162bd1e228903",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "commands": [
+      "CreateText",
+      "CreateTextOptions",
+      "CreateTextureDeformer",
+      "CreateTextureDeformerOptions",
+      "CreateTextureReferenceObject",
+      "CreateTimeSliderBookmark",
+      "DPK_isolateToggle",
+      "DeleteTextureReferenceObject",
+      "DeleteTimeWarp",
+      "HypershadeCreateTab",
+      "NodeEditorCreateTab",
+      "QuickCreateTimeSliderBookmark",
+      "RotateTool",
+      "RotateToolMarkingMenu",
+      "RotateToolMarkingMenuPopDown",
+      "RotateToolOptions",
+      "RotateToolWithSnapMarkingMenu",
+      "RotateToolWithSnapMarkingMenuPopDown",
+      "ShapeEditorDuplicateTarget",
+      "TranslateToolMarkingMenu",
+      "TranslateToolMarkingMenuPopDown",
+      "TranslateToolWithSnapMarkingMenu",
+      "TranslateToolWithSnapMarkingMenuPopDown",
+      "arnoldUpdateTx",
+      "writeTake",
+      "zDelaunayTetMesh",
+      "zQuery"
+    ],
+    "first_tet_node": "zTet1"
+  }
+}
