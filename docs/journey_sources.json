@@ -1,0 +1,667 @@
+{
+ "note": "Every cell is read from the named file by tools/journey_table.py; nothing on the page is typed by hand.",
+ "rows": [
+  {
+   "change": "Dense scan term on top of the landmarks (stage 2 of the sheet)",
+   "status": "adopted",
+   "why": "Burst. The landmark-only fit already follows the nose; the dense term closes a little more and smooths the skin.",
+   "cells": [
+    {
+     "name": "nose to scan, landmarks only",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "lm_only"
+    },
+    {
+     "name": "nose to scan, dense",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "dense"
+    },
+    {
+     "name": "lumpiness, landmarks only",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "lm_only"
+    },
+    {
+     "name": "lumpiness, dense",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "dense"
+    }
+   ]
+  },
+  {
+   "change": "Detail pass, gain 0.8 (stage 4)",
+   "status": "adopted",
+   "why": "Burst. The dial: it buys the nose and wide features, and costs lumpiness. 0.8 is the knee for the nose.",
+   "cells": [
+    {
+     "name": "nose to scan, before",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "dense"
+    },
+    {
+     "name": "after",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "detail"
+    },
+    {
+     "name": "lumpiness, before",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "dense"
+    },
+    {
+     "name": "after",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "detail"
+    }
+   ]
+  },
+  {
+   "change": "Scan denoise k=16 (stage 5)",
+   "status": "adopted",
+   "why": "Burst. Fewer neighbours in the scan's local fit: the nose gets closer, the skin gets lumpier; Taubin smoothing then takes the lumps out.",
+   "cells": [
+    {
+     "name": "nose to scan, before",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "detail"
+    },
+    {
+     "name": "after",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "denoise16"
+    },
+    {
+     "name": "lumpiness, before",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "detail"
+    },
+    {
+     "name": "after",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "denoise16"
+    }
+   ]
+  },
+  {
+   "change": "Taubin smoothing, 40 iterations (stage 6, the default)",
+   "status": "adopted",
+   "why": "Folds and lumpiness fall, the nose does not move, and held-out landmark position is unchanged (the old default is the k=32 detail row).",
+   "cells": [
+    {
+     "name": "lumpiness, before (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "denoise16"
+    },
+    {
+     "name": "after (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "default"
+    },
+    {
+     "name": "folds, old default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "detail"
+    },
+    {
+     "name": "folds, now (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "default"
+    },
+    {
+     "name": "folds, old default (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/ablation/20261214T223207_7fc6/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "detail"
+    },
+    {
+     "name": "folds, now (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/ablation/20261214T223207_7fc6/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "default"
+    },
+    {
+     "name": "held out, old default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/heldout/20261213T022705_6fe4/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, now (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/heldout/20261213T031946_a27c/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, old default (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/heldout/20261213T022723_c4c8/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, now (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/heldout/20261213T032005_8bb3/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    }
+   ]
+  },
+  {
+   "change": "Scan pull 1.0 (with Taubin 40)",
+   "status": "rejected",
+   "why": "Better RMS on the burst, but features slide along the surface: held-out position error rises. Folds fall on the burst and rise on the guided, and the nose gets worse. (This row keeps the old k=32 denoise; the default uses k=16.)",
+   "cells": [
+    {
+     "name": "held out, default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/heldout/20261213T031946_a27c/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, pull 1.0 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/heldout/20261213T022819_b5c4/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, default (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/heldout/20261213T032005_8bb3/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, pull 1.0 (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/heldout/20261213T022837_1f29/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "folds, default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "default"
+    },
+    {
+     "name": "folds, pull 1.0 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261213T022505_4ffe/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "pull1.0+taubin40"
+    },
+    {
+     "name": "folds, default (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/ablation/20261214T223207_7fc6/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "default"
+    },
+    {
+     "name": "folds, pull 1.0 (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/ablation/20261213T022552_2c53/metrics.json",
+     "path": "folds",
+     "fmt": "%d",
+     "unit": "",
+     "row": "pull1.0+taubin40"
+    },
+    {
+     "name": "nose to scan, default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "default"
+    },
+    {
+     "name": "nose to scan, pull 1.0 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261213T022505_4ffe/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "pull1.0+taubin40"
+    }
+   ]
+  },
+  {
+   "change": "Edge-preserving (bilateral) denoise",
+   "status": "not adopted",
+   "why": "No better than k=16 + Taubin: the nose is marginally closer and the skin marginally lumpier.",
+   "cells": [
+    {
+     "name": "nose to scan, default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "default"
+    },
+    {
+     "name": "nose to scan, bilateral 0.3 + Taubin 40 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261213T022524_f814/metrics.json",
+     "path": "region_median_mm.nose",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "bilateral0.3+taubin40"
+    },
+    {
+     "name": "lumpiness, default (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261214T223149_d369/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "default"
+    },
+    {
+     "name": "lumpiness, bilateral (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/ablation/20261213T022524_f814/metrics.json",
+     "path": "curv_ratio_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "bilateral0.3+taubin40"
+    }
+   ]
+  },
+  {
+   "change": "Angle weighting, cos(view angle)^2",
+   "status": "available, not default",
+   "why": "Position on the surface improves; the rig cost (the speed ratio and the attachment shares, in the rig table above) is the lab's call. No inverted tets.",
+   "cells": [
+    {
+     "name": "held out, none (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/heldout/20261213T031946_a27c/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, p=2 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/heldout/20261213T032419_98e3/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, none (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/heldout/20261213T032005_8bb3/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "held out, p=2 (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/heldout/20261213T032438_167d/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "inverted tets with p=2 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst_k16t40_a2/tet_health/20261214T230820_dc94/metrics.json",
+     "path": "total_inverted",
+     "fmt": "%d",
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "change": "Burst + guided union",
+   "status": "available, not default",
+   "why": "Safe and nearly useless: the guided poses look from the same angles. New angles (under the jaw, three-quarter turns) are needed.",
+   "cells": [
+    {
+     "name": "unseen skin, burst alone",
+     "file": "runs/s01_20261110T212937Z_burst/merge_captures/20261214T225343_44b7/metrics.json",
+     "path": "unseen_skin_frac",
+     "fmt": "%.3f",
+     "unit": "",
+     "row": "base alone"
+    },
+    {
+     "name": "unseen skin, union",
+     "file": "runs/s01_20261110T212937Z_burst/merge_captures/20261214T225343_44b7/metrics.json",
+     "path": "unseen_skin_frac",
+     "fmt": "%.3f",
+     "unit": "",
+     "row": "union, ICP above the mouth"
+    },
+    {
+     "name": "RMS to scan, burst alone",
+     "file": "runs/s01_20261110T212937Z_burst/merge_captures/20261214T225343_44b7/metrics.json",
+     "path": "rms_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "base alone"
+    },
+    {
+     "name": "RMS to scan, union",
+     "file": "runs/s01_20261110T212937Z_burst/merge_captures/20261214T225343_44b7/metrics.json",
+     "path": "rms_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "union, ICP above the mouth"
+    },
+    {
+     "name": "held out, burst alone",
+     "file": "runs/s01_20261110T212937Z_burst/merge_captures/20261214T225343_44b7/metrics.json",
+     "path": "held_out_median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "base alone"
+    },
+    {
+     "name": "held out, union",
+     "file": "runs/s01_20261110T212937Z_burst/merge_captures/20261214T225343_44b7/metrics.json",
+     "path": "held_out_median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "union, ICP above the mouth"
+    }
+   ]
+  },
+  {
+   "change": "Unseen skin follows an affine or quadratic model of the seen skin",
+   "status": "rejected",
+   "why": "Tested by hiding a 16 mm band of seen skin beside the real unseen region (burst): the start shape is far closer than either model.",
+   "cells": [
+    {
+     "name": "median error, start shape",
+     "file": "runs/s01_20261110T212937Z_burst/unseen_eval/20261214T225946_a0c0/metrics.json",
+     "path": "cross_validation/16.0/error_mm/tether/median",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "median error, affine",
+     "file": "runs/s01_20261110T212937Z_burst/unseen_eval/20261214T225946_a0c0/metrics.json",
+     "path": "cross_validation/16.0/error_mm/affine/median",
+     "fmt": "%.2f",
+     "unit": " mm"
+    },
+    {
+     "name": "median error, quadratic",
+     "file": "runs/s01_20261110T212937Z_burst/unseen_eval/20261214T225946_a0c0/metrics.json",
+     "path": "cross_validation/16.0/error_mm/quadratic/median",
+     "fmt": "%.2f",
+     "unit": " mm"
+    }
+   ]
+  },
+  {
+   "change": "Regional detail gain: forehead and cheeks at 0.4",
+   "status": "not adopted",
+   "why": "Over seen skin only. Lumpiness falls where the gain is lowered, for a small loss of scan agreement and no change in held-out position or folds; but the split-half test finds the detail in those regions reproducible, so the rule that gates it does not pass. The forehead on the guided capture is only 49% seen (insufficient).",
+   "cells": [
+    {
+     "name": "forehead lumpiness, 0.8 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.forehead.lumpiness_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "all=0.8"
+    },
+    {
+     "name": "forehead lumpiness, 0.4 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.forehead.lumpiness_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "forehead=0.4"
+    },
+    {
+     "name": "forehead to scan, 0.8 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.forehead.scan_to_skin_median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "all=0.8"
+    },
+    {
+     "name": "forehead to scan, 0.4 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.forehead.scan_to_skin_median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "forehead=0.4"
+    },
+    {
+     "name": "cheeks lumpiness, 0.8 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.cheeks.lumpiness_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "all=0.8"
+    },
+    {
+     "name": "cheeks lumpiness, 0.4 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.cheeks.lumpiness_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "cheeks=0.4"
+    },
+    {
+     "name": "cheeks to scan, 0.8 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.cheeks.scan_to_skin_median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "all=0.8"
+    },
+    {
+     "name": "cheeks to scan, 0.4 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "regions.cheeks.scan_to_skin_median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "cheeks=0.4"
+    },
+    {
+     "name": "held out, forehead and cheeks 0.4 (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "combo forehead=0.4,cheeks=0.4"
+    },
+    {
+     "name": "held out, 0.8 everywhere (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain_sweep/20261215T025047_e01b/metrics.json",
+     "path": "held_out.median_mm",
+     "fmt": "%.2f",
+     "unit": " mm",
+     "row": "all=0.8"
+    },
+    {
+     "name": "cheeks lumpiness, 0.8 (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/regional_gain_sweep/20261215T025047_4b2f/metrics.json",
+     "path": "regions.cheeks.lumpiness_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "all=0.8"
+    },
+    {
+     "name": "cheeks lumpiness, 0.4 (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/regional_gain_sweep/20261215T025047_4b2f/metrics.json",
+     "path": "regions.cheeks.lumpiness_vs_lab",
+     "fmt": "%.2f",
+     "unit": "x",
+     "row": "cheeks=0.4"
+    }
+   ]
+  },
+  {
+   "change": "Is the detail in the forehead and cheeks signal or noise? (split-half reliability R)",
+   "status": "measured only",
+   "why": "R bounds random error only (both halves share one session's sensor, so a systematic pattern raises it) and the stripe control reaches R of 0.6 to 0.8, so a high R cannot say the detail is real. A low R would have lowered a gain; none is low.",
+   "cells": [
+    {
+     "name": "R, forehead (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain/20261215T021108_8a48/metrics.json",
+     "path": "reliability/forehead/R_half",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "R, cheeks (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain/20261215T021108_8a48/metrics.json",
+     "path": "reliability/cheeks/R_half",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "R, nose (burst)",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain/20261215T021108_8a48/metrics.json",
+     "path": "reliability/nose/R_half",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "R, forehead (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/regional_gain/20261215T021133_7537/metrics.json",
+     "path": "reliability/forehead/R_half",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "R, cheeks (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/regional_gain/20261215T021133_7537/metrics.json",
+     "path": "reliability/cheeks/R_half",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "R, nose (guided)",
+     "file": "runs/s01_20261030T170049Z_guided/regional_gain/20261215T021133_7537/metrics.json",
+     "path": "reliability/nose/R_half",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "forehead detail correlation across the two sessions",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain/20261215T021108_8a48/metrics.json",
+     "path": "cross_session/forehead/r_cross",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "nose, across the two sessions",
+     "file": "runs/s01_20261110T212937Z_burst/regional_gain/20261215T021108_8a48/metrics.json",
+     "path": "cross_session/nose/r_cross",
+     "fmt": "%.2f",
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "change": "What lowering a region's gain costs in recovered features (simulated 2 mm bumps, 1 mm noise)",
+   "status": "measured only",
+   "why": "Simulated, not a real capture. In the nose, brow and cheeks the share of a bump kept falls in step with the gain; in the forehead an 8 mm bump barely changes, which is why the forehead is the cheap region to lower. Whether to lower it is an appearance call, not decided by the reproducibility gate.",
+   "cells": [
+    {
+     "name": "forehead, 16 mm bump kept, gain 0.8",
+     "file": "runs/synthetic_bumps/region_gain/20261215T025502_f14d/metrics.json",
+     "path": "regions/forehead/results/0.8/1.0/recovered/16",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "forehead, 16 mm bump kept, gain 0.4",
+     "file": "runs/synthetic_bumps/region_gain/20261215T025502_f14d/metrics.json",
+     "path": "regions/forehead/results/0.4/1.0/recovered/16",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "forehead, 8 mm bump kept, gain 0.8",
+     "file": "runs/synthetic_bumps/region_gain/20261215T025502_f14d/metrics.json",
+     "path": "regions/forehead/results/0.8/1.0/recovered/8",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "forehead, 8 mm bump kept, gain 0.4",
+     "file": "runs/synthetic_bumps/region_gain/20261215T025502_f14d/metrics.json",
+     "path": "regions/forehead/results/0.4/1.0/recovered/8",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "nose, 8 mm bump kept, gain 0.8",
+     "file": "runs/synthetic_bumps/region_gain/20261215T025502_f14d/metrics.json",
+     "path": "regions/nose/results/0.8/1.0/recovered/8",
+     "fmt": "%.2f",
+     "unit": ""
+    },
+    {
+     "name": "nose, 8 mm bump kept, gain 0.4",
+     "file": "runs/synthetic_bumps/region_gain/20261215T025502_f14d/metrics.json",
+     "path": "regions/nose/results/0.4/1.0/recovered/8",
+     "fmt": "%.2f",
+     "unit": ""
+    }
+   ]
+  }
+ ]
+}
