@@ -1,0 +1,418 @@
+{
+  "subject": "s01_20261110T212937Z_burst",
+  "pathway": "regional_gain_sweep",
+  "script": "tools/regional_gain.py sweep",
+  "run_id": "20261215T030317_d43b",
+  "status": "ok",
+  "error": null,
+  "traceback": null,
+  "started_at": "2026-12-15T03:03:17",
+  "wall_clock_s": 54.793,
+  "git": {
+    "sha": "ffee6e9399c4b507158a0469d441f6489f55c962",
+    "dirty": true
+  },
+  "python": "3.9.7",
+  "packages": {
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "trimesh": null
+  },
+  "metrics": {
+    "capture": "s01_20261110T212937Z_burst",
+    "global_gain": 0.8,
+    "sweep_gains": [
+      0.0,
+      0.2,
+      0.4,
+      1.0
+    ],
+    "coverage_floor": 0.6,
+    "baseline": "all=0.8",
+    "combo": {
+      "cheeks": 0.4,
+      "nose": 0.4,
+      "lips": 0.4
+    },
+    "rows": {
+      "all=0.8": {
+        "gains": {},
+        "rms_mm": 1.0657862046522382,
+        "folds": 171,
+        "regions": {
+          "cheeks": {
+            "lumpiness_vs_lab": {
+              "value": 2.8181913881585405,
+              "coverage": 0.9539473684210527,
+              "n_seen": 435,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.7672443175474104,
+              "coverage": 0.9539473684210527,
+              "n_seen": 435,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.9539473684210527,
+              "n_seen": 435,
+              "n_total": 456,
+              "status": "ok"
+            }
+          },
+          "forehead": {
+            "lumpiness_vs_lab": {
+              "value": 5.436367057597853,
+              "coverage": 0.7186629526462396,
+              "n_seen": 258,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.8385478310852603,
+              "coverage": 0.7186629526462396,
+              "n_seen": 258,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.7186629526462396,
+              "n_seen": 258,
+              "n_total": 359,
+              "status": "ok"
+            }
+          },
+          "jaw": {
+            "lumpiness_vs_lab": {
+              "value": 4.4412517355209715,
+              "coverage": 0.13787234042553193,
+              "n_seen": 162,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.42525781923823097,
+              "coverage": 0.13787234042553193,
+              "n_seen": 162,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.13787234042553193,
+              "n_seen": 162,
+              "n_total": 1175,
+              "status": "insufficient"
+            }
+          },
+          "brow": {
+            "lumpiness_vs_lab": {
+              "value": 0.8630539305999196,
+              "coverage": 0.8587424633936261,
+              "n_seen": 997,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.6920492687110966,
+              "coverage": 0.8587424633936261,
+              "n_seen": 997,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.8587424633936261,
+              "n_seen": 997,
+              "n_total": 1161,
+              "status": "ok"
+            }
+          },
+          "chin": {
+            "lumpiness_vs_lab": {
+              "value": 1.4747354723586112,
+              "coverage": 0.5885057471264368,
+              "n_seen": 256,
+              "n_total": 435,
+              "status": "insufficient"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.9027272307163318,
+              "coverage": 0.5885057471264368,
+              "n_seen": 256,
+              "n_total": 435,
+              "status": "insufficient"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.5885057471264368,
+              "n_seen": 256,
+              "n_total": 435,
+              "status": "insufficient"
+            }
+          },
+          "nose": {
+            "lumpiness_vs_lab": {
+              "value": 1.5025414145358944,
+              "coverage": 1.0,
+              "n_seen": 2114,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.41967479815978087,
+              "coverage": 1.0,
+              "n_seen": 2114,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 33,
+              "coverage": 1.0,
+              "n_seen": 2114,
+              "n_total": 2114,
+              "status": "ok"
+            }
+          },
+          "lips": {
+            "lumpiness_vs_lab": {
+              "value": 1.5717687404538156,
+              "coverage": 0.6759358288770053,
+              "n_seen": 1264,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.49939713970236965,
+              "coverage": 0.6759358288770053,
+              "n_seen": 1264,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.6759358288770053,
+              "n_seen": 1264,
+              "n_total": 1870,
+              "status": "ok"
+            }
+          }
+        },
+        "held_out": {
+          "n": 261,
+          "median_mm": 1.964364238248136,
+          "p90_mm": 4.203234834072752,
+          "rms_mm": 2.8397760776912473
+        }
+      },
+      "combo cheeks=0.4,nose=0.4,lips=0.4": {
+        "gains": {
+          "cheeks": 0.4,
+          "nose": 0.4,
+          "lips": 0.4
+        },
+        "rms_mm": 1.0861621022548027,
+        "folds": 157,
+        "regions": {
+          "cheeks": {
+            "lumpiness_vs_lab": {
+              "value": 2.352026541714014,
+              "coverage": 0.9517543859649122,
+              "n_seen": 434,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.8541227025985194,
+              "coverage": 0.9517543859649122,
+              "n_seen": 434,
+              "n_total": 456,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.9517543859649122,
+              "n_seen": 434,
+              "n_total": 456,
+              "status": "ok"
+            }
+          },
+          "forehead": {
+            "lumpiness_vs_lab": {
+              "value": 5.436367057629509,
+              "coverage": 0.7186629526462396,
+              "n_seen": 258,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.8385478310852567,
+              "coverage": 0.7186629526462396,
+              "n_seen": 258,
+              "n_total": 359,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.7186629526462396,
+              "n_seen": 258,
+              "n_total": 359,
+              "status": "ok"
+            }
+          },
+          "jaw": {
+            "lumpiness_vs_lab": {
+              "value": 4.279205258003878,
+              "coverage": 0.13787234042553193,
+              "n_seen": 162,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.42695635605352433,
+              "coverage": 0.13787234042553193,
+              "n_seen": 162,
+              "n_total": 1175,
+              "status": "insufficient"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.13787234042553193,
+              "n_seen": 162,
+              "n_total": 1175,
+              "status": "insufficient"
+            }
+          },
+          "brow": {
+            "lumpiness_vs_lab": {
+              "value": 0.8630544914597698,
+              "coverage": 0.8587424633936261,
+              "n_seen": 997,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.6920492721667688,
+              "coverage": 0.8587424633936261,
+              "n_seen": 997,
+              "n_total": 1161,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.8587424633936261,
+              "n_seen": 997,
+              "n_total": 1161,
+              "status": "ok"
+            }
+          },
+          "chin": {
+            "lumpiness_vs_lab": {
+              "value": 1.4554099362981063,
+              "coverage": 0.5885057471264368,
+              "n_seen": 256,
+              "n_total": 435,
+              "status": "insufficient"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.902072501001678,
+              "coverage": 0.5885057471264368,
+              "n_seen": 256,
+              "n_total": 435,
+              "status": "insufficient"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.5885057471264368,
+              "n_seen": 256,
+              "n_total": 435,
+              "status": "insufficient"
+            }
+          },
+          "nose": {
+            "lumpiness_vs_lab": {
+              "value": 1.5194024230192613,
+              "coverage": 1.0,
+              "n_seen": 2114,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.4891555799512233,
+              "coverage": 1.0,
+              "n_seen": 2114,
+              "n_total": 2114,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 19,
+              "coverage": 1.0,
+              "n_seen": 2114,
+              "n_total": 2114,
+              "status": "ok"
+            }
+          },
+          "lips": {
+            "lumpiness_vs_lab": {
+              "value": 1.5705196541364765,
+              "coverage": 0.6759358288770053,
+              "n_seen": 1264,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "scan_to_skin_median_mm": {
+              "value": 0.5061790483482882,
+              "coverage": 0.6759358288770053,
+              "n_seen": 1264,
+              "n_total": 1870,
+              "status": "ok"
+            },
+            "folds": {
+              "value": 0,
+              "coverage": 0.6759358288770053,
+              "n_seen": 1264,
+              "n_total": 1870,
+              "status": "ok"
+            }
+          }
+        },
+        "held_out": {
+          "n": 261,
+          "median_mm": 2.00391895538868,
+          "p90_mm": 4.201310305194468,
+          "rms_mm": 2.8539940000798913
+        }
+      }
+    },
+    "interaction": {
+      "cheeks": {
+        "single_effect": -0.46639062399421904,
+        "combined_effect": -0.4661648464445265,
+        "gap": 0.0004840953871648808,
+        "flag": false
+      },
+      "nose": {
+        "single_effect": 0.016829839576612438,
+        "combined_effect": 0.016861008483366913,
+        "gap": 0.0018520026060016028,
+        "flag": false
+      },
+      "lips": {
+        "single_effect": -0.0011582978172242075,
+        "combined_effect": -0.0012490863173391098,
+        "gap": 0.07838096451953223,
+        "flag": false
+      }
+    },
+    "seam": {
+      "delta_rms_mm": 0.09994974582255606,
+      "delta_max_abs_mm": 0.6868441123482371,
+      "edge_slope_p99_mm_per_mm": 0.1494292654370132
+    },
+    "wall_s": 54.8
+  }
+}

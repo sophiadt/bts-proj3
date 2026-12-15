@@ -2,7 +2,7 @@
 
     $MP tools/regional_gain.py controls                      # synthetic positive, negative and banding controls
     $MP tools/regional_gain.py reliability CAPTURE [--cross OTHER] [--controls RUN_DIR]
-    $MP tools/regional_gain.py sweep CAPTURE [--combo forehead=0.4,cheeks=0.4] [--no-heldout]
+    $MP tools/regional_gain.py sweep CAPTURE [--combo forehead=0.4,cheeks=0.4] [--no-heldout] [--combo-only]
 
 reliability: the scan is split at random into two halves; each half is fitted at the pipeline's detail gain and at gain 0
 (everything else identical, the denoise window halved to match the halved density), and the detail displacement
@@ -440,7 +440,7 @@ def run_sweep(args):
         rows, singles, t0 = {}, {}, time.perf_counter()
         base_key = "all=%g" % fs.DETAIL_GAIN
         rows[base_key], X_base, seen = fit_row(lab, F, fixture, mv, s, fregions, {}, not args.no_heldout)
-        for r in detail_mod.REGIONS:
+        for r in ([] if args.combo_only else detail_mod.REGIONS):
             for g in SWEEP_GAINS:
                 rows["%s=%g" % (r, g)], _x, _s = fit_row(lab, F, fixture, mv, s, fregions, {r: g}, not args.no_heldout)
                 singles[(r, g)] = rows["%s=%g" % (r, g)]
@@ -455,7 +455,8 @@ def run_sweep(args):
         run_.metrics.update({"capture": cid, "global_gain": fs.DETAIL_GAIN, "sweep_gains": list(SWEEP_GAINS), "coverage_floor": rm.REGION_COVERAGE_FLOOR,
                              "baseline": base_key, "combo": combo, "rows": rows, "interaction": inter, "seam": seam,
                              "wall_s": round(time.perf_counter() - t0, 1)})
-        print_sweep(cid, rows, base_key)
+        if not args.combo_only:
+            print_sweep(cid, rows, base_key)
         print("\ncombination", combo, ": rms %.2f folds %d%s" % (rows[ckey]["rms_mm"], rows[ckey]["folds"],
               "" if "held_out" not in rows[ckey] else ", held-out median %.2f mm" % rows[ckey]["held_out"]["median_mm"]))
         for r, v in inter.items():
@@ -584,9 +585,39 @@ def main(argv=None):
     w.add_argument("capture")
     w.add_argument("--combo", default=None, help="region=gain,... (default forehead=0.4,cheeks=0.4)")
     w.add_argument("--no-heldout", action="store_true")
+    w.add_argument("--combo-only", action="store_true", help="skip the one-at-a-time rows: the baseline, the combination and its single-region rows")
     args = ap.parse_args(argv)
     {"controls": run_controls, "reliability": run_reliability, "sweep": run_sweep}[args.cmd](args)
 
 
 if __name__ == "__main__":
     main()
+
+
+def regions_picture(path, X, F, fregions, seen, title=""):
+    """Front view of which skin each region name covers (disjoint partition), and which of it the scan saw."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    part = detail_mod.partition(fregions, len(X))
+    colours = {"cheeks": "#1d5fa8", "forehead": "#c0392b", "jaw": "#7f6a3a", "brow": "#8e44ad", "chin": "#e67e22", "nose": "#1f7a4d",
+               "lips": "#d81b60", "rest": "#cfd6dc"}
+    lab_of = np.full(len(X), "rest", dtype=object)
+    for name, idx in part.items():
+        lab_of[idx] = name
+    front = X[:, 2] < np.median(X[:, 2])
+    fig, axs = plt.subplots(1, 2, figsize=(9.4, 5.2))
+    for name, c in colours.items():
+        m = front & (lab_of == name)
+        axs[0].scatter(X[m, 0], X[m, 1], s=2.2, c=c, label="%s (%d vertices)" % (name, len(part[name])))
+    axs[0].legend(loc="lower center", fontsize=7, frameon=False, ncol=2, markerscale=3, bbox_to_anchor=(0.5, -0.17))
+    axs[0].set_title("which skin each region name is", fontsize=9)
+    col = np.where(seen, "#1d5fa8", "#d5dce3")
+    axs[1].scatter(X[front, 0], X[front, 1], s=2.2, c=col[front])
+    axs[1].set_title("seen by the scan (blue) and not seen or tethered (grey)", fontsize=9)
+    for ax in axs:
+        ax.set_aspect("equal")
+        ax.axis("off")
+    fig.suptitle(title, fontsize=10)
+    fig.savefig(path, dpi=130, bbox_inches="tight")
+    plt.close(fig)
