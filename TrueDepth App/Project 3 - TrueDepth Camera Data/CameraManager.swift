@@ -47,6 +47,10 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     private var burstFrames: [[Float]] = []
     private var burstPixelBuffer: CVPixelBuffer?       // colour frame from the middle of the burst
     private var burstDone: (([[Float]], CVPixelBuffer?) -> Void)?
+    private var burstLandmarks: [[[Float]]] = []        // live 2D landmarks (MediaPipe x, y) seen during a burst, on `queue`
+    private var burstLandmarksByPose: [String: [[[Float]]]] = [:]
+    private var currentBurstPose: String?
+    private var lastSessionDir: URL?
 
     // Session names follow the repo's capture ids (captures/README.md):
     // <subject>_<UTC yyyyMMdd'T'HHmmss'Z'>_<mode>, e.g. s01_20261110T212937Z_burst.
@@ -86,6 +90,12 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     lazy var meshEdges: [(Int, Int)] = FaceLandmarker.tesselationConnections().map { (Int($0.start), Int($0.end)) }
     @Published var depthImage: UIImage?
     @Published var savedFiles: [URL] = []
+    // Capture quality and coverage. // UNTESTED (written without Xcode): see docs/app_capture_ux.md
+    @Published var distanceMM: Float?                       // nose depth in the live view
+    @Published var coverage: [String: Float] = [:]          // region -> best valid-depth share over this session's poses
+    @Published var review: [PoseReview] = []                // one line per pose of the session
+    @Published var clouds: [String: CloudPreviewData] = [:] // each pose's cloud, for the 3D look
+    @Published var currentPose = ""                         // the pose being asked for, "" when idle
 
     private struct Intrinsics { let fx: Float; let fy: Float; let cx: Float; let cy: Float }
 
@@ -419,7 +429,8 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
     // Call only on `queue`.
     private func writeFrame(prefix: String, dir: URL, depthOverride: [Float]? = nil,
                             burstFrames nBurst: Int = 1,
-                            pixelOverride: CVPixelBuffer? = nil) throws -> (files: [URL], report: String) {
+                            pixelOverride: CVPixelBuffer? = nil,
+                            burstLandmarks2D: [[[Float]]]? = nil) throws -> (files: [URL], report: String) {
         guard let depth = latestDepth, let pb = pixelOverride ?? latestPixelBuffer else {
             throw NSError(domain: "save", code: 0, userInfo: [NSLocalizedDescriptionKey: "No frame yet"])
         }
@@ -501,6 +512,16 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
             let cropPly = dir.appendingPathComponent("\(prefix)face_crop.ply")
             try plyString(crop).write(to: cropPly, atomically: true, encoding: .utf8)
             files += [lmURL, lmPly, cropPly]
+            // The 2D landmarks of every live frame seen during the burst. pipeline/capture.py takes their median over
+            // the frames and lifts it once against the merged depth (landmarks_burst_2d.json), which cuts the jitter
+            // that pins single-frame landmarks. Same x, y as the app reads them (column = y * width, row = (1 - x) * height).
+            if let frames2D = burstLandmarks2D, frames2D.count >= 3 {
+                let root: [String: Any] = ["format": 1, "frames": frames2D.count, "landmarks_2d": frames2D,
+                                           "convention": "MediaPipe normalised x, y as returned; column = y * depth_width, row = (1 - x) * depth_height"]
+                let burstURL = dir.appendingPathComponent("\(prefix)landmarks_burst_2d.json")
+                try JSONSerialization.data(withJSONObject: root, options: []).write(to: burstURL)
+                files.append(burstURL)
+            }
         }
 
         // Intrinsics + metadata
@@ -526,6 +547,17 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         if let p = pupilDistance(pts) {
             meta["pupil_distance_mm"] = Double(p.mm)
             meta["pupil_source"] = p.source
+        }
+        // Capture quality for this pose: judged here, on its own, and written for the pipeline to read.
+        if let k = k, !pts.isEmpty {
+            let q = CaptureQA.analyse(points: pts, depth: arr, width: w, height: h, fx: k.fx, fy: k.fy, cx: k.cx, cy: k.cy,
+                                      blendNames: blend?.names ?? [], blendScores: blend?.scores ?? [])
+            meta["qa"] = q.dictionary
+            let poseName = prefix.isEmpty ? "single" : String(prefix.dropLast())
+            let cloud = CaptureQA.cloud(depth: arr, width: w, height: h, fx: k.fx, fy: k.fy, cx: k.cx, cy: k.cy,
+                                        nose: pts.count > 1 ? pts[1] : nil)
+            let lm = pts
+            DispatchQueue.main.async { self.recordPose(poseName, qa: q, cloud: cloud, landmarks: lm) }
         }
         if let b = blend {
             var dict: [String: Double] = [:]
@@ -606,7 +638,11 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         savedFiles = []
         saveMessage = ""
         pending = 3
+        coverage = [:]
+        review = []
+        clouds = [:]
         let dir = newSessionDir(mode: burstCount > 1 ? "burst" : "guided")
+        lastSessionDir = dir
         let poses: [(String, String)] = [
             ("front", "Look straight at the phone"),
             ("left", "Slowly turn your head to YOUR LEFT (about 30°)"),
@@ -614,6 +650,8 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         ]
         var t = 0.5
         for (name, text) in poses {
+            let tPose = t
+            DispatchQueue.main.asyncAfter(deadline: .now() + tPose) { self.currentPose = name }
             for s in stride(from: 4, through: 1, by: -1) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + t) { self.prompt = "\(text)\n\(s)" }
                 t += 1.0
@@ -628,10 +666,38 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         }
     }
 
+    // Retake one pose of the last guided session into the same folder: a 4 s countdown, then the burst. The manifest
+    // and the zip are written again when it finishes (finishPose does that when its pending count reaches 0).
+    func retakePose(_ name: String) {
+        guard !isCapturing, !isRecording, let dir = lastSessionDir else { return }
+        isCapturing = true
+        pending = 1
+        currentPose = name
+        var t = 0.0
+        for s in stride(from: 4, through: 1, by: -1) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) { self.prompt = "Retaking \(name)\n\(s)" }
+            t += 1.0
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+            self.prompt = "Hold still..."
+            self.capturePose(name, in: dir)
+        }
+    }
+
+    // On the main thread: fold one pose's QA into the session's coverage, review lines and 3D clouds.
+    private func recordPose(_ pose: String, qa: PoseQA, cloud: [SIMD3<Float>], landmarks: [SIMD3<Float>?]) {
+        for (region, share) in qa.regionShare { coverage[region] = max(coverage[region] ?? 0, Float(share)) }
+        review.removeAll { $0.pose == pose }
+        review.append(PoseReview(pose: pose, ok: qa.ok, verdict: qa.verdict))
+        clouds[pose] = CloudPreviewData(pose: pose, points: cloud, landmarks: landmarks)
+    }
+
     // Collect a burst of depth frames, then save the pose with their per-pixel median.
     private func capturePose(_ name: String, in dir: URL) {
         queue.async {
             self.burstFrames = []
+            self.burstLandmarks = []
+            self.currentBurstPose = name
             self.burstPixelBuffer = nil
             self.burstDone = { frames, pb in
                 DispatchQueue.global(qos: .userInitiated).async {
@@ -651,6 +717,8 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         let frames = burstFrames
         let pb = burstPixelBuffer
         let done = burstDone
+        if let n = currentBurstPose { burstLandmarksByPose[n] = burstLandmarks }
+        burstLandmarks = []
         burstTarget = 0
         burstFrames = []
         burstPixelBuffer = nil
@@ -687,7 +755,8 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         do {
             let outcome: (files: [URL], line: String)
             do {
-                let r = try self.writeFrame(prefix: "\(name)_", dir: dir, depthOverride: depth, burstFrames: frames, pixelOverride: pixels)
+                let r = try self.writeFrame(prefix: "\(name)_", dir: dir, depthOverride: depth, burstFrames: frames, pixelOverride: pixels,
+                                          burstLandmarks2D: self.burstLandmarksByPose[name])
                 outcome = (r.files, "\(name): \(r.report)" + (frames > 1 ? " | \(frames) depth frames merged" : ""))
             } catch {
                 outcome = ([], "\(name) failed: \(error.localizedDescription)")
@@ -710,6 +779,7 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
                                 self.savedFiles.append(manifest)
                             }
                             self.prompt = ""
+                            self.currentPose = ""
                             self.isCapturing = false
                             self.saveMessage += "Saved \(dir.lastPathComponent)" + (zip != nil ? ".zip" : "")
                         }
@@ -734,6 +804,10 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
            let first = result.faceLandmarks.first {
             lms = first
             bs = blendshapes(result)
+        }
+        if !lms.isEmpty {
+            let frame2D: [[Float]] = lms.map { [$0.x, $0.y] }
+            queue.async { if self.burstTarget > 0 { self.burstLandmarks.append(frame2D) } }
         }
         // The live views are shown as a mirror (selfie) image, so the overlay is mirrored too
         let norm = lms.map { CGPoint(x: 1 - CGFloat($0.x), y: CGFloat($0.y)) }
@@ -834,7 +908,9 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
         }
         let misses = recMisses
         let isRec = recording
+        let noseZ: Float? = pts.count > 1 ? pts[1]?.z : nil
         DispatchQueue.main.async {
+            self.distanceMM = noseZ
             self.meshPoints = norm
             self.meshValid = valid
             self.faceStatus = label
@@ -945,6 +1021,9 @@ final class CameraManager: NSObject, ObservableObject, AVCaptureDataOutputSynchr
                 meta["raw_frames_saved"] = savedRaw
                 meta["raw_frames_dropped"] = droppedRaw
                 meta["raw_every_nth_frame"] = self.rawEvery
+                let noseZs = frames.compactMap { $0.pts.count > 1 ? $0.pts[1]?.z : nil }.sorted()
+                if !noseZs.isEmpty { meta["distance_mm_median"] = Double(noseZs[noseZs.count / 2]) }
+                meta["frames_with_face"] = frames.filter { !$0.pts.isEmpty }.count
                 let ipds = frames.compactMap { self.pupilDistance($0.pts) }
                 let irisIPDs = ipds.filter { $0.source == "iris" }.map { $0.mm }.sorted()
                 let anyIPDs = ipds.map { $0.mm }.sorted()
